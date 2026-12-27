@@ -1,0 +1,345 @@
+{
+  "schema": "proofdojo_z3_receipts.v1",
+  "z3_version": "5.5.0",
+  "gpu_vram_mib": 0,
+  "cuda_visible_devices": "-1",
+  "all_passed": true,
+  "summary": {
+    "laws_passed": 12,
+    "laws_total": 12,
+    "guards_necessary": 37,
+    "guards_total": 37,
+    "implies_used": 0
+  },
+  "laws": [
+    {
+      "law_id": "PD01",
+      "pillar": "Teaching",
+      "description": "Strict topological rank increase along prerequisite edges u->v->w forbids cycles",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 2,
+      "guards_total": 2,
+      "guard_details": [
+        {
+          "guard": "edge_uv_strict",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "edge_vw_strict",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD02",
+      "pillar": "Teaching",
+      "description": "Module enters ZPD strictly iff unmastered and prereq mastered above FSRS retention floor",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "target_unmastered",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "prereq_mastered",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "prereq_retention_ok",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD03",
+      "pillar": "Learning",
+      "description": "Mastery award requires kernel proof pass, BugInjection detection, and retention >= floor",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "kernel_proof_verified",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "bug_injection_caught",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "retention_above_floor",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD04",
+      "pillar": "OS",
+      "description": "Landlock restrict_self bitwise intersection prevents privilege escalation across fork/exec",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 2,
+      "guards_total": 2,
+      "guard_details": [
+        {
+          "guard": "restrict_intersects",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "fork_inherits_exact",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD05",
+      "pillar": "OS",
+      "description": "Landlock reparent preserves subset confinement and unknown future ABI bits fail closed",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 2,
+      "guards_total": 2,
+      "guard_details": [
+        {
+          "guard": "reparent_subset",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "abi_sanitized",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD06",
+      "pillar": "Cryptography",
+      "description": "FROST aggregation requires 1 <= t <= n, distinct_signers >= t, and zero duplicate IDs",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 4,
+      "guards_total": 4,
+      "guard_details": [
+        {
+          "guard": "threshold_ge_1",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "threshold_le_n",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "distinct_meets_t",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_duplicate_ids",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD07",
+      "pillar": "Cryptography",
+      "description": "FROST signing binds commitment list+msg and transitions FRESH->ZEROIZED with 0 reuse",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 4,
+      "guards_total": 4,
+      "guard_details": [
+        {
+          "guard": "binding_factor_bound",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "nonce_starts_fresh",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "nonce_zeroized_after",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_nonce_reuse",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD08",
+      "pillar": "Cryptography",
+      "description": "Any invalid FROST partial share isolates culprit and blocks aggregate signature emission",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 2,
+      "guards_total": 2,
+      "guard_details": [
+        {
+          "guard": "culprit_isolated",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "aggregate_blocked",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD09",
+      "pillar": "Decentralized",
+      "description": "MLS TreeKEM commit enforces n>=1, node_idx < 2n-1, verified parent-hash, single commit",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "node_in_tree_bounds",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "parent_hash_verified",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "single_commit_order",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD10",
+      "pillar": "Decentralized",
+      "description": "MLS UpdatePath commit advances epoch by +1, erases old keys (FS), injects fresh entropy (PCS)",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "epoch_inc_one",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "old_epoch_erased",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "fresh_leaf_entropy",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD11",
+      "pillar": "OpenSource",
+      "description": "Dual-TCB ex-vendor <= 5% with tier1 > 0 and non-vacuous clean(w)=1 vs buggy(w)=0",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 4,
+      "guards_total": 4,
+      "guard_details": [
+        {
+          "guard": "tier1_nonzero",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "tier1_le_5pct",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "clean_witness_passes",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "buggy_witness_fails",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD12",
+      "pillar": "Ecosystem",
+      "description": "Zero GPU VRAM, zero sibling repo writes, zero git remotes, 100% LF hygiene",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 5,
+      "guards_total": 5,
+      "guard_details": [
+        {
+          "guard": "cuda_disabled",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "ollama_zero_vram",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_sibling_writes",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_git_remotes",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "strict_lf_only",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

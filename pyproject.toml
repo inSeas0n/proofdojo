@@ -1,0 +1,26 @@
+[project]
+name = "proofdojo"
+version = "0.1.0"
+description = "Machine-verified 6-pillar Teaching & Learning engine (Pure-Init Lean 4.37.0 + Z3 5.5.0) with executable OS Landlock, RFC 9591 FROST, and RFC 9420 MLS TreeKEM BugInjection labs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Jordan D. Endres", email = "jdendres93@gmail.com" }]
+
+[project.scripts]
+proofdojo = "proofdojo.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
