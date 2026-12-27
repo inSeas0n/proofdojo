@@ -1,7 +1,8 @@
-"""ProofDojo 12-Law Z3 5.5.0 Formal Pre-Lock Verification Suite (PD01-PD12).
+"""ProofDojo 14-Law Z3 5.5.0 Formal Pre-Lock Verification Suite (PD01-PD14).
 
 Verifies all 6 Core Mission Pillars (OS, Learning, Teaching, Cryptography,
-Decentralized Technologies, Open Source) under 4-layer rigor:
+Decentralized Technologies, Open Source) including Linux eBPF ALU32 (PD13)
+and Byzantine Fault-Tolerant 3f+1 Quorum Intersection (PD14) under 4-layer rigor:
   1. Direct conjunctions only (0 Implies).
   2. Anti-vacuity: domain + guards + NOT(bad) is SAT.
   3. Soundness: domain + guards + bad is UNSAT.
@@ -362,6 +363,71 @@ def run_all_laws() -> dict[str, Any]:
                 ("strict_lf_only", crlf == 0),
             ],
             z3.Or(cuda_off != 1, ollama_vram > 0, sibling_writes > 0, remotes > 0, crlf > 0),
+        )
+    )
+
+    # PD13 (OS x Open Source): Linux eBPF ALU32 subregister bounds & sign-extension wraparound safety
+    u32_min, u32_max, s32_min, s32_max, add_imm, buf_len, v_reg = z3.Ints(
+        "u32_min u32_max s32_min s32_max add_imm buf_len v_reg"
+    )
+    u32_max_lim = 4294967295
+    s32_sign_bit = 2147483648
+    u32_mod = 4294967296
+    v_s32 = z3.If(v_reg < s32_sign_bit, v_reg, v_reg - u32_mod)
+    laws.append(
+        verify_law(
+            "PD13",
+            "OS",
+            "eBPF ALU32 non-negative s32 floor, no-wrap add, and unsigned buf bound preclude OOB/sign confusion",
+            [
+                u32_min >= 0,
+                u32_max >= 0,
+                u32_max <= u32_max_lim,
+                add_imm >= 0,
+                buf_len >= 1,
+                v_reg >= 0,
+                v_reg <= u32_max_lim,
+                u32_min <= v_reg,
+                v_reg <= u32_max,
+                s32_min <= v_s32,
+                v_s32 <= s32_max,
+            ],
+            [
+                ("s32_nonneg_floor", s32_min >= 0),
+                ("alu32_no_u32_wrap", u32_max + add_imm <= u32_max_lim),
+                ("u32_offset_in_buf", u32_max + add_imm < buf_len),
+            ],
+            z3.Or(v_reg >= s32_sign_bit, v_reg + add_imm > u32_max_lim, v_reg + add_imm >= buf_len),
+        )
+    )
+
+    # PD14 (Decentralized x Crypto): BFT n >= 3f+1 quorum intersection guarantees honest overlap >= 1
+    bft_n, bft_f, bft_q1, bft_q2, bft_byz, bft_ov, bft_hov = z3.Ints(
+        "bft_n bft_f bft_q1 bft_q2 bft_byz bft_ov bft_hov"
+    )
+    laws.append(
+        verify_law(
+            "PD14",
+            "Decentralized",
+            "BFT n >= 3f+1 with byz <= f and q1, q2 >= n-f guarantees >= 1 honest validator in Q1 intersect Q2",
+            [
+                bft_n >= 1,
+                bft_f >= 0,
+                bft_q1 >= 0,
+                bft_q2 >= 0,
+                bft_byz >= 0,
+                bft_ov >= 0,
+                bft_hov >= 0,
+                bft_q1 + bft_q2 <= bft_n + bft_ov,
+                bft_ov <= bft_byz + bft_hov,
+            ],
+            [
+                ("n_ge_3f_plus_1", bft_n >= 3 * bft_f + 1),
+                ("byz_le_f", bft_byz <= bft_f),
+                ("q1_ge_n_minus_f", bft_q1 >= bft_n - bft_f),
+                ("q2_ge_n_minus_f", bft_q2 >= bft_n - bft_f),
+            ],
+            bft_hov == 0,
         )
     )
 

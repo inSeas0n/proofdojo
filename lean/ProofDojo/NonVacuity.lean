@@ -1,0 +1,97 @@
+/-
+  ProofDojo.NonVacuity — Constructive Non-Vacuity Inhabitants Across Pedagogy & All 5 Labs
+  Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, <= {propext}).
+  Cures ESC-05 (CTCM-S1-02): every Tier-1 security & pedagogy predicate is inhabited by a
+  concrete machine-checked witness pinned in `VerifyAxioms.lean` and `Challenge.lean`.
+-/
+import ProofDojo.Spec.SecuritySpec
+import ProofDojo.Proofs.PedagogyProofs
+import ProofDojo.Labs.OsLandlockLab
+import ProofDojo.Labs.CryptoFrostLab
+import ProofDojo.Labs.DecentMlsTreeKemLab
+import ProofDojo.Labs.OsEbpfAlu32Lab
+import ProofDojo.Labs.DecentBftQuorumLab
+
+namespace ProofDojo.NonVacuity
+
+open ProofDojo.Spec
+open ProofDojo.Pedagogy
+open ProofDojo.Labs.OsLandlock
+open ProofDojo.Labs.CryptoFrost
+open ProofDojo.Labs.DecentMls
+open ProofDojo.Labs.OsEbpfAlu32
+open ProofDojo.Labs.DecentBftQuorum
+
+/-- Concrete ZPD-ready learner state & lesson witness. -/
+def validLearnerState : LearnerState :=
+  ⟨[1], [(1, 9200)]⟩
+
+def validZpdLesson : LessonNode :=
+  ⟨2, 1, [1], 8500⟩
+
+/-- Concrete valid eBPF ALU32 register bounds witness (`v = 16`, `addImm = 8`, `bufLen = 64`). -/
+def validEbpfBounds : RegBounds32 :=
+  ⟨0, 31, 0, 31⟩
+
+/-- Concrete valid BFT `n = 4, f = 1, q1 = q2 = 3` validator roster with 2 honest overlap nodes. -/
+def validBftRoster4 : List ValidatorState :=
+  [⟨false, true, true⟩, ⟨true, true, true⟩, ⟨true, true, true⟩, ⟨true, false, false⟩]
+
+theorem nonvac_pedagogy_mastery :
+    awardMastery true true 9200 8500 = true ∧
+    MasteryGateSpec true true 9200 8500 :=
+  ⟨rfl, awardMastery_sound true true 9200 8500 rfl⟩
+
+theorem nonvac_pedagogy_zpd_ready :
+    inZpdFrontier validLearnerState validZpdLesson = true :=
+  rfl
+
+theorem nonvac_os_landlock_transition :
+    landlockTransitionSafe 15 7 15 3 = true ∧
+    LandlockNoEscalation 15 (restrictSelf 15 (abiMaskSanitize 7 15)) :=
+  ⟨rfl, (landlockTransitionSafe_sound 15 7 15 3 rfl).1⟩
+
+theorem nonvac_crypto_frost_aggregate :
+    frostAggregateSafe 2 3 [⟨1, true⟩, ⟨2, true⟩] true .fresh = true :=
+  rfl
+
+theorem nonvac_decent_mls_commit :
+    mlsCommitSafe ⟨0, 1, 4, 3, true, true, true, true⟩ = true ∧
+    MlsCommitSafe 0 1 4 3 true true true true :=
+  ⟨rfl, mlsCommitSafe_sound ⟨0, 1, 4, 3, true, true, true, true⟩ rfl⟩
+
+theorem nonvac_os_ebpf_alu32_safe :
+    ebpfAlu32AccessSafe validEbpfBounds 8 64 = true ∧
+    validEbpfBounds.Contains 16 ∧
+    alu32AddWrap 16 8 < 64 := by
+  have hc : validEbpfBounds.Contains 16 :=
+    ⟨by decide, by decide, by decide, by decide, by decide⟩
+  have hsafe : ebpfAlu32AccessSafe validEbpfBounds 8 64 = true := rfl
+  have hconc := ebpfAlu32AccessSafe_concrete_in_bounds validEbpfBounds 8 64 16 hsafe hc
+  exact ⟨hsafe, hc, hconc.2.1⟩
+
+theorem nonvac_decent_bft_quorum_safe :
+    bftQuorumSafe 4 1 3 3 = true ∧
+    BftQuorumIntersectionSpec 4 1 3 3 ∧
+    1 ≤ honestOverlapCount validBftRoster4 :=
+  ⟨rfl, bftQuorumSafe_sound 4 1 3 3 rfl,
+   bft_honest_overlap_pos validBftRoster4 1 (by decide) (by decide)⟩
+
+/-- Combined non-vacuity inhabitant certifying Pedagogy ZPD + all 5 security labs simultaneously. -/
+theorem proofdojo_nonvacuity_witness_all :
+    MasteryGateSpec true true 9200 8500 ∧
+    inZpdFrontier validLearnerState validZpdLesson = true ∧
+    landlockTransitionSafe 15 7 15 3 = true ∧
+    frostAggregateSafe 2 3 [⟨1, true⟩, ⟨2, true⟩] true .fresh = true ∧
+    mlsCommitSafe ⟨0, 1, 4, 3, true, true, true, true⟩ = true ∧
+    ebpfAlu32AccessSafe validEbpfBounds 8 64 = true ∧
+    bftQuorumSafe 4 1 3 3 = true :=
+  ⟨nonvac_pedagogy_mastery.2,
+   nonvac_pedagogy_zpd_ready,
+   nonvac_os_landlock_transition.1,
+   nonvac_crypto_frost_aggregate,
+   nonvac_decent_mls_commit.1,
+   nonvac_os_ebpf_alu32_safe.1,
+   nonvac_decent_bft_quorum_safe.1⟩
+
+end ProofDojo.NonVacuity

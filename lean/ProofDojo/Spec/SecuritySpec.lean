@@ -39,4 +39,22 @@ def MlsCommitSafe (e0 e1 nLeaves nodeIdx : Nat)
   1 ≤ nLeaves ∧ nodeIdx < 2 * nLeaves - 1 ∧ e1 = e0 + 1 ∧
   parentHashOk = true ∧ oldErased = true ∧ freshEntropy = true ∧ singleCommit = true
 
+/-- Exact 32-bit unsigned/signed boundary constants & two's-complement `u32 -> s32` map. -/
+def u32MaxLimit : Nat := 4294967295
+def u32SignBit : Nat := 2147483648
+def u32Mod : Nat := 4294967296
+
+def u32ToS32 (v : Nat) : Int :=
+  if v < u32SignBit then (v : Int) else (v : Int) - (u32Mod : Int)
+
+/-- T1-OS (Linux eBPF ALU32): Sound 32-bit subregister bounds preclude wraparound & sign-confusion OOB. -/
+def EbpfAlu32AccessSpec (u32Min u32Max : Nat) (s32Min s32Max : Int) (addImm bufLen : Nat) : Prop :=
+  u32Min ≤ u32Max ∧ u32Max < u32SignBit ∧
+  (0 : Int) ≤ s32Min ∧ s32Min ≤ s32Max ∧ (u32Max : Int) ≤ s32Max ∧
+  u32Max + addImm ≤ u32MaxLimit ∧ u32Max + addImm < bufLen
+
+/-- T1-Decentralized (BFT 3f+1 Quorum): `n >= 3f+1` and `q1 + q2 > n + f` guarantee honest overlap. -/
+def BftQuorumIntersectionSpec (n f q1 q2 : Nat) : Prop :=
+  3 * f + 1 ≤ n ∧ q1 ≤ n ∧ q2 ≤ n ∧ n + f < q1 + q2
+
 end ProofDojo.Spec

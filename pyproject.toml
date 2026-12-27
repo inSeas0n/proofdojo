@@ -1,7 +1,7 @@
 [project]
 name = "proofdojo"
-version = "0.1.0"
-description = "Machine-verified 6-pillar Teaching & Learning engine (Pure-Init Lean 4.37.0 + Z3 5.5.0) with executable OS Landlock, RFC 9591 FROST, and RFC 9420 MLS TreeKEM BugInjection labs."
+version = "0.2.0"
+description = "Machine-verified 6-pillar Teaching & Learning engine (Pure-Init Lean 4.37.0 + Z3 5.5.0) with 5 executable BugInjection labs (Landlock, FROST, MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"

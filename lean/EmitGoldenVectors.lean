@@ -1,6 +1,6 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 48 deterministic accept/reject/boundary/exploit vectors across all 4 kernels.
+  Emits 72 deterministic accept/reject/boundary/exploit vectors across Pedagogy + all 5 labs.
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
@@ -11,6 +11,8 @@ open ProofDojo.Pedagogy
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
+open ProofDojo.Labs.OsEbpfAlu32
+open ProofDojo.Labs.DecentBftQuorum
 
 def mkPedRow (id : String) (p b : Bool) (r m : Nat) : GoldenVector :=
   let exp := awardMastery p b r m
@@ -42,6 +44,16 @@ def mkMlsRow (id : String) (c : MlsCommit) : GoldenVector :=
   let exp := mlsCommitSafe c
   let payload := jStr s!"mls|{c.epochBefore}|{c.epochAfter}|{c.nLeaves}|{c.targetNodeIdx}|{c.parentHashValid}|{c.oldEpochZeroized}|{c.freshLeafEntropy}|{c.singleCommitWinner}"
   mkRow id "decent_mls" exp payload
+
+def mkEbpfRow (id : String) (b : RegBounds32) (addImm bufLen : Nat) : GoldenVector :=
+  let exp := ebpfAlu32AccessSafe b addImm bufLen
+  let payload := jStr s!"ebpf|{b.u32Min}|{b.u32Max}|{b.s32Min}|{b.s32Max}|{addImm}|{bufLen}"
+  mkRow id "os_ebpf_alu32" exp payload
+
+def mkBftRow (id : String) (n f q1 q2 : Nat) : GoldenVector :=
+  let exp := bftQuorumSafe n f q1 q2
+  let payload := jStr s!"bft|{n}|{f}|{q1}|{q2}"
+  mkRow id "decent_bft_quorum" exp payload
 
 def allGoldenVectors : List GoldenVector := [
   -- 12 Pedagogy & ZPD vectors (accept, reject, boundary)
@@ -98,7 +110,35 @@ def allGoldenVectors : List GoldenVector := [
   mkMlsRow "mls-09-reject-bad-parent-hash" ⟨7, 8, 4, 3, false, true, true, true⟩,
   mkMlsRow "mls-10-reject-no-fs-erasure" ⟨7, 8, 4, 3, true, false, true, true⟩,
   mkMlsRow "mls-11-reject-no-pcs-entropy" ⟨7, 8, 4, 3, true, true, false, true⟩,
-  mkMlsRow "mls-12-reject-split-commit" ⟨7, 8, 4, 3, true, true, true, false⟩
+  mkMlsRow "mls-12-reject-split-commit" ⟨7, 8, 4, 3, true, true, true, false⟩,
+
+  -- 12 OS eBPF ALU32 vectors (bounds refinement, wraparound, CVE sign-extension confusion)
+  mkEbpfRow "ebpf-01-accept-basic" ⟨0, 31, 0, 31⟩ 8 64,
+  mkEbpfRow "ebpf-02-accept-exact-edge" ⟨0, 63, 0, 63⟩ 0 64,
+  mkEbpfRow "ebpf-03-accept-zero-range" ⟨0, 0, 0, 0⟩ 0 1,
+  mkEbpfRow "ebpf-04-accept-refined-s32" ⟨16, 127, 0, 255⟩ 128 256,
+  mkEbpfRow "ebpf-05-accept-max-s32-safe" ⟨0, 2147483647, 0, 2147483647⟩ 0 2147483648,
+  mkEbpfRow "ebpf-06-reject-h4-sign-confusion" ⟨4294967295, 4294967295, -1, -1⟩ 0 64,
+  mkEbpfRow "ebpf-07-reject-sign-bit-min" ⟨2147483648, 2147483648, -2147483648, -2147483648⟩ 0 64,
+  mkEbpfRow "ebpf-08-reject-straddle-sign" ⟨0, 2147483648, -2147483648, 2147483647⟩ 0 64,
+  mkEbpfRow "ebpf-09-reject-alu32-wrap" ⟨0, 2147483647, 0, 2147483647⟩ 2147483649 4294967296,
+  mkEbpfRow "ebpf-10-reject-buf-exact-oob" ⟨0, 32, 0, 32⟩ 32 64,
+  mkEbpfRow "ebpf-11-reject-u32-inverted" ⟨40, 20, 20, 40⟩ 0 64,
+  mkEbpfRow "ebpf-12-reject-s32-neg-floor" ⟨0, 15, -1, 15⟩ 0 64,
+
+  -- 12 Decentralized BFT 3f+1 Quorum vectors (pigeonhole overlap, exact 2f split-brain, boundaries)
+  mkBftRow "bft-01-accept-f1-n4-q3-q3" 4 1 3 3,
+  mkBftRow "bft-02-accept-f2-n7-q5-q5" 7 2 5 5,
+  mkBftRow "bft-03-accept-f3-n10-q7-q7" 10 3 7 7,
+  mkBftRow "bft-04-accept-f0-n1-q1-q1" 1 0 1 1,
+  mkBftRow "bft-05-accept-asym-n4-q4-q2" 4 1 4 2,
+  mkBftRow "bft-06-accept-large-n16-f5" 16 5 11 11,
+  mkBftRow "bft-07-reject-h5-subquorum-2f" 4 1 2 2,
+  mkBftRow "bft-08-reject-boundary-sum-eq-nf" 4 1 3 2,
+  mkBftRow "bft-09-reject-n-lt-3f1" 3 1 3 3,
+  mkBftRow "bft-10-reject-f2-subquorum-4" 7 2 4 4,
+  mkBftRow "bft-11-reject-q1-gt-n" 4 1 5 3,
+  mkBftRow "bft-12-reject-f2-boundary-eq" 7 2 5 4
 ]
 
 def main : IO Unit := do

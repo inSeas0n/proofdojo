@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """C3/A Diffo Golden-Vector Parity & Tampered-Mutant Controls for ProofDojo."""
 
 from __future__ import annotations
@@ -15,14 +16,14 @@ GOLDEN = ROOT / "artifacts" / "golden_vectors.json"
 
 
 def test_c3a_diffo_live_golden_parity() -> None:
-    """All >= 48 Lean-emitted WireJson.Golden vectors must match Python engine with r = 1.0."""
+    """All >= 72 Lean-emitted WireJson.Golden vectors must match Python engine with r = 1.0."""
     report = verify_golden_parity(GOLDEN)
-    assert report["total_vectors"] >= 48
+    assert report["total_vectors"] >= 72
     assert report["mismatch_count"] == 0, report["mismatches"]
     assert report["pearson_r"] == 1.0
     assert report["passed"] is True
 
-    # Ensure every mission pillar is covered with both accept and reject rows.
+    # Ensure every mission pillar & all 5 labs are covered with both accept and reject rows.
     rows = json.loads(GOLDEN.read_text(encoding="utf-8"))
     by_label: dict[str, set[bool]] = {}
     for row in rows:
@@ -33,6 +34,8 @@ def test_c3a_diffo_live_golden_parity() -> None:
         "os_landlock",
         "crypto_frost",
         "decent_mls",
+        "os_ebpf_alu32",
+        "decent_bft_quorum",
     ):
         assert by_label.get(expected_label) == {True, False}, f"Missing accept/reject on {expected_label}"
 

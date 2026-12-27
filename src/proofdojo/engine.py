@@ -1,9 +1,9 @@
 """ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine.
 
 Bit-exact pure-Python executable mirror of the Pure-Init Lean 4.37.0 ProofDojo
-kernel (Pedagogy/ZPD/Mastery + OS Landlock + RFC 9591 FROST + RFC 9420 MLS TreeKEM),
-verified under C3/A Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted
-`artifacts/golden_vectors.json`.
+kernel (Pedagogy/ZPD/Mastery + OS Landlock + RFC 9591 FROST + RFC 9420 MLS TreeKEM
++ Linux eBPF ALU32 + BFT 3f+1 Quorum), verified under C3/A Diffo parity (`r = 1.0`,
+0 mismatches) against Lean-emitted `artifacts/golden_vectors.json`.
 """
 
 from __future__ import annotations
@@ -56,6 +56,25 @@ class MlsCommit:
     old_epoch_zeroized: bool
     fresh_leaf_entropy: bool
     single_commit_winner: bool
+
+
+@dataclass(frozen=True)
+class RegBounds32:
+    """Abstract 32-bit Linux eBPF subregister bounds (u32_min/max, s32_min/max)."""
+
+    u32_min: int
+    u32_max: int
+    s32_min: int
+    s32_max: int
+
+
+@dataclass(frozen=True)
+class ValidatorState:
+    """Concrete BFT validator participation across two competing quorums Q1 and Q2."""
+
+    honest: bool
+    in_q1: bool
+    in_q2: bool
 
 
 @dataclass(frozen=True)
@@ -216,6 +235,93 @@ def buggy_mls_commit_safe(commit: MlsCommit) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# 4b. OS x Open Source — Linux eBPF ALU32 Verifier (mirrors OsEbpfAlu32)
+# ---------------------------------------------------------------------------
+
+U32_MAX_LIMIT = 4294967295
+U32_SIGN_BIT = 2147483648
+U32_MOD = 4294967296
+S32_MIN_LIMIT = -2147483648
+S32_MAX_LIMIT = 2147483647
+
+
+def u32_to_s32(v: int) -> int:
+    return v if v < U32_SIGN_BIT else v - U32_MOD
+
+
+def alu32_add_wrap(v: int, k: int) -> int:
+    s = v + k
+    return s if s < U32_MOD else s - U32_MOD
+
+
+def ebpf_bounds_well_formed(b: RegBounds32) -> bool:
+    return (
+        (0 <= b.u32_min <= b.u32_max <= U32_MAX_LIMIT)
+        and (S32_MIN_LIMIT <= b.s32_min <= b.s32_max <= S32_MAX_LIMIT)
+    )
+
+
+def refine_signed_nonneg(b: RegBounds32) -> RegBounds32:
+    return RegBounds32(
+        u32_min=b.u32_min,
+        u32_max=min(b.u32_max, S32_MAX_LIMIT),
+        s32_min=max(b.s32_min, 0),
+        s32_max=b.s32_max,
+    )
+
+
+def ebpf_alu32_access_safe(b: RegBounds32, add_imm: int, buf_len: int) -> bool:
+    return (
+        ebpf_bounds_well_formed(b)
+        and (0 <= b.s32_min)
+        and (b.u32_max < U32_SIGN_BIT)
+        and (b.u32_max <= b.s32_max)
+        and (b.u32_max + add_imm <= U32_MAX_LIMIT)
+        and (b.u32_max + add_imm < buf_len)
+    )
+
+
+def buggy_ebpf_alu32_access_safe(b: RegBounds32, add_imm: int, buf_len: int) -> bool:
+    """H4 BugInjection mutant: CVE-class ALU32 sign-extension confusion (checks only s32_max)."""
+    return ebpf_bounds_well_formed(b) and (b.s32_max + add_imm < buf_len)
+
+
+# ---------------------------------------------------------------------------
+# 4c. Decentralized x Crypto — BFT 3f+1 Quorum Intersection (mirrors DecentBftQuorum)
+# ---------------------------------------------------------------------------
+
+
+def bft_quorum_safe(n: int, f: int, q1: int, q2: int) -> bool:
+    return (n >= 3 * f + 1) and (q1 <= n) and (q2 <= n) and (q1 + q2 > n + f)
+
+
+def buggy_bft_quorum_safe(n: int, f: int, q1: int, q2: int) -> bool:
+    """H5 BugInjection mutant: sub-quorum misconception accepting q >= 2f (split-brain!)."""
+    return (n >= 3 * f + 1) and (q1 <= n) and (q2 <= n) and (q1 >= 2 * f) and (q2 >= 2 * f)
+
+
+def mk_subquorum_splitbrain(f: int) -> list[ValidatorState]:
+    """Exact minimal n = 3f + 1, q1 = q2 = 2f split-brain roster with 0 honest overlap."""
+    return (
+        [ValidatorState(False, True, True) for _ in range(f)]
+        + [ValidatorState(True, True, False) for _ in range(f)]
+        + [ValidatorState(True, False, True) for _ in range(f)]
+        + [ValidatorState(True, False, False)]
+    )
+
+
+def bft_roster_stats(roster: list[ValidatorState]) -> dict[str, int]:
+    return {
+        "n": len(roster),
+        "byz": sum(1 for v in roster if not v.honest),
+        "q1": sum(1 for v in roster if v.in_q1),
+        "q2": sum(1 for v in roster if v.in_q2),
+        "overlap": sum(1 for v in roster if v.in_q1 and v.in_q2),
+        "honest_overlap": sum(1 for v in roster if v.honest and v.in_q1 and v.in_q2),
+    }
+
+
+# ---------------------------------------------------------------------------
 # 5. Canonical 6-Pillar Curriculum & Live Exploit Lab Registry
 # ---------------------------------------------------------------------------
 
@@ -256,6 +362,24 @@ CURRICULUM_DAG: tuple[LessonNode, ...] = (
         prereqs=(2, 3),
         min_retention_bps=8500,
     ),
+    LessonNode(
+        id=5,
+        slug="os-ebpf-alu32",
+        title="Linux eBPF Verifier ALU32 Subregister Bounds & Sign-Wrap Safety",
+        pillar="OS & Open Source",
+        rank=2,
+        prereqs=(2,),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=6,
+        slug="decent-bft-quorum",
+        title="Byzantine Fault-Tolerant 3f+1 Quorum Intersection & Split-Brain Prevention",
+        pillar="Decentralized & Cryptography",
+        rank=2,
+        prereqs=(3,),
+        min_retention_bps=8500,
+    ),
 )
 
 LAB_REGISTRY: dict[str, LabDefinition] = {
@@ -290,6 +414,28 @@ LAB_REGISTRY: dict[str, LabDefinition] = {
         vulnerability_summary=(
             "Accepting an MLS UpdatePath commit without parent-hash verification and prior "
             "epoch-key erasure breaks both Forward Secrecy (FS) and tree integrity."
+        ),
+    ),
+    "os-ebpf-alu32": LabDefinition(
+        slug="os-ebpf-alu32",
+        pillar="OS x Open Source x Teaching",
+        title="Linux eBPF Verifier 32-Bit Subregister ALU32 Bounds Refinement",
+        lean_module="ProofDojo.Labs.OsEbpfAlu32Lab",
+        bug_id="H4",
+        vulnerability_summary=(
+            "CVE-class ALU32 sign-extension confusion: verifying only s32_max < buf_len "
+            "admits v = 0xFFFFFFFF (s32 = -1 < 64) for massive unsigned OOB memory access."
+        ),
+    ),
+    "decent-bft-quorum": LabDefinition(
+        slug="decent-bft-quorum",
+        pillar="Decentralized x Cryptography x Teaching",
+        title="Byzantine Fault-Tolerant n >= 3f+1 Quorum Intersection",
+        lean_module="ProofDojo.Labs.DecentBftQuorumLab",
+        bug_id="H5",
+        vulnerability_summary=(
+            "Accepting sub-quorums of size q = 2f (e.g. n=4, f=1, q1=q2=2) leaves 0 honest "
+            "validators in Q1 intersect Q2, letting f Byzantine equivocators cause split-brain."
         ),
     ),
 }
@@ -340,6 +486,40 @@ def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
             "clean_accepts_exploit": clean_accept,
             "buggy_accepts_exploit": buggy_accept,
             "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "os-ebpf-alu32":
+        bounds = RegBounds32(U32_MAX_LIMIT, U32_MAX_LIMIT, -1, -1)
+        clean_accept = ebpf_alu32_access_safe(bounds, 0, 64)
+        buggy_accept = buggy_ebpf_alu32_access_safe(bounds, 0, 64)
+        return {
+            "lab": slug,
+            "bug_id": "H4",
+            "witness": {
+                "u32_min": bounds.u32_min,
+                "u32_max": bounds.u32_max,
+                "s32_min": bounds.s32_min,
+                "s32_max": bounds.s32_max,
+                "concrete_v": U32_MAX_LIMIT,
+                "u32_to_s32_v": u32_to_s32(U32_MAX_LIMIT),
+                "add_imm": 0,
+                "buf_len": 64,
+            },
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "decent-bft-quorum":
+        roster = mk_subquorum_splitbrain(1)
+        stats = bft_roster_stats(roster)
+        clean_accept = bft_quorum_safe(4, 1, 2, 2)
+        buggy_accept = buggy_bft_quorum_safe(4, 1, 2, 2)
+        return {
+            "lab": slug,
+            "bug_id": "H5",
+            "witness": stats,
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept and (stats["honest_overlap"] == 0),
         }
     raise KeyError(f"Unknown lab slug: {slug!r}")
 
@@ -427,6 +607,16 @@ def evaluate_golden_payload(payload: str) -> bool:
             single_commit_winner=_parse_bool(parts[8]),
         )
         return mls_commit_safe(commit)
+    if kind == "ebpf":
+        bounds = RegBounds32(
+            u32_min=int(parts[1]),
+            u32_max=int(parts[2]),
+            s32_min=int(parts[3]),
+            s32_max=int(parts[4]),
+        )
+        return ebpf_alu32_access_safe(bounds, int(parts[5]), int(parts[6]))
+    if kind == "bft":
+        return bft_quorum_safe(int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]))
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 

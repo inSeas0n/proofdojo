@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use ProofDojo or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
+type: software
+title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS TreeKEM, eBPF ALU32, BFT 3f+1)"
+version: "0.2.0"
+date-released: "2026-12-27"
+license: "MIT"
+repository-code: "https://github.com/inSeas0n/proofdojo"
+url: "https://jordanendres.com"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+keywords:
+  - "Lean 4"
+  - "formal verification"
+  - "Socratic pedagogy"
+  - "Linux Landlock"
+  - "Linux eBPF ALU32"
+  - "RFC 9591 FROST"
+  - "RFC 9420 MLS TreeKEM"
+  - "Byzantine Fault Tolerance"
+  - "ConstellationCore"
+  - "Palomar"
+abstract: >-
+  Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly
+  <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning OS,
+  Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a
+  verified Pedagogy/ZPD/FSRS mastery kernel alongside 5 executable BugInjection Socratic labs
+  (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32 verifier bounds,
+  and BFT 3f+1 quorum intersection), 69 audited project theorems (28 zero-axiom [], 41
+  [propext]) replayed across 5/5 independent Lean 4 kernels, 8 concrete NonVacuity inhabitants,
+  6/6 failing negative controls, 14/14 Z3 laws (44/44 necessary guards), 72/72 C3/A Diffo
+  golden vectors (r = 1.0), and a standalone zero-CDN interactive Socratic Proof Playground.
+  Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh;
+  not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc.,
+  or Springer Nature / Nature Portfolio.

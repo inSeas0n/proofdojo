@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofDojo v0.2.0 — Interactive 5-Lab Socratic Proof Playground</title>
+<style>
+:root {
+  --bg: #0c111b;
+  --surface: #141c2c;
+  --surface-2: #1b263b;
+  --border: #2a3954;
+  --text: #e6edf7;
+  --muted: #93a4be;
+  --accent: #4cc9f0;
+  --accent-2: #7b61ff;
+  --ok: #2dd4bf;
+  --ok-bg: rgba(45, 212, 191, 0.14);
+  --bad: #fb7185;
+  --bad-bg: rgba(251, 113, 133, 0.14);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.14);
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="light"] {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef3fa;
+  --border: #d0dbe9;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #0284c7;
+  --accent-2: #4f46e5;
+  --ok: #0f766e;
+  --ok-bg: rgba(15, 118, 110, 0.12);
+  --bad: #be123c;
+  --bad-bg: rgba(190, 18, 60, 0.11);
+  --warn: #b45309;
+  --warn-bg: rgba(180, 83, 9, 0.11);
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 20px 20px 44px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 1.38rem;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: var(--mono);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+.brand p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+button, select, input[type="number"] {
+  font-family: inherit;
+  color: var(--text);
+}
+.btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn.primary {
+  background: var(--accent);
+  color: #06131f;
+  border-color: transparent;
+}
+.btn.danger {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.btn.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.tab {
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tab:hover { border-color: var(--accent); }
+.tab.active {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tab .k {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.tab .t {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.tab .p {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+}
+@media (max-width: 920px) {
+  .grid { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.card h3 {
+  margin: 14px 0 8px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.sub {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.mode-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+.seg {
+  display: inline-flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.seg button {
+  border: none;
+  background: transparent;
+  padding: 7px 12px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--muted);
+}
+.seg button.active-clean {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.seg button.active-buggy {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 11px;
+  margin-bottom: 14px;
+}
+.ctrl {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.ctrl label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--muted);
+}
+.ctrl label span.val {
+  font-family: var(--mono);
+  color: var(--text);
+}
+.ctrl input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.ctrl input[type="number"], .ctrl select {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.chk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chk-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+.verdict {
+  padding: 13px 15px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.verdict.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok);
+}
+.verdict.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+}
+.verdict.warn {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+}
+.verdict-title {
+  font-weight: 800;
+  font-size: 0.96rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.verdict p { margin: 5px 0 0; font-size: 0.85rem; }
+.viz-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+pre.trace {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+.thm-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.thm-list li {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ax-badge {
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.socratic {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--accent);
+  background: var(--surface-2);
+}
+.socratic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.socratic-body {
+  margin-top: 8px;
+  font-size: 0.84rem;
+}
+.bit-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+.bit-cell {
+  border-radius: 7px;
+  padding: 6px 4px;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.bit-cell.on { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.bit-cell.esc { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+.node-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.vnode {
+  min-width: 78px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-align: center;
+  background: var(--surface);
+}
+.vnode.byz { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.vnode.hov { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.vnode.q1 { border-color: var(--accent); }
+.vnode.q2 { border-color: var(--accent-2); }
+.footer-meta {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.79rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>
+        ProofDojo
+        <span class="pill">v0.2.0</span>
+        <span class="pill">Lean 4.37.0 Pure-Init</span>
+        <span class="pill">0 Classical.choice · &lt;= {propext}</span>
+      </h1>
+      <p>Interactive 5-Lab Socratic Proof Playground — bit-exact mirror of Lean kernel theorems, BugInjection H1–H5 counterexamples, and 72 C3/A Diffo golden vectors.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn" id="themeToggle" aria-label="Toggle light or dark theme">Switch to Light Theme</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="labTabs" role="tablist" aria-label="ProofDojo Labs"></nav>
+
+  <main class="grid">
+    <section class="card" id="interactivePanel" aria-live="polite"></section>
+    <aside class="card" id="proofPanel"></aside>
+  </main>
+
+  <footer class="footer-meta">
+    <span><strong>Zero-CDN Standalone Artifact:</strong> 0 external scripts, 0 external stylesheets, 0 network calls.</span>
+    <span><strong>Verification Seal:</strong> 5/5 Palomar KERNEL_PARANOID · 14/14 Z3 PD01–PD14 · 6/6 Failing Neg Controls.</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+const U32_MAX = 4294967295;
+const U32_SIGN_BIT = 2147483648;
+const U32_MOD = 4294967296;
+const S32_MIN = -2147483648;
+const S32_MAX = 2147483647;
+
+function u32ToS32(v) {
+  return v < U32_SIGN_BIT ? v : v - U32_MOD;
+}
+
+function alu32AddWrap(v, k) {
+  const s = v + k;
+  return s < U32_MOD ? s : s - U32_MOD;
+}
+
+function maskSubset(sub, sup) {
+  return ((sub & sup) === sub);
+}
+
+function landlockClean(parent, rule, knownAbi, dst) {
+  const effRule = rule & knownAbi;
+  const child = parent & effRule;
+  return {
+    effRule,
+    child,
+    safe: maskSubset(child, parent) && maskSubset(effRule, knownAbi) && maskSubset(dst, child),
+    escalatedBits: child & (~parent & 255)
+  };
+}
+
+function landlockBuggy(parent, rule, knownAbi, dst) {
+  const effRule = rule & knownAbi;
+  const child = parent | effRule;
+  return {
+    effRule,
+    child,
+    safe: maskSubset(dst, child),
+    escalatedBits: child & (~parent & 255)
+  };
+}
+
+function frostEval(t, n, shares, bindingBound, nonceState, buggy) {
+  const ids = shares.map((s) => s.signerId);
+  const distinctOk = new Set(ids).size === ids.length;
+  const badShare = shares.find((s) => !s.valid);
+  const sharesOk = !badShare;
+  const nonceOk = nonceState === "fresh";
+  const basicOk = t >= 1 && t <= n && shares.length >= t;
+  const accepted = buggy
+    ? basicOk
+    : (basicOk && distinctOk && bindingBound && nonceOk && sharesOk);
+  return {
+    accepted,
+    distinctOk,
+    badSigner: badShare ? badShare.signerId : null,
+    nonceOk,
+    basicOk,
+    nextNonce: nonceOk ? "zeroized" : "REJECTED"
+  };
+}
+
+function mlsEval(c, buggy) {
+  const treeNodes = c.nLeaves === 0 ? 0 : (2 * c.nLeaves - 1);
+  const structOk = c.nLeaves >= 1 && c.targetNodeIdx >= 0 && c.targetNodeIdx < treeNodes &&
+    c.epochAfter === c.epochBefore + 1;
+  const accepted = buggy
+    ? structOk
+    : (structOk && c.parentHashValid && c.oldEpochZeroized && c.freshLeafEntropy && c.singleCommitWinner);
+  return { treeNodes, structOk, accepted };
+}
+
+function ebpfBoundsWellFormed(b) {
+  return b.u32Min >= 0 && b.u32Min <= b.u32Max && b.u32Max <= U32_MAX &&
+    b.s32Min >= S32_MIN && b.s32Min <= b.s32Max && b.s32Max <= S32_MAX;
+}
+
+function ebpfEval(b, addImm, bufLen, probeV, buggy) {
+  const wf = ebpfBoundsWellFormed(b);
+  const cleanAccepted = wf &&
+    b.s32Min >= 0 &&
+    b.u32Max < U32_SIGN_BIT &&
+    b.u32Max <= b.s32Max &&
+    (b.u32Max + addImm <= U32_MAX) &&
+    (b.u32Max + addImm < bufLen);
+  const buggyAccepted = wf && ((b.s32Max + addImm) < bufLen);
+  const probeS32 = u32ToS32(probeV);
+  const probeContained = probeV >= 0 && probeV <= U32_MAX &&
+    probeV >= b.u32Min && probeV <= b.u32Max &&
+    probeS32 >= b.s32Min && probeS32 <= b.s32Max;
+  const probeWrapped = alu32AddWrap(probeV, addImm);
+  const probeOob = probeWrapped >= bufLen;
+  const accepted = buggy ? buggyAccepted : cleanAccepted;
+  return {
+    wf,
+    accepted,
+    cleanAccepted,
+    buggyAccepted,
+    probeS32,
+    probeContained,
+    probeWrapped,
+    probeOob,
+    wrapOccurred: (probeV + addImm) >= U32_MOD
+  };
+}
+
+function bftEval(n, f, q1, q2, buggy) {
+  const nOk = n >= 3 * f + 1;
+  const boundsOk = q1 >= 0 && q2 >= 0 && q1 <= n && q2 <= n;
+  const cleanAccepted = nOk && boundsOk && (q1 + q2 > n + f);
+  const buggyAccepted = nOk && boundsOk && (q1 >= 2 * f) && (q2 >= 2 * f);
+  const minOverlap = Math.max(0, q1 + q2 - n);
+  const minHonestOverlap = Math.max(0, minOverlap - f);
+
+  // Construct worst-case adversarial validator roster maximizing split-brain:
+  // place as many Byzantine nodes (up to min(f, q1, q2)) in Q1 ∩ Q2 first.
+  const actualByz = Math.min(f, n);
+  const byzBoth = Math.min(actualByz, q1, q2);
+  let remQ1 = q1 - byzBoth;
+  let remQ2 = q2 - byzBoth;
+  const byzRem = actualByz - byzBoth;
+  const byzQ1Only = Math.min(byzRem, remQ1);
+  remQ1 -= byzQ1Only;
+  const byzQ2Only = Math.min(byzRem - byzQ1Only, remQ2);
+  remQ2 -= byzQ2Only;
+  const byzNone = byzRem - byzQ1Only - byzQ2Only;
+
+  const honestTotal = Math.max(0, n - actualByz);
+  const honestOverlap = Math.max(0, remQ1 + remQ2 - honestTotal);
+  const honestQ1Only = Math.max(0, remQ1 - honestOverlap);
+  const honestQ2Only = Math.max(0, remQ2 - honestOverlap);
+  const honestNone = Math.max(0, honestTotal - honestOverlap - honestQ1Only - honestQ2Only);
+
+  const roster = [];
+  for (let i = 0; i < byzBoth; i++) roster.push({ role: "BYZ Q1∩Q2", cls: "byz", q1: true, q2: true, honest: false });
+  for (let i = 0; i < byzQ1Only; i++) roster.push({ role: "BYZ Q1", cls: "byz", q1: true, q2: false, honest: false });
+  for (let i = 0; i < byzQ2Only; i++) roster.push({ role: "BYZ Q2", cls: "byz", q1: false, q2: true, honest: false });
+  for (let i = 0; i < byzNone; i++) roster.push({ role: "BYZ idle", cls: "byz", q1: false, q2: false, honest: false });
+  for (let i = 0; i < honestOverlap; i++) roster.push({ role: "HONEST Q1∩Q2", cls: "hov", q1: true, q2: true, honest: true });
+  for (let i = 0; i < honestQ1Only; i++) roster.push({ role: "Honest Q1", cls: "q1", q1: true, q2: false, honest: true });
+  for (let i = 0; i < honestQ2Only; i++) roster.push({ role: "Honest Q2", cls: "q2", q1: false, q2: true, honest: true });
+  for (let i = 0; i < honestNone; i++) roster.push({ role: "Honest idle", cls: "", q1: false, q2: false, honest: true });
+
+  return {
+    accepted: buggy ? buggyAccepted : cleanAccepted,
+    cleanAccepted,
+    buggyAccepted,
+    nOk,
+    boundsOk,
+    minOverlap,
+    minHonestOverlap,
+    honestOverlap,
+    splitBrainPossible: honestOverlap === 0,
+    roster
+  };
+}
+
+const LABS = [
+  {
+    id: "landlock",
+    short: "Lab 1 · OS Landlock",
+    title: "Linux Landlock LSM Capability Monotonicity",
+    pillar: "OS",
+    module: "ProofDojo.Labs.OsLandlockLab",
+    bugId: "H1",
+    negFile: "lean/neg/neg_02_landlock_escalate.lean",
+    summary: "Hierarchical sandbox rulesets MUST intersect capabilities via bitwise AND (&). Using bitwise OR (|) lets an unprivileged child escalate a read-only domain to write.",
+    theorems: [
+      { name: "OsLandlock.restrictSelf_no_escalation", ax: "[propext]" },
+      { name: "OsLandlock.applyRules_no_escalation", ax: "[propext]" },
+      { name: "OsLandlock.abiMaskSanitize_bounded", ax: "[propext]" },
+      { name: "OsLandlock.landlockTransitionSafe_sound", ax: "[propext]" },
+      { name: "BugInjection.h1_landlock_disproof", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h1_landlock_nonvacuous", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Check bit 1): Compare parent = 1 (binary 0001, READ only) with rule = 3 (binary 0011, READ|WRITE).",
+      "Hint 2 (Operator law): Under bitwise AND, (1 & 3) = 1. Under buggy bitwise OR, (1 | 3) = 3, granting WRITE bit 1 absent from parent!",
+      "Hint 3 (Kernel guard): Lean proves `capHasBit (bitAndAux 16 a b) i = true -> capHasBit a i = true` structurally without Classical.choice."
+    ]
+  },
+  {
+    id: "frost",
+    short: "Lab 2 · Crypto FROST",
+    title: "RFC 9591 FROST Threshold Schnorr & Nonce Zeroization",
+    pillar: "Crypto × Decentralized",
+    module: "ProofDojo.Labs.CryptoFrostLab",
+    bugId: "H2",
+    negFile: "lean/neg/neg_03_frost_nonce_reuse.lean",
+    summary: "FROST threshold signing requires distinct signers >= t, message+commitment binding, single-use fresh nonces (FRESH -> ZEROIZED), and identifiable abort on bad shares.",
+    theorems: [
+      { name: "CryptoFrost.consumeNonce_requires_fresh", ax: "[propext]" },
+      { name: "CryptoFrost.findInvalidSigner_none_all_valid", ax: "[propext]" },
+      { name: "CryptoFrost.findInvalidSigner_some_is_invalid", ax: "[propext]" },
+      { name: "CryptoFrost.frostAggregateSafe_sound", ax: "[propext]" },
+      { name: "BugInjection.h2_frost_disproof", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h2_frost_nonvacuous", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Nonce algebra): In Schnorr signatures s = k + c*x, reusing nonce k across two challenges reveals secret key x = (s1 - s2)/(c1 - c2).",
+      "Hint 2 (Parallel sessions): Without commitment-list binding, Wagner's k-sum attack forges threshold signatures across concurrent sessions.",
+      "Hint 3 (Kernel guard): `consumeNonce` accepts ONLY `.fresh`, transitioning atomically to `.zeroized`; `findInvalidSigner` isolates culprits."
+    ]
+  },
+  {
+    id: "mls",
+    short: "Lab 3 · MLS TreeKEM",
+    title: "RFC 9420 MLS TreeKEM Parent-Hash, FS & PCS",
+    pillar: "Decentralized × Crypto",
+    module: "ProofDojo.Labs.DecentMlsTreeKemLab",
+    bugId: "H3",
+    negFile: "lean/neg/neg_04_mls_skip_parent_hash.lean",
+    summary: "Asynchronous group commits advance epoch by +1 inside the 2n - 1 left-balanced ratchet tree while verifying parent-hash chains, erasing old epoch secrets (FS), and injecting fresh entropy (PCS).",
+    theorems: [
+      { name: "DecentMls.ratchetTreeNodes_pos", ax: "[propext]" },
+      { name: "DecentMls.mlsCommitSafe_sound", ax: "[propext]" },
+      { name: "DecentMls.mlsCommitSafe_epoch_strict_gt", ax: "[propext]" },
+      { name: "BugInjection.h3_mls_disproof", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h3_mls_nonvacuous", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Tree bounds): A binary tree with n >= 1 leaves has exactly 2n - 1 nodes (indices 0 .. 2n - 2). Index 2n - 1 is OOB!",
+      "Hint 2 (H3 breach): Checking only epoch+1 and tree bounds lets a malicious committer forge unauthenticated parent hashes and skip erasing old keys (breaking FS).",
+      "Hint 3 (Kernel guard): `mlsCommitSafe_sound` ties executable validation directly to Tier-1 `MlsCommitSafe` (FS + PCS + parent-hash + single winner)."
+    ]
+  },
+  {
+    id: "ebpf",
+    short: "Lab 4 · OS eBPF ALU32",
+    title: "Linux eBPF Verifier ALU32 Subregister Bounds & Sign-Wrap Safety",
+    pillar: "OS × Open Source × Teaching",
+    module: "ProofDojo.Labs.OsEbpfAlu32Lab",
+    bugId: "H4",
+    negFile: "lean/neg/neg_02_ebpf_alu32_sign_bypass.lean",
+    summary: "Models Linux eBPF 32-bit subregister bounds (`u32_min/max`, `s32_min/max`) vs two's-complement wraparound. Checking only `s32_max < bufLen` admits `v = 0xFFFFFFFF` (`s32 = -1`) for catastrophic OOB access!",
+    theorems: [
+      { name: "OsEbpfAlu32.u32ToS32_neg_of_ge_signBit", ax: "[propext]" },
+      { name: "OsEbpfAlu32.refineSignedNonNeg_sound", ax: "[propext]" },
+      { name: "OsEbpfAlu32.ebpfAlu32AccessSafe_sound", ax: "[propext]" },
+      { name: "OsEbpfAlu32.ebpfAlu32AccessSafe_concrete_in_bounds", ax: "[propext]" },
+      { name: "OsEbpfAlu32.ebpf_alu32_sign_confusion_disproof", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h4_ebpf_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Two's complement): What is `u32ToS32(0xFFFFFFFF)`? Because bit 31 is set (`>= 2^31`), its signed 32-bit value is `-1`!",
+      "Hint 2 (CVE-class bypass): In the buggy verifier, `-1 + 0 < 64` evaluates to TRUE, approving an unsigned pointer offset of 4,294,967,295 bytes into a 64-byte buffer.",
+      "Hint 3 (Sound refinement): Enforcing `0 <= s32_min` (`BPF_JSGE w, 0`) proves `v < 2^31`, aligning signed & unsigned domains (`u32ToS32 v = v`) before checking `u32_max + addImm < bufLen`."
+    ]
+  },
+  {
+    id: "bft",
+    short: "Lab 5 · BFT 3f+1 Quorum",
+    title: "Byzantine Fault-Tolerant n >= 3f+1 Quorum Intersection",
+    pillar: "Decentralized × Crypto × Teaching",
+    module: "ProofDojo.Labs.DecentBftQuorumLab",
+    bugId: "H5",
+    negFile: "lean/neg/neg_03_bft_subquorum_splitbrain.lean",
+    summary: "Proves by discrete inclusion-exclusion that `n >= 3f + 1` and `q1 + q2 > n + f` guarantee >= 1 honest validator in `Q1 ∩ Q2` (zero equivocation), while sub-quorum `q = 2f` enables exact split-brain!",
+    theorems: [
+      { name: "DecentBftQuorum.quorum_overlap_inclusion_exclusion", ax: "[propext]" },
+      { name: "DecentBftQuorum.bft_honest_overlap_pos", ax: "[propext]" },
+      { name: "DecentBftQuorum.bft_no_equivocation", ax: "[propext]" },
+      { name: "DecentBftQuorum.bft_classic_quorum_safe", ax: "[propext]" },
+      { name: "DecentBftQuorum.bft_subquorum_2f_splitbrain_parametric", ax: "[propext]" },
+      { name: "BugInjection.h5_bft_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Pigeonhole): `|Q1 ∩ Q2| >= |Q1| + |Q2| - n`. If `|Q1 ∩ Q2| <= f`, ALL intersecting validators can be Byzantine equivocators!",
+      "Hint 2 (Exact H5 witness): With `n = 4, f = 1, q1 = 2, q2 = 2`, 1 Byzantine node votes in both Q1 and Q2 while 2 honest nodes sit on opposite sides — 0 honest overlap, instant split-brain.",
+      "Hint 3 (Parametric fix): Raising quorums to `n - f` (`2f + 1 = 3` for `n = 4`) gives `q1 + q2 = 6 > 4 + 1 = 5`, forcing at least 1 honest node into `Q1 ∩ Q2`."
+    ]
+  }
+];
+
+const BIT_LABELS = ["READ", "WRITE", "EXEC", "RMDIR", "MKREG", "TRUNC", "IOCTL", "REFER"];
+
+const state = {
+  activeLab: "ebpf",
+  buggyMode: false,
+  hintLevel: 0,
+  landlock: { parent: 1, rule: 3, knownAbi: 15, dst: 3 },
+  frost: {
+    t: 2,
+    n: 3,
+    bindingBound: false,
+    nonceState: "consumed",
+    shares: [
+      { signerId: 1, valid: true },
+      { signerId: 2, valid: true },
+      { signerId: 3, valid: true }
+    ]
+  },
+  mls: {
+    epochBefore: 7,
+    epochAfter: 8,
+    nLeaves: 4,
+    targetNodeIdx: 3,
+    parentHashValid: false,
+    oldEpochZeroized: false,
+    freshLeafEntropy: true,
+    singleCommitWinner: true
+  },
+  ebpf: {
+    u32Min: 4294967295,
+    u32Max: 4294967295,
+    s32Min: -1,
+    s32Max: -1,
+    addImm: 0,
+    bufLen: 64,
+    probeV: 4294967295
+  },
+  bft: {
+    n: 4,
+    f: 1,
+    q1: 2,
+    q2: 2
+  }
+};
+
+function escHtml(s) {
+  return String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function renderTabs() {
+  const nav = document.getElementById("labTabs");
+  nav.innerHTML = LABS.map((lab) => `
+    <button type="button" role="tab" aria-selected="${lab.id === state.activeLab}"
+      class="tab ${lab.id === state.activeLab ? "active" : ""}" data-lab="${lab.id}">
+      <div class="k">${escHtml(lab.bugId)} · ${escHtml(lab.pillar)}</div>
+      <div class="t">${escHtml(lab.short)}</div>
+      <div class="p">${escHtml(lab.module)}</div>
+    </button>
+  `).join("");
+  nav.querySelectorAll(".tab").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.activeLab = el.dataset.lab;
+      state.hintLevel = 0;
+      renderAll();
+    });
+  });
+}
+
+function renderModeBar(lab) {
+  return `
+    <div class="mode-bar">
+      <div class="seg" role="group" aria-label="Verifier implementation mode">
+        <button type="button" id="btnClean" class="${!state.buggyMode ? "active-clean" : ""}">
+          Clean Kernel (Lean-Verified)
+        </button>
+        <button type="button" id="btnBuggy" class="${state.buggyMode ? "active-buggy" : ""}">
+          Buggy Misconception (${escHtml(lab.bugId)})
+        </button>
+      </div>
+      <span class="pill">Neg Control: ${escHtml(lab.negFile)}</span>
+    </div>
+  `;
+}
+
+function renderLandlockBody() {
+  const s = state.landlock;
+  const res = state.buggyMode
+    ? landlockBuggy(s.parent, s.rule, s.knownAbi, s.dst)
+    : landlockClean(s.parent, s.rule, s.knownAbi, s.dst);
+  const escalated = res.escalatedBits !== 0;
+
+  let verdictCls = res.safe && !escalated ? "ok" : "bad";
+  let verdictTitle = "";
+  let verdictDesc = "";
+  if (state.buggyMode && escalated) {
+    verdictCls = "bad";
+    verdictTitle = "EXPLOIT SUCCEEDED UNDER H1 BUGGY MODEL (PRIVILEGE ESCALATION!)";
+    verdictDesc = `Buggy bitwise OR produced child=0x${res.child.toString(16)} (${res.child}), escalating bitmask 0x${res.escalatedBits.toString(16)} outside parent=0x${s.parent.toString(16)}.`;
+  } else if (!state.buggyMode && !res.safe) {
+    verdictCls = "warn";
+    verdictTitle = "CLEAN KERNEL REJECTED UNSAFE TRANSITION (FAIL-CLOSED)";
+    verdictDesc = `Clean intersection gives child=${res.child} (subset of parent=${s.parent}), rejecting destination access dst=${s.dst} that requests ungranted capabilities.`;
+  } else {
+    verdictCls = "ok";
+    verdictTitle = "SAFE CONFINED TRANSITION (ZERO ESCALATION)";
+    verdictDesc = `effRule=${res.effRule}, child=${res.child} is a strict subset of parent=${s.parent}, and dst=${s.dst} is confined.`;
+  }
+
+  const bitCells = BIT_LABELS.map((lbl, idx) => {
+    const bit = 1 << idx;
+    const inP = (s.parent & bit) !== 0;
+    const inC = (res.child & bit) !== 0;
+    const isEsc = inC && !inP;
+    const cls = isEsc ? "esc" : (inC ? "on" : "");
+    return `<div class="bit-cell ${cls}"><div>b${idx}:${lbl}</div><div>P:${inP ? 1 : 0} C:${inC ? 1 : 0}</div></div>`;
+  }).join("");
+
+  const trace = [
+    `golden_payload = "os|${s.parent}|${s.rule}|${s.knownAbi}|${s.dst}"`,
+    `eff_rule       = rule & knownAbi = ${s.rule} & ${s.knownAbi} = ${res.effRule}`,
+    `child_domain   = ${state.buggyMode ? "parent | eff_rule (BUGGY H1)" : "parent & eff_rule (CLEAN)"} = ${res.child}`,
+    `escalated_bits = child & ~parent = ${res.escalatedBits} (${escalated ? "VIOLATES LandlockNoEscalation!" : "0 (safe)"})`,
+    `verdict        = ${res.safe ? "ACCEPT (true)" : "REJECT (false)"}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="llPresetH1">Load H1 Exploit (os-05: 1, 3, 15, 3)</button>
+        <button type="button" class="btn ok" id="llPresetSafe">Load Confined (os-01: 15, 7, 15, 3)</button>
+        <button type="button" class="btn" id="llPresetAbi">Load Unknown-ABI Strip (os-08: 31, 63, 15, 16)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>parent mask <span class="val">${s.parent} (0b${s.parent.toString(2).padStart(4, "0")})</span></label>
+          <input type="range" min="0" max="255" value="${s.parent}" id="llParent"></div>
+        <div class="ctrl"><label>rule mask <span class="val">${s.rule} (0b${s.rule.toString(2).padStart(4, "0")})</span></label>
+          <input type="range" min="0" max="255" value="${s.rule}" id="llRule"></div>
+        <div class="ctrl"><label>knownAbi mask <span class="val">${s.knownAbi} (0b${s.knownAbi.toString(2).padStart(4, "0")})</span></label>
+          <input type="range" min="0" max="255" value="${s.knownAbi}" id="llAbi"></div>
+        <div class="ctrl"><label>dstDomain mask <span class="val">${s.dst} (0b${s.dst.toString(2).padStart(4, "0")})</span></label>
+          <input type="range" min="0" max="255" value="${s.dst}" id="llDst"></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>child=${res.child}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Capability Bit Vector (Parent P vs Resulting Child C)</h3>
+      <div class="viz-box"><div class="bit-grid">${bitCells}</div></div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("llPresetH1").onclick = () => { Object.assign(s, { parent: 1, rule: 3, knownAbi: 15, dst: 3 }); renderAll(); };
+      document.getElementById("llPresetSafe").onclick = () => { Object.assign(s, { parent: 15, rule: 7, knownAbi: 15, dst: 3 }); renderAll(); };
+      document.getElementById("llPresetAbi").onclick = () => { Object.assign(s, { parent: 31, rule: 63, knownAbi: 15, dst: 16 }); renderAll(); };
+      document.getElementById("llParent").oninput = (e) => { s.parent = Number(e.target.value); renderAll(); };
+      document.getElementById("llRule").oninput = (e) => { s.rule = Number(e.target.value); renderAll(); };
+      document.getElementById("llAbi").oninput = (e) => { s.knownAbi = Number(e.target.value); renderAll(); };
+      document.getElementById("llDst").oninput = (e) => { s.dst = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
+function renderFrostBody() {
+  const s = state.frost;
+  const activeShares = s.shares.slice(0, Math.max(1, s.n));
+  const res = frostEval(s.t, s.n, activeShares, s.bindingBound, s.nonceState, state.buggyMode);
+  const cleanRes = frostEval(s.t, s.n, activeShares, s.bindingBound, s.nonceState, false);
+  const exploitSlip = state.buggyMode && res.accepted && !cleanRes.accepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "EXPLOIT ACCEPTED UNDER H2 BUGGY MODEL (NONCE REUSE / FORGERY!)"
+    : (res.accepted ? "CLEAN FROST AGGREGATE VERIFIED (FRESH -> ZEROIZED)" : "CLEAN KERNEL ABORTED UNSAFE SIGNING SESSION");
+  const verdictDesc = exploitSlip
+    ? `Buggy gate ignored bindingBound=${s.bindingBound}, nonce=${s.nonceState}, distinct=${res.distinctOk}, culprit=${res.badSigner}.`
+    : (res.accepted
+      ? `Threshold ${s.t}-of-${s.n} satisfied with distinct valid shares, bound commitments, and atomic nonce zeroization.`
+      : `Rejected: basicOk=${res.basicOk}, distinctOk=${res.distinctOk}, bindingBound=${s.bindingBound}, nonceOk=${res.nonceOk}, invalidCulprit=${res.badSigner ?? "none"}.`);
+
+  const shareControls = activeShares.map((sh, i) => `
+    <div class="ctrl">
+      <label>Share #${i + 1} ID <span class="val">signerId=${sh.signerId}</span></label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="number" min="1" max="9" value="${sh.signerId}" data-sid="${i}" style="width:68px;">
+        <label class="chk-row" style="margin:0;"><input type="checkbox" ${sh.valid ? "checked" : ""} data-sval="${i}"> valid</label>
+      </div>
+    </div>
+  `).join("");
+
+  const sStr = activeShares.map((x) => `${x.signerId}:${x.valid}`).join(",");
+  const trace = [
+    `golden_payload  = "frost|${s.t}|${s.n}|${sStr}|${s.bindingBound}|${s.nonceState}"`,
+    `consumeNonce    = ${s.nonceState} -> ${res.nextNonce}`,
+    `invalid_culprit = ${res.badSigner === null ? "none (all valid)" : "some " + res.badSigner + " (IDENTIFIABLE ABORT)"}`,
+    `clean_verdict   = ${cleanRes.accepted} | active_mode_verdict = ${res.accepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="frPresetH2">Load H2 Exploit (frost-10: consumed + unbound)</button>
+        <button type="button" class="btn ok" id="frPresetSafe">Load Valid 2-of-3 (frost-01)</button>
+        <button type="button" class="btn" id="frPresetAbort">Load Identifiable Abort (frost-11: bad share #2)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>threshold t <span class="val">${s.t}</span></label>
+          <input type="range" min="0" max="4" value="${s.t}" id="frT"></div>
+        <div class="ctrl"><label>total signers n <span class="val">${s.n}</span></label>
+          <input type="range" min="1" max="3" value="${s.n}" id="frN"></div>
+        <div class="ctrl"><label>nonceState <span class="val">${s.nonceState}</span></label>
+          <select id="frNonce">
+            <option value="fresh" ${s.nonceState === "fresh" ? "selected" : ""}>fresh</option>
+            <option value="consumed" ${s.nonceState === "consumed" ? "selected" : ""}>consumed (REPLAY!)</option>
+            <option value="zeroized" ${s.nonceState === "zeroized" ? "selected" : ""}>zeroized</option>
+          </select></div>
+        <div class="ctrl"><label>commitment binding</label>
+          <label class="chk-row"><input type="checkbox" id="frBind" ${s.bindingBound ? "checked" : ""}> bindingBound = ${s.bindingBound}</label></div>
+      </div>
+      <h3>Partial Signature Shares</h3>
+      <div class="controls">${shareControls}</div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>nonce: ${escHtml(s.nonceState)}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("frPresetH2").onclick = () => {
+        Object.assign(s, {
+          t: 2, n: 3, bindingBound: false, nonceState: "consumed",
+          shares: [{ signerId: 1, valid: true }, { signerId: 2, valid: true }, { signerId: 3, valid: true }]
+        });
+        renderAll();
+      };
+      document.getElementById("frPresetSafe").onclick = () => {
+        Object.assign(s, {
+          t: 2, n: 3, bindingBound: true, nonceState: "fresh",
+          shares: [{ signerId: 1, valid: true }, { signerId: 2, valid: true }, { signerId: 3, valid: true }]
+        });
+        renderAll();
+      };
+      document.getElementById("frPresetAbort").onclick = () => {
+        Object.assign(s, {
+          t: 2, n: 3, bindingBound: true, nonceState: "fresh",
+          shares: [{ signerId: 1, valid: true }, { signerId: 2, valid: false }, { signerId: 3, valid: true }]
+        });
+        renderAll();
+      };
+      document.getElementById("frT").oninput = (e) => { s.t = Number(e.target.value); renderAll(); };
+      document.getElementById("frN").oninput = (e) => { s.n = Number(e.target.value); renderAll(); };
+      document.getElementById("frNonce").onchange = (e) => { s.nonceState = e.target.value; renderAll(); };
+      document.getElementById("frBind").onchange = (e) => { s.bindingBound = e.target.checked; renderAll(); };
+      document.querySelectorAll("[data-sid]").forEach((el) => {
+        el.onchange = () => { s.shares[Number(el.dataset.sid)].signerId = Number(el.value); renderAll(); };
+      });
+      document.querySelectorAll("[data-sval]").forEach((el) => {
+        el.onchange = () => { s.shares[Number(el.dataset.sval)].valid = el.checked; renderAll(); };
+      });
+    }
+  };
+}
+
+function renderMlsBody() {
+  const s = state.mls;
+  const res = mlsEval(s, state.buggyMode);
+  const cleanRes = mlsEval(s, false);
+  const exploitSlip = state.buggyMode && res.accepted && !cleanRes.accepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "EXPLOIT ACCEPTED UNDER H3 BUGGY MODEL (FORGED TREE / FS BREACH!)"
+    : (res.accepted ? "CLEAN MLS COMMIT ACCEPTED (FS + PCS + PARENT-HASH VERIFIED)" : "CLEAN KERNEL REJECTED INVALID MLS COMMIT");
+  const verdictDesc = exploitSlip
+    ? `Buggy MLS validator ignored parentHashValid=${s.parentHashValid} and oldEpochZeroized=${s.oldEpochZeroized}.`
+    : `Tree nodes = ${res.treeNodes} (target=${s.targetNodeIdx}), epoch ${s.epochBefore} -> ${s.epochAfter}, parentHash=${s.parentHashValid}, FS=${s.oldEpochZeroized}, PCS=${s.freshLeafEntropy}.`;
+
+  const nodes = [];
+  for (let i = 0; i < Math.min(res.treeNodes, 15); i++) {
+    const isLeaf = (i % 2 === 0);
+    const isTarget = i === s.targetNodeIdx;
+    nodes.push(`<div class="vnode ${isTarget ? (res.accepted ? "hov" : "byz") : ""}">idx ${i}<br>${isLeaf ? "Leaf" : "Parent"}</div>`);
+  }
+
+  const trace = [
+    `golden_payload   = "mls|${s.epochBefore}|${s.epochAfter}|${s.nLeaves}|${s.targetNodeIdx}|${s.parentHashValid}|${s.oldEpochZeroized}|${s.freshLeafEntropy}|${s.singleCommitWinner}"`,
+    `ratchetTreeNodes = ${res.treeNodes} (valid index: 0 .. ${Math.max(0, res.treeNodes - 1)})`,
+    `epoch_transition = ${s.epochBefore} -> ${s.epochAfter} (${s.epochAfter === s.epochBefore + 1 ? "strict +1" : "INVALID"})`,
+    `clean_verdict    = ${cleanRes.accepted} | active_mode_verdict = ${res.accepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="mlsPresetH3">Load H3 Exploit (forged parent-hash + no FS)</button>
+        <button type="button" class="btn ok" id="mlsPresetSafe">Load Valid 4-Leaf Commit (mls-01)</button>
+        <button type="button" class="btn" id="mlsPresetOob">Load OOB Node Index (mls-05: idx=15, n=8)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>epochBefore <span class="val">${s.epochBefore}</span></label>
+          <input type="number" min="0" max="99" value="${s.epochBefore}" id="mlsE0"></div>
+        <div class="ctrl"><label>epochAfter <span class="val">${s.epochAfter}</span></label>
+          <input type="number" min="0" max="99" value="${s.epochAfter}" id="mlsE1"></div>
+        <div class="ctrl"><label>nLeaves <span class="val">${s.nLeaves} (2n-1 = ${res.treeNodes})</span></label>
+          <input type="range" min="0" max="8" value="${s.nLeaves}" id="mlsLeaves"></div>
+        <div class="ctrl"><label>targetNodeIdx <span class="val">${s.targetNodeIdx}</span></label>
+          <input type="range" min="0" max="15" value="${s.targetNodeIdx}" id="mlsIdx"></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="mlsPh" ${s.parentHashValid ? "checked" : ""}> parentHashValid</label></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="mlsFs" ${s.oldEpochZeroized ? "checked" : ""}> oldEpochZeroized (FS)</label></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="mlsPcs" ${s.freshLeafEntropy ? "checked" : ""}> freshLeafEntropy (PCS)</label></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="mlsSingle" ${s.singleCommitWinner ? "checked" : ""}> singleCommitWinner</label></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>nodes=${res.treeNodes}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Left-Balanced Ratchet Tree Slots (0 .. 2n - 2)</h3>
+      <div class="viz-box"><div class="node-grid">${nodes.join("") || "<em>Empty tree (nLeaves = 0)</em>"}</div></div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("mlsPresetH3").onclick = () => {
+        Object.assign(s, { epochBefore: 7, epochAfter: 8, nLeaves: 4, targetNodeIdx: 3, parentHashValid: false, oldEpochZeroized: false, freshLeafEntropy: true, singleCommitWinner: true });
+        renderAll();
+      };
+      document.getElementById("mlsPresetSafe").onclick = () => {
+        Object.assign(s, { epochBefore: 0, epochAfter: 1, nLeaves: 4, targetNodeIdx: 3, parentHashValid: true, oldEpochZeroized: true, freshLeafEntropy: true, singleCommitWinner: true });
+        renderAll();
+      };
+      document.getElementById("mlsPresetOob").onclick = () => {
+        Object.assign(s, { epochBefore: 10, epochAfter: 11, nLeaves: 8, targetNodeIdx: 15, parentHashValid: true, oldEpochZeroized: true, freshLeafEntropy: true, singleCommitWinner: true });
+        renderAll();
+      };
+      document.getElementById("mlsE0").onchange = (e) => { s.epochBefore = Number(e.target.value); renderAll(); };
+      document.getElementById("mlsE1").onchange = (e) => { s.epochAfter = Number(e.target.value); renderAll(); };
+      document.getElementById("mlsLeaves").oninput = (e) => { s.nLeaves = Number(e.target.value); renderAll(); };
+      document.getElementById("mlsIdx").oninput = (e) => { s.targetNodeIdx = Number(e.target.value); renderAll(); };
+      document.getElementById("mlsPh").onchange = (e) => { s.parentHashValid = e.target.checked; renderAll(); };
+      document.getElementById("mlsFs").onchange = (e) => { s.oldEpochZeroized = e.target.checked; renderAll(); };
+      document.getElementById("mlsPcs").onchange = (e) => { s.freshLeafEntropy = e.target.checked; renderAll(); };
+      document.getElementById("mlsSingle").onchange = (e) => { s.singleCommitWinner = e.target.checked; renderAll(); };
+    }
+  };
+}
+
+function renderEbpfBody() {
+  const s = state.ebpf;
+  const res = ebpfEval(s, s.addImm, s.bufLen, s.probeV, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "CVE-CLASS ALU32 SIGN-EXTENSION BYPASS (H4 OOB ACCESS ADMITTED!)"
+    : (res.accepted
+      ? "CLEAN eBPF VERIFIER PROVED SAFE ACCESS (0 WRAP, 0 SIGN CONFUSION)"
+      : "CLEAN eBPF VERIFIER REJECTED UNSAFE SUBREGISTER BOUNDS");
+  const verdictDesc = exploitSlip
+    ? `Buggy verifier saw s32Max + addImm = ${s.s32Max + s.addImm} < ${s.bufLen}, yet concrete v = 0x${(s.probeV >>> 0).toString(16).toUpperCase()} (${s.probeV}) produces offset ${res.probeWrapped} >= bufLen(${s.bufLen})!`
+    : (res.accepted
+      ? `All concrete v in [${s.u32Min}, ${s.u32Max}] have sign bit 0 (u32ToS32 v = v), no 32-bit wrap, and v + ${s.addImm} < ${s.bufLen}.`
+      : `Rejected fail-closed: wf=${res.wf}, s32Min>=0 (${s.s32Min >= 0}), u32Max<2^31 (${s.u32Max < U32_SIGN_BIT}), noWrap (${s.u32Max + s.addImm <= U32_MAX}), inBuf (${s.u32Max + s.addImm < s.bufLen}).`);
+
+  const u32Pct = Math.min(100, Math.max(0, (s.probeV / U32_MAX) * 100)).toFixed(1);
+  const signZone = s.probeV >= U32_SIGN_BIT ? "NEGATIVE s32 ZONE (bit 31 = 1!)" : "NON-NEGATIVE s32 ZONE (bit 31 = 0)";
+
+  const trace = [
+    `golden_payload = "ebpf|${s.u32Min}|${s.u32Max}|${s.s32Min}|${s.s32Max}|${s.addImm}|${s.bufLen}"`,
+    `concrete_v     = ${s.probeV} (0x${(s.probeV >>> 0).toString(16).toUpperCase().padStart(8, "0")}) -> u32ToS32(v) = ${res.probeS32}`,
+    `contained_in_b = ${res.probeContained} | alu32AddWrap(v, ${s.addImm}) = ${res.probeWrapped} (wrap=${res.wrapOccurred}, OOB=${res.probeOob})`,
+    `clean_verdict  = ${res.cleanAccepted} | buggy_h4_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="ebPresetH4">Load H4 CVE Witness (0xFFFFFFFF / s32 = -1)</button>
+        <button type="button" class="btn ok" id="ebPresetSafe">Load Safe Refined (ebpf-01: [0..31] + 8 &lt; 64)</button>
+        <button type="button" class="btn" id="ebPresetWrap">Load ALU32 Wraparound (ebpf-09)</button>
+        <button type="button" class="btn primary" id="ebRefineBtn">Apply BPF_JSGE w, 0 (refineSignedNonNeg)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>u32_min <span class="val">${s.u32Min}</span></label>
+          <input type="number" min="0" max="4294967295" value="${s.u32Min}" id="ebUmin"></div>
+        <div class="ctrl"><label>u32_max <span class="val">${s.u32Max}</span></label>
+          <input type="number" min="0" max="4294967295" value="${s.u32Max}" id="ebUmax"></div>
+        <div class="ctrl"><label>s32_min <span class="val">${s.s32Min}</span></label>
+          <input type="number" min="-2147483648" max="2147483647" value="${s.s32Min}" id="ebSmin"></div>
+        <div class="ctrl"><label>s32_max <span class="val">${s.s32Max}</span></label>
+          <input type="number" min="-2147483648" max="2147483647" value="${s.s32Max}" id="ebSmax"></div>
+        <div class="ctrl"><label>addImm (ALU32 += k) <span class="val">${s.addImm}</span></label>
+          <input type="number" min="0" max="4294967295" value="${s.addImm}" id="ebAdd"></div>
+        <div class="ctrl"><label>bufLen (bytes) <span class="val">${s.bufLen}</span></label>
+          <input type="number" min="1" max="4294967296" value="${s.bufLen}" id="ebBuf"></div>
+        <div class="ctrl"><label>concrete probe v <span class="val">0x${(s.probeV >>> 0).toString(16).toUpperCase()}</span></label>
+          <input type="number" min="0" max="4294967295" value="${s.probeV}" id="ebProbe"></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>s32(v) = ${res.probeS32}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>32-Bit Unsigned vs Signed Sign-Bit Boundary (2^31 = 0x80000000)</h3>
+      <div class="viz-box">
+        <svg viewBox="0 0 640 82" width="100%" height="82" role="img" aria-label="32-bit sign boundary visualization">
+          <rect x="10" y="24" width="310" height="24" rx="6" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf"/>
+          <rect x="320" y="24" width="310" height="24" rx="6" fill="rgba(251,113,133,0.22)" stroke="#fb7185"/>
+          <line x1="320" y1="14" x2="320" y2="56" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="14" y="18" fill="currentColor" font-size="11" font-family="monospace">0x00000000 (s32=0)</text>
+          <text x="255" y="12" fill="#fbbf24" font-size="11" font-family="monospace">0x80000000 (s32=-2^31)</text>
+          <text x="498" y="18" fill="currentColor" font-size="11" font-family="monospace">0xFFFFFFFF (s32=-1)</text>
+          <circle cx="${10 + (Number(u32Pct) / 100) * 620}" cy="36" r="7" fill="${s.probeV >= U32_SIGN_BIT ? "#fb7185" : "#2dd4bf"}" stroke="#ffffff" stroke-width="2"/>
+          <text x="14" y="72" fill="currentColor" font-size="11" font-family="monospace">Probe v = ${s.probeV} -> ${escHtml(signZone)}</text>
+        </svg>
+      </div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("ebPresetH4").onclick = () => {
+        Object.assign(s, { u32Min: U32_MAX, u32Max: U32_MAX, s32Min: -1, s32Max: -1, addImm: 0, bufLen: 64, probeV: U32_MAX });
+        renderAll();
+      };
+      document.getElementById("ebPresetSafe").onclick = () => {
+        Object.assign(s, { u32Min: 0, u32Max: 31, s32Min: 0, s32Max: 31, addImm: 8, bufLen: 64, probeV: 16 });
+        renderAll();
+      };
+      document.getElementById("ebPresetWrap").onclick = () => {
+        Object.assign(s, { u32Min: 0, u32Max: 2147483647, s32Min: 0, s32Max: 2147483647, addImm: 2147483649, bufLen: 4294967296, probeV: 2147483647 });
+        renderAll();
+      };
+      document.getElementById("ebRefineBtn").onclick = () => {
+        s.u32Max = Math.min(s.u32Max, S32_MAX);
+        s.s32Min = Math.max(s.s32Min, 0);
+        if (s.u32Min > s.u32Max) s.u32Min = 0;
+        if (s.s32Max < s.s32Min) s.s32Max = s.s32Min;
+        s.probeV = Math.min(s.probeV, s.u32Max);
+        renderAll();
+      };
+      document.getElementById("ebUmin").onchange = (e) => { s.u32Min = Number(e.target.value); renderAll(); };
+      document.getElementById("ebUmax").onchange = (e) => { s.u32Max = Number(e.target.value); renderAll(); };
+      document.getElementById("ebSmin").onchange = (e) => { s.s32Min = Number(e.target.value); renderAll(); };
+      document.getElementById("ebSmax").onchange = (e) => { s.s32Max = Number(e.target.value); renderAll(); };
+      document.getElementById("ebAdd").onchange = (e) => { s.addImm = Number(e.target.value); renderAll(); };
+      document.getElementById("ebBuf").onchange = (e) => { s.bufLen = Number(e.target.value); renderAll(); };
+      document.getElementById("ebProbe").onchange = (e) => { s.probeV = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
+function renderBftBody() {
+  const s = state.bft;
+  const res = bftEval(s.n, s.f, s.q1, s.q2, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "SPLIT-BRAIN EQUIVOCATION ADMITTED UNDER H5 SUB-QUORUM BUG!"
+    : (res.accepted
+      ? `CLEAN BFT QUORUM SAFE (>= ${res.minHonestOverlap} HONEST VALIDATOR IN Q1 ∩ Q2)`
+      : "CLEAN BFT GATE REJECTED UNSAFE QUORUM (SPLIT-BRAIN RISK)");
+  const verdictDesc = exploitSlip
+    ? `Sub-quorum q1=${s.q1}, q2=${s.q2} passes buggy q >= 2f (${2 * s.f}), yet q1 + q2 = ${s.q1 + s.q2} <= n + f = ${s.n + s.f} -> 0 honest intersection nodes!`
+    : (res.accepted
+      ? `n=${s.n} >= 3f+1 (${3 * s.f + 1}) and q1 + q2 = ${s.q1 + s.q2} > n + f (${s.n + s.f}) guarantee honest overlap >= ${res.minHonestOverlap}, preventing equivocation.`
+      : `Condition failed: n>=3f+1 (${res.nOk}), q1,q2<=n (${res.boundsOk}), q1+q2 > n+f (${s.q1 + s.q2} > ${s.n + s.f} is ${s.q1 + s.q2 > s.n + s.f}).`);
+
+  const rosterHtml = res.roster.map((node, i) => `
+    <div class="vnode ${node.cls}">
+      <strong>V${i}</strong><br>${escHtml(node.role)}
+    </div>
+  `).join("");
+
+  const trace = [
+    `golden_payload = "bft|${s.n}|${s.f}|${s.q1}|${s.q2}"`,
+    `inequality     = q1 + q2 (${s.q1 + s.q2}) ${s.q1 + s.q2 > s.n + s.f ? ">" : "<="} n + f (${s.n + s.f}) | 3f+1 = ${3 * s.f + 1}`,
+    `worst_case     = overlap >= ${res.minOverlap}, byz <= ${s.f}, honest_overlap = ${res.honestOverlap} (${res.splitBrainPossible ? "SPLIT-BRAIN POSSIBLE!" : "EQUIVOCATION IMPOSSIBLE"})`,
+    `clean_verdict  = ${res.cleanAccepted} | buggy_h5_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="bftPresetH5">Load H5 Minimal Split-Brain (n=4, f=1, q=2f=2)</button>
+        <button type="button" class="btn ok" id="bftPresetSafe">Load Safe 3f+1 Quorum (n=4, f=1, q=3)</button>
+        <button type="button" class="btn danger" id="bftPresetF2">Load Parametric f=2 Split-Brain (n=7, f=2, q=4)</button>
+        <button type="button" class="btn ok" id="bftPresetF2Safe">Load Safe f=2 Quorum (n=7, f=2, q=5)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>total validators n <span class="val">${s.n}</span></label>
+          <input type="range" min="1" max="16" value="${s.n}" id="bftN"></div>
+        <div class="ctrl"><label>Byzantine bound f <span class="val">${s.f} (3f+1 = ${3 * s.f + 1})</span></label>
+          <input type="range" min="0" max="5" value="${s.f}" id="bftF"></div>
+        <div class="ctrl"><label>Quorum 1 size q1 <span class="val">${s.q1}</span></label>
+          <input type="range" min="0" max="16" value="${s.q1}" id="bftQ1"></div>
+        <div class="ctrl"><label>Quorum 2 size q2 <span class="val">${s.q2}</span></label>
+          <input type="range" min="0" max="16" value="${s.q2}" id="bftQ2"></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>honest ∩ = ${res.honestOverlap}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Worst-Case Adversarial Validator Roster (n = ${s.n}, f = ${s.f})</h3>
+      <div class="viz-box"><div class="node-grid">${rosterHtml}</div></div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("bftPresetH5").onclick = () => { Object.assign(s, { n: 4, f: 1, q1: 2, q2: 2 }); renderAll(); };
+      document.getElementById("bftPresetSafe").onclick = () => { Object.assign(s, { n: 4, f: 1, q1: 3, q2: 3 }); renderAll(); };
+      document.getElementById("bftPresetF2").onclick = () => { Object.assign(s, { n: 7, f: 2, q1: 4, q2: 4 }); renderAll(); };
+      document.getElementById("bftPresetF2Safe").onclick = () => { Object.assign(s, { n: 7, f: 2, q1: 5, q2: 5 }); renderAll(); };
+      document.getElementById("bftN").oninput = (e) => { s.n = Number(e.target.value); renderAll(); };
+      document.getElementById("bftF").oninput = (e) => { s.f = Number(e.target.value); renderAll(); };
+      document.getElementById("bftQ1").oninput = (e) => { s.q1 = Number(e.target.value); renderAll(); };
+      document.getElementById("bftQ2").oninput = (e) => { s.q2 = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
+function renderAll() {
+  renderTabs();
+  const lab = LABS.find((x) => x.id === state.activeLab) || LABS[0];
+  let body;
+  if (lab.id === "landlock") body = renderLandlockBody();
+  else if (lab.id === "frost") body = renderFrostBody();
+  else if (lab.id === "mls") body = renderMlsBody();
+  else if (lab.id === "ebpf") body = renderEbpfBody();
+  else body = renderBftBody();
+
+  const left = document.getElementById("interactivePanel");
+  left.innerHTML = `
+    <h2><span>${escHtml(lab.title)}</span><span class="pill">${escHtml(lab.pillar)}</span></h2>
+    <p class="sub">${escHtml(lab.summary)}</p>
+    ${renderModeBar(lab)}
+    ${body.html}
+  `;
+
+  document.getElementById("btnClean").onclick = () => { state.buggyMode = false; renderAll(); };
+  document.getElementById("btnBuggy").onclick = () => { state.buggyMode = true; renderAll(); };
+  body.bind();
+
+  const shownHints = lab.hints.slice(0, state.hintLevel);
+  const right = document.getElementById("proofPanel");
+  right.innerHTML = `
+    <h2><span>Lean 4.37.0 Kernel Certificate</span><span class="pill">C3/A Sealed</span></h2>
+    <p class="sub">Every theorem below is type-checked in Pure-Init Lean 4.37.0 with <strong>0 Mathlib</strong>, <strong>0 Classical.choice</strong>, <strong>0 Quot.sound</strong>, and <strong>0 sorryAx</strong>.</p>
+    <h3>Audited Theorems &amp; Axiom Ceilings</h3>
+    <ul class="thm-list">
+      ${lab.theorems.map((th) => `<li><span>${escHtml(th.name)}</span><span class="ax-badge">${escHtml(th.ax)}</span></li>`).join("")}
+    </ul>
+    <div class="socratic">
+      <div class="socratic-head">
+        <strong>Socratic Proof Coach (${state.hintLevel}/${lab.hints.length})</strong>
+        <button type="button" class="btn primary" id="nextHintBtn">
+          ${state.hintLevel < lab.hints.length ? "Reveal Next Socratic Hint" : "Reset Hints"}
+        </button>
+      </div>
+      <div class="socratic-body">
+        ${shownHints.length === 0
+          ? "<em>Try switching to Buggy Misconception mode, loading the exploit witness, and predicting why Lean rejects the negative control before revealing a hint.</em>"
+          : shownHints.map((h) => `<p style="margin:6px 0;">${escHtml(h)}</p>`).join("")}
+      </div>
+    </div>
+    <h3>Verification Contract</h3>
+    <pre class="trace">Module:      ${escHtml(lab.module)}
+Neg Control: ${escHtml(lab.negFile)} (rc != 0)
+Axioms:      strictly &lt;= {propext}
+Kernels:     lean-kernel-challenge, leanchecker-paranoid,
+             nanoda_bin, con-leche, con-ron (5/5)</pre>
+  `;
+  document.getElementById("nextHintBtn").onclick = () => {
+    state.hintLevel = state.hintLevel < lab.hints.length ? state.hintLevel + 1 : 0;
+    renderAll();
+  };
+}
+
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const root = document.documentElement;
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  document.getElementById("themeToggle").textContent =
+    next === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme";
+});
+
+renderAll();
+</script>
+</body>
+</html>

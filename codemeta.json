@@ -1,0 +1,40 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS TreeKEM, eBPF ALU32, BFT 3f+1)",
+  "version": "0.2.0",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/inSeas0n/proofdojo",
+  "url": "https://jordanendres.com",
+  "programmingLanguage": [
+    "Lean 4",
+    "Python",
+    "HTML/JavaScript"
+  ],
+  "runtimePlatform": "Lean 4.37.0 (Pure Init) + Python >=3.11 + Z3 (0 B GPU)",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com",
+      "url": "https://jordanendres.com"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "Socratic pedagogy",
+    "Linux Landlock",
+    "Linux eBPF ALU32",
+    "RFC 9591 FROST",
+    "RFC 9420 MLS TreeKEM",
+    "Byzantine Fault Tolerance",
+    "ConstellationCore",
+    "Palomar"
+  ],
+  "description": "Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning Pedagogy/ZPD plus 5 executable BugInjection Socratic labs (Landlock, FROST, MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum): 69 audited theorems replayed across 5/5 Palomar kernels, 8 NonVacuity inhabitants, 6/6 failing negative controls, 14/14 Z3 laws, 72/72 C3/A Diffo golden vectors (r = 1.0), and standalone zero-CDN interactive playground. Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio."
+}

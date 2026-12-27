@@ -1,0 +1,39 @@
+{
+  "title": "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS TreeKEM, eBPF ALU32, BFT 3f+1)",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "publication_date": "2026-12-27",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "description": "<p><strong>ProofDojo v0.2.0</strong> is a Pure-<code>Init</code> Lean 4.37.0 (0 Mathlib, 0 <code>Classical.choice</code>, 0 <code>Quot.sound</code>, 0 <code>sorryAx</code>, strictly <code>&lt;= {propext}</code>) and Z3 machine-verified 6-pillar Teaching &amp; Learning engine spanning OS, Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. It combines a formally verified Pedagogy/ZPD/FSRS mastery kernel with <strong>5</strong> executable <code>BugInjection</code> Socratic labs (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF verifier ALU32 subregister bounds refinement, and Byzantine Fault-Tolerant <code>n &gt;= 3f + 1</code> quorum intersection) and a standalone zero-CDN interactive HTML playground (<code>assets/proofdojo_interactive_lab.html</code>).</p><p>All <strong>69</strong> project-owned public theorems (<strong>28</strong> zero-axiom <code>[]</code>, <strong>41</strong> <code>[propext]</code>) are mirrored in <code>lean/Challenge.lean</code> and independently replayed across <strong>5/5</strong> Lean 4 kernels (<code>con-leche</code>, <code>con-ron</code>, <code>lean-kernel-challenge</code>, <code>leanchecker-paranoid</code>, <code>nanoda_bin</code>), paired with <strong>8</strong> concrete <code>NonVacuity</code> inhabitants, <strong>6/6</strong> failing kernel negative controls, <strong>14/14</strong> Z3 laws (44/44 necessary guards, 0 <code>Implies</code>), <strong>72/72</strong> C3/A Diffo golden vectors (<code>r = 1.0</code>), pinned vendored <code>ConstellationCore v2.4.0</code>, and Anti-Goodhart Dual-TCB Tier-1 specification boundary strictly <code>&lt;= 5.0%</code> ex-vendor.</p><p><strong>Attribution &amp; Non-Affiliation:</strong> Independent personal research by Jordan D. Endres (ORCID 0009-0007-1081-324X) with AI assistance from Gemini 4 Neon xHigh; all Lean proofs, Z3 laws, negative controls, golden-vector parity checks, and 5-kernel replays were independently machine-verified. Not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.</p>",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "Socratic pedagogy",
+    "Linux Landlock",
+    "Linux eBPF ALU32",
+    "RFC 9591 FROST",
+    "RFC 9420 MLS TreeKEM",
+    "Byzantine Fault Tolerance",
+    "ConstellationCore",
+    "Palomar"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25448872",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}

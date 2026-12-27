@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "ProofDojo v0.2.0: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS TreeKEM, eBPF ALU32, BFT 3f+1)"
+  description: >-
+    Pure-Init Lean 4 (v4.37.0, 0 Mathlib, 0 sorry, 0 native_decide, 0 Classical.choice,
+    0 Quot.sound, strictly <= {propext}) formal verification and executable Python teaching
+    engine spanning six mission pillars (OS, Learning, Teaching, Cryptography, Decentralized
+    Technologies, Open Source). Consumes verbatim vendored `ConstellationCoreSingle.lean`
+    v2.4.0 (pinned in `artifacts/constellation_core_pin.json`, excluded from Tier-1) to
+    certify the Pedagogy/ZPD/FSRS mastery kernel plus five interactive BugInjection Socratic
+    labs: (1) Linux Landlock LSM capability monotonicity (H1), (2) RFC 9591 FROST threshold
+    Schnorr signatures & single-use nonce zeroization (H2), (3) RFC 9420 MLS TreeKEM
+    parent-hash, FS & PCS (H3), (4) Linux eBPF verifier 32-bit subregister ALU32 bounds
+    refinement vs CVE-class sign-extension confusion (H4), and (5) Byzantine Fault-Tolerant
+    n >= 3f+1 quorum intersection vs exact minimal and parametric q = 2f split-brain (H5).
+    Audits all 69 project-owned public theorems (28 zero-axiom [], 41 [propext]) in
+    `lean/VerifyAxioms.lean` and `lean/Challenge.lean`, proves 8 concrete non-vacuity
+    inhabitants (`lean/ProofDojo/NonVacuity.lean`), refutes 6/6 failing kernel negative
+    controls (`lean/neg/neg_*.lean`), verifies 14/14 Z3 laws (`PD01-PD14`, 44/44 necessary
+    guards, 0 Implies), verifies 72/72 Lean-emitted golden vectors bit-for-bit against
+    `src/proofdojo/engine.py` (`r = 1.0`, 0 mismatches), ships a standalone zero-CDN 5-lab
+    Socratic Proof Playground (`assets/proofdojo_interactive_lab.html`), and replays cleanly
+    across 5/5 independent Lean 4 kernels (`con-leche`, `con-ron`, `lean-kernel-challenge`,
+    `leanchecker-paranoid`, `nanoda_bin`).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.CR"
+    - "cs.OS"
+    - "cs.DC"
+    - "cs.CY"
+  msc2020:
+    - "68V15"
+    - "68M14"
+    - "94A60"
+
+sources:
+  - title: "ConstellationCore v2.4.0: Shared Pure-Init Lean 4 Verification Canon (BugCert, WireJson, WireJson.Golden)"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25448872"
+    type: "software"
+    location: "dist/ConstellationCoreSingle.lean (vendored verbatim at lean/Vendor/ConstellationCoreSingle.lean)"
+    relationship: "builds-on"
+    license: "MIT"
+    author_endorsement: "none"
+    note: "Verbatim vendored shared canon (464,101 B, 8,493 stripped LOC, LF SHA-256 19cb874ee30f530222f775bf684bb6a63b1cd4e1fd225ab557a5502ac2e1fd91), excluded from the project-owned Tier-1 TCB denominator."
+
+related_formalizations:
+  - id: "https://doi.org/10.5281/zenodo.25448872"
+    relationship: "builds-on"
+    note: >-
+      Consumes ConstellationCore v2.4.0 (BugCert, WireJson, WireJson.Golden) for constructive
+      zero-axiom BugInjection disproofs and deterministic golden-vector emission.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon (XHigh)"
+      framework: "Antigravity"
+      tool_setup: >-
+        Pure-Init Lean 4.37.0 Lake build (`lake_dir = "lean"`), `#guard_msgs` exact axiom
+        pinning across all 69 audited theorems, 6/6 failing kernel negative controls,
+        14-law Z3 verifier (`PD01-PD14`, 44/44 necessary guards), 72-vector C3/A Diffo parity
+        suite (`r = 1.0`), Anti-Goodhart Dual-TCB auditor (`<= 5.0%` ex-vendor), and
+        `agy-verify` 5-kernel paranoid replay
+      cost:
+        hardware: "CPU-only Lean 4.37.0 + Z3 + Python 3 verification (0 B GPU)"
+  notes: >-
+    Research direction, architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres (ORCID 0009-0007-1081-324X) with AI assistance from Gemini 4 Neon xHigh;
+    all Lean 4.37.0 proofs, Z3 laws, negative controls, golden-vector parity checks, and
+    5-kernel replays were independently machine-checked. Independent personal research by
+    Jordan D. Endres; not affiliated with, endorsed by, or sponsored by Google LLC, Google
+    DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
+
+status:
+  scope: >-
+    Covers all 15 positive Pure-Init Lean 4.37.0 files under `lean/` (including `Challenge.lean`,
+    `VerifyAxioms.lean`, `EmitGoldenVectors.lean`, `ProofDojo/NonVacuity.lean`, Pedagogy/ZPD,
+    5 security labs, and BugInjection H1-H5), 6 failing negative controls under `lean/neg/`,
+    14/14 Z3 laws, 72/72 C3/A Diffo golden vectors, and standalone zero-CDN HTML playground.
+    All 69 project-owned public theorems satisfy axiom ceiling strictly <= {propext}
+    (28 zero-axiom [], 41 [propext], 0 Classical.choice, 0 Quot.sound, 0 sorryAx).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "pytest tests/ -q"
+  main_results:
+    - declaration: "ProofDojo.Pedagogy.awardMastery_sound"
+      file: "lean/ProofDojo/Proofs/PedagogyProofs.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Pedagogy.inZpdFrontier_prereqs_ok"
+      file: "lean/ProofDojo/Proofs/PedagogyProofs.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.OsLandlock.landlockTransitionSafe_sound"
+      file: "lean/ProofDojo/Labs/OsLandlockLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.CryptoFrost.frostAggregateSafe_sound"
+      file: "lean/ProofDojo/Labs/CryptoFrostLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.DecentMls.mlsCommitSafe_sound"
+      file: "lean/ProofDojo/Labs/DecentMlsTreeKemLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.OsEbpfAlu32.refineSignedNonNeg_sound"
+      file: "lean/ProofDojo/Labs/OsEbpfAlu32Lab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.OsEbpfAlu32.ebpfAlu32AccessSafe_concrete_in_bounds"
+      file: "lean/ProofDojo/Labs/OsEbpfAlu32Lab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.OsEbpfAlu32.ebpf_alu32_sign_confusion_disproof"
+      file: "lean/ProofDojo/Labs/OsEbpfAlu32Lab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.DecentBftQuorum.bft_honest_overlap_pos"
+      file: "lean/ProofDojo/Labs/DecentBftQuorumLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.DecentBftQuorum.bft_no_equivocation"
+      file: "lean/ProofDojo/Labs/DecentBftQuorumLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.DecentBftQuorum.bft_subquorum_2f_splitbrain_parametric"
+      file: "lean/ProofDojo/Labs/DecentBftQuorumLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.DecentBftQuorum.bft_subquorum_buggy_disproof"
+      file: "lean/ProofDojo/Labs/DecentBftQuorumLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.BugInjection.h4_ebpf_disproof"
+      file: "lean/ProofDojo/BugInjection/All.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.BugInjection.h5_bft_disproof"
+      file: "lean/ProofDojo/BugInjection/All.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all"
+      file: "lean/ProofDojo/NonVacuity.lean"
+      sorry_count: 0

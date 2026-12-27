@@ -1,9 +1,10 @@
 name = "ProofDojo"
-version = "0.1.0"
+version = "0.2.0"
 moreLeanArgs = ["-DwarningAsError=true", "-Dwarn.sorry=true"]
 defaultTargets = [
   "Vendor",
   "ProofDojo",
+  "Challenge",
   "VerifyAxioms",
   "EmitGoldenVectors"
 ]
@@ -13,6 +14,9 @@ name = "Vendor"
 
 [[lean_lib]]
 name = "ProofDojo"
+
+[[lean_lib]]
+name = "Challenge"
 
 [[lean_lib]]
 name = "VerifyAxioms"

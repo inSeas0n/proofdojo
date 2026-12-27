@@ -3,4 +3,7 @@ import ProofDojo.Proofs.PedagogyProofs
 import ProofDojo.Labs.OsLandlockLab
 import ProofDojo.Labs.CryptoFrostLab
 import ProofDojo.Labs.DecentMlsTreeKemLab
+import ProofDojo.Labs.OsEbpfAlu32Lab
+import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.BugInjection.All
+import ProofDojo.NonVacuity

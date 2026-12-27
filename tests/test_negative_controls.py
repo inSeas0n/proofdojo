@@ -1,4 +1,4 @@
-"""Kernel Negative-Control Verification: all 4 `lean/neg/neg_*.lean` files MUST fail Lean 4.37.0."""
+"""Kernel Negative-Control Verification: all 6 `lean/neg/neg_*.lean` files MUST fail Lean 4.37.0."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ LEAN_DIR = ROOT / "lean"
 NEG_DIR = LEAN_DIR / "neg"
 
 
-def test_all_four_lean_negative_controls_fail_closed() -> None:
+def test_all_six_lean_negative_controls_fail_closed() -> None:
     neg_files = sorted(NEG_DIR.glob("neg_*.lean"))
-    assert len(neg_files) == 4, f"Expected 4 negative controls, found {len(neg_files)}"
+    assert len(neg_files) == 6, f"Expected 6 negative controls, found {len(neg_files)}"
 
     env = dict(os.environ)
     env["ELAN_NO_UPDATE"] = "1"

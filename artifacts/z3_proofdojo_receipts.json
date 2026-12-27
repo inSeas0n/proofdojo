@@ -1,14 +1,14 @@
 {
   "schema": "proofdojo_z3_receipts.v1",
-  "z3_version": "5.5.0",
+  "z3_version": "5.4.1",
   "gpu_vram_mib": 0,
   "cuda_visible_devices": "-1",
   "all_passed": true,
   "summary": {
-    "laws_passed": 12,
-    "laws_total": 12,
-    "guards_necessary": 37,
-    "guards_total": 37,
+    "laws_passed": 14,
+    "laws_total": 14,
+    "guards_necessary": 44,
+    "guards_total": 44,
     "implies_used": 0
   },
   "laws": [
@@ -335,6 +335,65 @@
         },
         {
           "guard": "strict_lf_only",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD13",
+      "pillar": "OS",
+      "description": "eBPF ALU32 non-negative s32 floor, no-wrap add, and unsigned buf bound preclude OOB/sign confusion",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "s32_nonneg_floor",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "alu32_no_u32_wrap",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "u32_offset_in_buf",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD14",
+      "pillar": "Decentralized",
+      "description": "BFT n >= 3f+1 with byz <= f and q1, q2 >= n-f guarantees >= 1 honest validator in Q1 intersect Q2",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 4,
+      "guards_total": 4,
+      "guard_details": [
+        {
+          "guard": "n_ge_3f_plus_1",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "byz_le_f",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "q1_ge_n_minus_f",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "q2_ge_n_minus_f",
           "drop_check": "sat",
           "necessary": true
         }

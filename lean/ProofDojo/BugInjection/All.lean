@@ -6,6 +6,8 @@ import Vendor.ConstellationCoreSingle
 import ProofDojo.Labs.OsLandlockLab
 import ProofDojo.Labs.CryptoFrostLab
 import ProofDojo.Labs.DecentMlsTreeKemLab
+import ProofDojo.Labs.OsEbpfAlu32Lab
+import ProofDojo.Labs.DecentBftQuorumLab
 
 namespace ProofDojo.BugInjection
 
@@ -13,6 +15,8 @@ open ConstellationCore.BugCert
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
+open ProofDojo.Labs.OsEbpfAlu32
+open ProofDojo.Labs.DecentBftQuorum
 
 /-! ### H1 (OS — Landlock): Bitwise OR Bug Escalates Read-Only Sandbox to Write Access -/
 
@@ -118,5 +122,72 @@ theorem h3_mls_nonvacuous :
     (mlsRejectsExploit mlsCommitSafe)
     (mlsRejectsExploit buggyMlsCommitSafe)
     h3Witness h3_mls_clean_rejects h3_mls_buggy_accepts_exploit
+
+/-! ### H4 (OS — Linux eBPF ALU32): Sign-Extension Confusion Admits Unsigned OOB Offset -/
+
+structure EbpfCase where
+  bounds : RegBounds32
+  addImm : Nat
+  bufLen : Nat
+  deriving Repr, DecidableEq
+
+/-- Exploit witness: `v = 0xFFFFFFFF` (`s32 = -1`) accepted as `< 64` by signed-only check. -/
+def h4Witness : EbpfCase :=
+  ⟨cveAlu32SignBounds, 0, 64⟩
+
+def ebpfRejectsExploit (gate : RegBounds32 → Nat → Nat → Bool) (c : EbpfCase) : Bool :=
+  !(gate c.bounds c.addImm c.bufLen)
+
+theorem h4_ebpf_clean_rejects :
+    ebpfRejectsExploit ebpfAlu32AccessSafe h4Witness = true := rfl
+
+theorem h4_ebpf_buggy_accepts_exploit :
+    ebpfRejectsExploit buggyEbpfAlu32AccessSafe h4Witness = false := rfl
+
+theorem h4_ebpf_disproof :
+    ¬ (∀ c : EbpfCase, ebpfRejectsExploit buggyEbpfAlu32AccessSafe c = true) :=
+  disproof_forall_bool (ebpfRejectsExploit buggyEbpfAlu32AccessSafe)
+    h4Witness h4_ebpf_buggy_accepts_exploit
+
+theorem h4_ebpf_nonvacuous :
+    ebpfRejectsExploit ebpfAlu32AccessSafe ≠ ebpfRejectsExploit buggyEbpfAlu32AccessSafe :=
+  clean_ne_buggy_of_bool_witness
+    (ebpfRejectsExploit ebpfAlu32AccessSafe)
+    (ebpfRejectsExploit buggyEbpfAlu32AccessSafe)
+    h4Witness h4_ebpf_clean_rejects h4_ebpf_buggy_accepts_exploit
+
+/-! ### H5 (Decentralized — BFT 3f+1 Quorum): Sub-Quorum `q = 2f` Admits Split-Brain Equivocation -/
+
+structure BftCase where
+  n : Nat
+  f : Nat
+  q1 : Nat
+  q2 : Nat
+  deriving Repr, DecidableEq
+
+/-- Exploit witness: `n = 4, f = 1, q1 = q2 = 2 (= 2f)` has zero honest intersection. -/
+def h5Witness : BftCase :=
+  ⟨4, 1, 2, 2⟩
+
+def bftRejectsExploit (gate : Nat → Nat → Nat → Nat → Bool) (c : BftCase) : Bool :=
+  !(gate c.n c.f c.q1 c.q2)
+
+theorem h5_bft_clean_rejects :
+    bftRejectsExploit bftQuorumSafe h5Witness = true := rfl
+
+theorem h5_bft_buggy_accepts_exploit :
+    bftRejectsExploit buggyBftQuorumSafe h5Witness = false := rfl
+
+theorem h5_bft_disproof :
+    ¬ (∀ c : BftCase, bftRejectsExploit buggyBftQuorumSafe c = true) :=
+  disproof_forall_bool (bftRejectsExploit buggyBftQuorumSafe)
+    h5Witness h5_bft_buggy_accepts_exploit
+
+theorem h5_bft_nonvacuous :
+    bftRejectsExploit bftQuorumSafe ≠ bftRejectsExploit buggyBftQuorumSafe :=
+  clean_ne_buggy_of_bool_witness
+    (bftRejectsExploit bftQuorumSafe)
+    (bftRejectsExploit buggyBftQuorumSafe)
+    h5Witness h5_bft_clean_rejects h5_bft_buggy_accepts_exploit
 
 end ProofDojo.BugInjection
