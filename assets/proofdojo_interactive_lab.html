@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProofDojo v0.2.0 — Interactive 5-Lab Socratic Proof Playground</title>
+<title>ProofDojo v0.3.0 — Interactive 8-Lab Socratic Proof Playground</title>
 <style>
 :root {
   --bg: #0c111b;
@@ -440,11 +440,12 @@ pre.trace {
     <div class="brand">
       <h1>
         ProofDojo
-        <span class="pill">v0.2.0</span>
+        <span class="pill">v0.3.0</span>
         <span class="pill">Lean 4.37.0 Pure-Init</span>
         <span class="pill">0 Classical.choice · &lt;= {propext}</span>
+        <span class="pill">Kernel #6 · 0 Smuggled</span>
       </h1>
-      <p>Interactive 5-Lab Socratic Proof Playground — bit-exact mirror of Lean kernel theorems, BugInjection H1–H5 counterexamples, and 72 C3/A Diffo golden vectors.</p>
+      <p>Interactive 8-Lab Socratic Proof Playground (Labs 1–5 + VeriEpoch Labs 7–9) — bit-exact mirror of 115 Lean kernel theorems, BugInjection H1–H8 counterexamples, and 108 C3/A Diffo golden vectors.</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn" id="themeToggle" aria-label="Toggle light or dark theme">Switch to Light Theme</button>
@@ -460,7 +461,7 @@ pre.trace {
 
   <footer class="footer-meta">
     <span><strong>Zero-CDN Standalone Artifact:</strong> 0 external scripts, 0 external stylesheets, 0 network calls.</span>
-    <span><strong>Verification Seal:</strong> 5/5 Palomar KERNEL_PARANOID · 14/14 Z3 PD01–PD14 · 6/6 Failing Neg Controls.</span>
+    <span><strong>Verification Seal:</strong> 5/5 Palomar KERNEL_PARANOID · Kernel #6 PASS_TRUSTED_CLOSURE · 17/17 Z3 PD01–PD17 · 9/9 Failing Neg Controls.</span>
   </footer>
 </div>
 
@@ -623,6 +624,100 @@ function bftEval(n, f, q1, q2, buggy) {
   };
 }
 
+function andBits(d, a, b) {
+  let acc = 0, mult = 1, x = Math.max(0, Math.floor(a)), y = Math.max(0, Math.floor(b));
+  for (let i = 0; i < d; i++) {
+    acc += ((x % 2) * (y % 2)) * mult;
+    x = Math.floor(x / 2);
+    y = Math.floor(y / 2);
+    mult *= 2;
+  }
+  return acc;
+}
+
+function andNotBits(d, a, b) {
+  let acc = 0, mult = 1, x = Math.max(0, Math.floor(a)), y = Math.max(0, Math.floor(b));
+  for (let i = 0; i < d; i++) {
+    acc += ((x % 2) * (1 - (y % 2))) * mult;
+    x = Math.floor(x / 2);
+    y = Math.floor(y / 2);
+    mult *= 2;
+  }
+  return acc;
+}
+
+function realmWasiEval(r, buggy) {
+  const expectedCap = andBits(16, r.wasiParent, r.wasiRequested);
+  const subsetOk = andBits(16, r.wasiGranted, r.wasiParent) === r.wasiGranted;
+  const attenuatedExact = r.wasiGranted === expectedCap;
+  const cleanAccepted = Boolean(r.rimMatches) && Boolean(r.remChainValid) &&
+    Boolean(r.debugDisabled) && (r.hostAliasCount === 0) &&
+    attenuatedExact && subsetOk && (r.ambientFdCount === 0);
+  const buggyAccepted = Boolean(r.rimMatches) && Boolean(r.remChainValid) &&
+    attenuatedExact && subsetOk && (r.ambientFdCount === 0);
+  return {
+    expectedCap,
+    subsetOk,
+    attenuatedExact,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function c2spPeerDasEval(d, buggy) {
+  const quorumSafe = (d.witnessCount + d.byzantineBound) < (2 * d.quorumThreshold);
+  const commonOk = (4 <= d.witnessCount) && (d.quorumThreshold <= d.witnessCount) &&
+    (d.quorumThreshold <= d.cosigCount) && (d.cosigCount <= d.witnessCount) &&
+    (d.leafPrefix === 0) && (d.nodePrefix === 1) &&
+    (d.prevTreeSize <= d.nextTreeSize) && Boolean(d.consistencyValid) &&
+    (1 <= d.dasDataCols) && (d.dasWithheldCols <= d.dasDataCols) &&
+    (16 <= d.dasMinSamples) && (d.dasMinSamples <= d.dasSamples);
+  const cleanAccepted = commonOk && quorumSafe;
+  const buggyAccepted = commonOk;
+  const overlapMin = Math.max(0, 2 * d.quorumThreshold - d.witnessCount);
+  const honestOverlapMin = Math.max(0, overlapMin - d.byzantineBound);
+  const escapeDenom = d.dasSamples <= 30 ? Math.pow(2, d.dasSamples) : Infinity;
+  return {
+    quorumSafe,
+    overlapMin,
+    honestOverlapMin,
+    escapeDenom,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function rlvrZpdEval(l, t, buggy) {
+  const effE = (l.verifierBacked && l.mutantKilled && l.kernel6Clean) ? l.rawEValue : 0;
+  const wealthNext = l.scale === 0 ? 0 : Math.floor((l.wealthPrev * effE) / l.scale);
+  const rawWealth = l.scale === 0 ? 0 : Math.floor((l.wealthPrev * l.rawEValue) / l.scale);
+  const threshold = l.scale * l.invAlpha;
+  const rlvrClean = Boolean(l.verifierBacked) && Boolean(l.mutantKilled) && Boolean(l.kernel6Clean) &&
+    (1 <= l.scale) && (20 <= l.invAlpha) && (threshold <= wealthNext);
+  const missingMask = andNotBits(16, t.prereqMask, t.masteredMask);
+  const zpdClean = Boolean(t.dagAcyclic) && (missingMask === 0) &&
+    (t.learnerTheta <= t.itemDifficulty + t.zpdHalfWidth) &&
+    (t.itemDifficulty <= t.learnerTheta + t.zpdHalfWidth) &&
+    Boolean(t.mutantRepaired) && Boolean(t.answerNotLeaked);
+  const cleanAccepted = rlvrClean && zpdClean;
+  const buggyAccepted = Boolean(l.verifierBacked) && Boolean(l.kernel6Clean) &&
+    (1 <= l.scale) && (20 <= l.invAlpha) && (threshold <= rawWealth) && zpdClean;
+  return {
+    effE,
+    wealthNext,
+    rawWealth,
+    threshold,
+    rlvrClean,
+    missingMask,
+    zpdClean,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
 const LABS = [
   {
     id: "landlock",
@@ -737,6 +832,75 @@ const LABS = [
       "Hint 2 (Exact H5 witness): With `n = 4, f = 1, q1 = 2, q2 = 2`, 1 Byzantine node votes in both Q1 and Q2 while 2 honest nodes sit on opposite sides — 0 honest overlap, instant split-brain.",
       "Hint 3 (Parametric fix): Raising quorums to `n - f` (`2f + 1 = 3` for `n = 4`) gives `q1 + q2 = 6 > 4 + 1 = 5`, forcing at least 1 honest node into `Q1 ∩ Q2`."
     ]
+  },
+  {
+    id: "realm",
+    short: "Lab 7 · OS Realm + WASI",
+    title: "Confidential Realm Attestation & WASI 16-Bit Attenuation",
+    pillar: "OS (VeriEpoch)",
+    module: "ProofDojo.Labs.OsRealmWasiLab",
+    bugId: "H6",
+    negFile: "lean/neg/neg_07_realm_debug_enabled.lean",
+    summary: "Enforces ARM CCA / Intel TDX Confidential Realm attestation (`rimMatches`, `remChainValid`, `debugDisabled`, `hostAliasCount == 0`) paired with transitive 16-bit WASI capability attenuation (`andBits 16`, `ambientFdCount == 0`).",
+    theorems: [
+      { name: "OsRealmWasi.wasiCapAttenuate_subset_parent", ax: "[propext]" },
+      { name: "OsRealmWasi.wasiCapAttenuate_transitive_subset", ax: "[propext]" },
+      { name: "OsRealmWasi.realmWasi_admit_implies_isolation", ax: "[] (0 axioms)" },
+      { name: "OsRealmWasi.realmWasi_rejects_debug_enabled", ax: "[] (0 axioms)" },
+      { name: "OsRealmWasi.realmWasi_rejects_host_alias", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h6_realm_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Hardware debug strap): Even when RIM/REM measurements match and WASI masks attenuate cleanly, an active hardware debug port (`debugDisabled = false`) leaks Realm plaintext memory to the untrusted host.",
+      "Hint 2 (Host page aliasing): Non-zero `hostAliasCount` breaks confidential memory isolation by mapping Realm pages into host-readable tables.",
+      "Hint 3 (Transitive attenuation): `andBits_assoc` + `andBits_absorb_left` prove two-hop WASI component linking stays a strict subset of root capabilities with `0` ambient FDs."
+    ]
+  },
+  {
+    id: "c2sp",
+    short: "Lab 8 · C2SP + PeerDAS",
+    title: "C2SP Witness Quorum Anti-Split-View & EIP-7594 PeerDAS",
+    pillar: "Crypto × Decentralized (VeriEpoch)",
+    module: "ProofDojo.Labs.DecentC2spPeerDasLab",
+    bugId: "H7",
+    negFile: "lean/neg/neg_08_c2sp_underquorum.lean",
+    summary: "Proves C2SP witness quorum intersection pigeonhole (`n + f < 2t -> f < quorumOverlap`), RFC 6962 `0x00`/`0x01` domain separation, append-only prefix growth, and EIP-7594 PeerDAS exact integer sampling (`s >= 16 -> num * 65536 <= den`).",
+    theorems: [
+      { name: "DecentC2spPeerDas.c2sp_quorum_intersection_honest_witness", ax: "[propext]" },
+      { name: "DecentC2spPeerDas.c2sp_admit_implies_anti_split_view_and_das", ax: "[] (0 axioms)" },
+      { name: "DecentC2spPeerDas.peerdas_sixteen_samples_bound", ax: "[] (0 axioms)" },
+      { name: "DecentC2spPeerDas.c2sp_rejects_domain_prefix_collision", ax: "[] (0 axioms)" },
+      { name: "DecentC2spPeerDas.c2sp_rejects_underquorum", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h7_c2sp_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Pigeonhole split-view): With `n = 4, f = 1, t = 2`, `2t = 4 <= 5 = n + f`, so two valid checkpoints can overlap in `<= 1` Byzantine witness, letting the log serve split views undetected.",
+      "Hint 2 (Second-preimage defense): RFC 6962 requires `leafPrefix = 0x00` and `nodePrefix = 0x01`; colliding prefixes let an attacker forge interior Merkle nodes as leaves.",
+      "Hint 3 (Exact PeerDAS integer bound): `pow2Nat_mono` proves `s >= 16` forces `num * 65536 <= den` (`<= 1/65536` withholding escape) purely in `Nat` with 0 floats."
+    ]
+  },
+  {
+    id: "rlvrzpd",
+    short: "Lab 9 · RLVR + Q-Matrix ZPD",
+    title: "Anytime-Valid e-Process RLVR & Q-Matrix Rasch ZPD",
+    pillar: "Learning × Teaching (VeriEpoch)",
+    module: "ProofDojo.Labs.LearningRlvrZpdLab",
+    bugId: "H8",
+    negFile: "lean/neg/neg_09_rlvr_unkilled_mutant.lean",
+    summary: "Certifies Ville optional-stopping immunity for fixed-point integer `e`-process RLVR promotion (`wealthPrev <= scale & rawE <= scale -> never promotes`), unkilled-mutant `e = 0` veto, Q-Matrix diagnostic blame (`andNotBits 16`), and Rasch-monotone ZPD band.",
+    theorems: [
+      { name: "LearningRlvrZpd.rlvr_unkilled_mutant_forces_zero_wealth", ax: "[propext]" },
+      { name: "LearningRlvrZpd.rlvr_null_supermartingale_never_promotes", ax: "[propext]" },
+      { name: "LearningRlvrZpd.teaching_diagnostic_blame_blocks_admit", ax: "[] (0 axioms)" },
+      { name: "LearningRlvrZpd.teaching_rasch_margin_monotone", ax: "[] (0 axioms)" },
+      { name: "LearningRlvrZpd.rlvrZpd_mastery_admit_sound", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h8_rlvr_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (Reward-hacking veto): If `mutantKilled = false`, `effectiveEValue` clamps to `0`, wiping `rlvrWealthNext` to `0` so a gaming policy cannot promote on raw reward alone.",
+      "Hint 2 (Ville optional stopping): When `wealthPrev <= scale` and `rawEValue <= scale`, integer floor wealth stays `<= scale < 20 * scale <= scale * invAlpha` at every stopping time.",
+      "Hint 3 (Diagnostic blame mask): `missingPrereqMask = andNotBits 16 prereq mastered` pinpoints the exact unmastered skill bits blocking ZPD entry."
+    ]
   }
 ];
 
@@ -782,6 +946,48 @@ const state = {
     f: 1,
     q1: 2,
     q2: 2
+  },
+  realm: {
+    rimMatches: true,
+    remChainValid: true,
+    debugDisabled: false,
+    hostAliasCount: 0,
+    wasiParent: 255,
+    wasiRequested: 15,
+    wasiGranted: 15,
+    ambientFdCount: 0
+  },
+  c2sp: {
+    witnessCount: 4,
+    byzantineBound: 1,
+    quorumThreshold: 2,
+    cosigCount: 2,
+    leafPrefix: 0,
+    nodePrefix: 1,
+    prevTreeSize: 100,
+    nextTreeSize: 120,
+    consistencyValid: true,
+    dasDataCols: 64,
+    dasWithheldCols: 16,
+    dasSamples: 16,
+    dasMinSamples: 16
+  },
+  rlvrzpd: {
+    verifierBacked: true,
+    mutantKilled: false,
+    kernel6Clean: true,
+    scale: 1000000,
+    invAlpha: 20,
+    wealthPrev: 10000000,
+    rawEValue: 5000000,
+    dagAcyclic: true,
+    prereqMask: 7,
+    masteredMask: 7,
+    learnerTheta: 500,
+    itemDifficulty: 510,
+    zpdHalfWidth: 50,
+    mutantRepaired: true,
+    answerNotLeaked: true
   }
 };
 
@@ -1264,6 +1470,280 @@ function renderBftBody() {
   };
 }
 
+function renderRealmBody() {
+  const s = state.realm;
+  const res = realmWasiEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "CONFIDENTIAL REALM BREACH UNDER H6 BUGGY GATE (DEBUG / ALIAS BYPASS!)"
+    : (res.accepted
+      ? "CLEAN REALM + WASI ADMITTED (ATTESTED, DEBUG-OFF, 0 ALIASES, ATTENUATED)"
+      : "CLEAN KERNEL REJECTED UNSAFE REALM / WASI CONFIGURATION");
+  const verdictDesc = exploitSlip
+    ? `Buggy gate omitted debugDisabled (${s.debugDisabled}) and hostAliasCount (${s.hostAliasCount}), exposing Confidential Realm memory to untrusted host!`
+    : `expectedCap = parent & req = ${res.expectedCap}, granted = ${s.wasiGranted} (exact=${res.attenuatedExact}, subset=${res.subsetOk}), debugDisabled=${s.debugDisabled}, hostAliases=${s.hostAliasCount}, ambientFDs=${s.ambientFdCount}.`;
+
+  const capCells = Array.from({ length: 8 }, (_, idx) => {
+    const bit = 1 << idx;
+    const inP = (s.wasiParent & bit) !== 0;
+    const inG = (s.wasiGranted & bit) !== 0;
+    const isAmp = inG && !inP;
+    const cls = isAmp ? "esc" : (inG ? "on" : "");
+    return `<div class="bit-cell ${cls}"><div>cap${idx}</div><div>P:${inP ? 1 : 0} G:${inG ? 1 : 0}</div></div>`;
+  }).join("");
+
+  const trace = [
+    `golden_payload = "realm|${s.rimMatches}|${s.remChainValid}|${s.debugDisabled}|${s.hostAliasCount}|${s.wasiParent}|${s.wasiRequested}|${s.wasiGranted}|${s.ambientFdCount}"`,
+    `wasiAttenuate  = andBits(16, ${s.wasiParent}, ${s.wasiRequested}) = ${res.expectedCap} | granted = ${s.wasiGranted} (subset=${res.subsetOk})`,
+    `attestation    = rim=${s.rimMatches}, rem=${s.remChainValid}, debugDisabled=${s.debugDisabled}, hostAliases=${s.hostAliasCount}, ambientFDs=${s.ambientFdCount}`,
+    `clean_verdict  = ${res.cleanAccepted} | buggy_h6_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="rmPresetH6">Load H6 Debug Exploit (debugDisabled=false)</button>
+        <button type="button" class="btn ok" id="rmPresetSafe">Load Attested Safe Realm (realm-01)</button>
+        <button type="button" class="btn" id="rmPresetAmp">Load WASI Amplification (realm-10)</button>
+        <button type="button" class="btn" id="rmPresetAlias">Load Host Alias Leak (realm-07)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="rmRim" ${s.rimMatches ? "checked" : ""}> rimMatches (RIM)</label></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="rmRem" ${s.remChainValid ? "checked" : ""}> remChainValid (REM)</label></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="rmDbg" ${s.debugDisabled ? "checked" : ""}> debugDisabled (no JTAG)</label></div>
+        <div class="ctrl"><label>hostAliasCount <span class="val">${s.hostAliasCount}</span></label>
+          <input type="number" min="0" max="16" value="${s.hostAliasCount}" id="rmAlias"></div>
+        <div class="ctrl"><label>wasiParent (16-bit) <span class="val">${s.wasiParent}</span></label>
+          <input type="number" min="0" max="65535" value="${s.wasiParent}" id="rmParent"></div>
+        <div class="ctrl"><label>wasiRequested (16-bit) <span class="val">${s.wasiRequested}</span></label>
+          <input type="number" min="0" max="65535" value="${s.wasiRequested}" id="rmReq"></div>
+        <div class="ctrl"><label>wasiGranted (16-bit) <span class="val">${s.wasiGranted}</span></label>
+          <input type="number" min="0" max="65535" value="${s.wasiGranted}" id="rmGrant"></div>
+        <div class="ctrl"><label>ambientFdCount <span class="val">${s.ambientFdCount}</span></label>
+          <input type="number" min="0" max="16" value="${s.ambientFdCount}" id="rmAmb"></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>cap=${res.expectedCap}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>WASI Low-8 Capability Attenuation Vector (Parent P vs Granted G)</h3>
+      <div class="viz-box"><div class="bit-grid">${capCells}</div></div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("rmPresetH6").onclick = () => {
+        Object.assign(s, { rimMatches: true, remChainValid: true, debugDisabled: false, hostAliasCount: 0, wasiParent: 255, wasiRequested: 15, wasiGranted: 15, ambientFdCount: 0 });
+        renderAll();
+      };
+      document.getElementById("rmPresetSafe").onclick = () => {
+        Object.assign(s, { rimMatches: true, remChainValid: true, debugDisabled: true, hostAliasCount: 0, wasiParent: 255, wasiRequested: 15, wasiGranted: 15, ambientFdCount: 0 });
+        renderAll();
+      };
+      document.getElementById("rmPresetAmp").onclick = () => {
+        Object.assign(s, { rimMatches: true, remChainValid: true, debugDisabled: true, hostAliasCount: 0, wasiParent: 15, wasiRequested: 3, wasiGranted: 15, ambientFdCount: 0 });
+        renderAll();
+      };
+      document.getElementById("rmPresetAlias").onclick = () => {
+        Object.assign(s, { rimMatches: true, remChainValid: true, debugDisabled: true, hostAliasCount: 1, wasiParent: 255, wasiRequested: 15, wasiGranted: 15, ambientFdCount: 0 });
+        renderAll();
+      };
+      document.getElementById("rmRim").onchange = (e) => { s.rimMatches = e.target.checked; renderAll(); };
+      document.getElementById("rmRem").onchange = (e) => { s.remChainValid = e.target.checked; renderAll(); };
+      document.getElementById("rmDbg").onchange = (e) => { s.debugDisabled = e.target.checked; renderAll(); };
+      document.getElementById("rmAlias").onchange = (e) => { s.hostAliasCount = Number(e.target.value); renderAll(); };
+      document.getElementById("rmParent").onchange = (e) => { s.wasiParent = Number(e.target.value); renderAll(); };
+      document.getElementById("rmReq").onchange = (e) => { s.wasiRequested = Number(e.target.value); renderAll(); };
+      document.getElementById("rmGrant").onchange = (e) => { s.wasiGranted = Number(e.target.value); renderAll(); };
+      document.getElementById("rmAmb").onchange = (e) => { s.ambientFdCount = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
+function renderC2spBody() {
+  const s = state.c2sp;
+  const res = c2spPeerDasEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "SPLIT-VIEW EQUIVOCATION ADMITTED UNDER H7 UNDER-QUORUM BUG!"
+    : (res.accepted
+      ? `CLEAN C2SP + PEERDAS VERIFIED (>= ${res.honestOverlapMin} HONEST OVERLAP, <= 1/${res.escapeDenom})`
+      : "CLEAN KERNEL REJECTED UNSAFE LOG / PEERDAS STATE");
+  const verdictDesc = exploitSlip
+    ? `Under-quorum n=${s.witnessCount}, f=${s.byzantineBound}, t=${s.quorumThreshold} violates n + f < 2t (${s.witnessCount + s.byzantineBound} vs ${2 * s.quorumThreshold}), leaving ${res.honestOverlapMin} guaranteed honest witnesses in overlap!`
+    : `Quorum 2t=${2 * s.quorumThreshold} vs n+f=${s.witnessCount + s.byzantineBound}, RFC 6962 prefixes=(0x0${s.leafPrefix}, 0x0${s.nodePrefix}), tree=${s.prevTreeSize}->${s.nextTreeSize}, PeerDAS s=${s.dasSamples} (min=${s.dasMinSamples}).`;
+
+  const trace = [
+    `golden_payload = "c2sp|${s.witnessCount}|${s.byzantineBound}|${s.quorumThreshold}|${s.cosigCount}|${s.leafPrefix}|${s.nodePrefix}|${s.prevTreeSize}|${s.nextTreeSize}|${s.consistencyValid}|${s.dasDataCols}|${s.dasWithheldCols}|${s.dasSamples}|${s.dasMinSamples}"`,
+    `pigeonhole     = 2*t (${2 * s.quorumThreshold}) ${res.quorumSafe ? ">" : "<="} n + f (${s.witnessCount + s.byzantineBound}) -> min_overlap = ${res.overlapMin}, honest_overlap >= ${res.honestOverlapMin}`,
+    `peerdas_bound  = s = ${s.dasSamples} -> escape <= 1 / 2^${s.dasSamples} (1 / ${res.escapeDenom})`,
+    `clean_verdict  = ${res.cleanAccepted} | buggy_h7_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="c2PresetH7">Load H7 Under-Quorum (n=4, f=1, t=2)</button>
+        <button type="button" class="btn ok" id="c2PresetSafe">Load Safe 7-Witness + PeerDAS (c2sp-02)</button>
+        <button type="button" class="btn" id="c2PresetPrefix">Load RFC 6962 Prefix Collision (0x00=0x00)</button>
+        <button type="button" class="btn" id="c2PresetDas">Load PeerDAS Undersampling (s=8 &lt; 16)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>witnessCount n <span class="val">${s.witnessCount}</span></label>
+          <input type="range" min="1" max="16" value="${s.witnessCount}" id="c2N"></div>
+        <div class="ctrl"><label>byzantineBound f <span class="val">${s.byzantineBound}</span></label>
+          <input type="range" min="0" max="5" value="${s.byzantineBound}" id="c2F"></div>
+        <div class="ctrl"><label>quorumThreshold t <span class="val">${s.quorumThreshold} (2t=${2 * s.quorumThreshold})</span></label>
+          <input type="range" min="1" max="16" value="${s.quorumThreshold}" id="c2T"></div>
+        <div class="ctrl"><label>cosigCount <span class="val">${s.cosigCount}</span></label>
+          <input type="range" min="0" max="16" value="${s.cosigCount}" id="c2Cosig"></div>
+        <div class="ctrl"><label>RFC 6962 leafPrefix <span class="val">0x0${s.leafPrefix}</span></label>
+          <input type="number" min="0" max="9" value="${s.leafPrefix}" id="c2Leaf"></div>
+        <div class="ctrl"><label>RFC 6962 nodePrefix <span class="val">0x0${s.nodePrefix}</span></label>
+          <input type="number" min="0" max="9" value="${s.nodePrefix}" id="c2Node"></div>
+        <div class="ctrl"><label>prevTreeSize -> nextTreeSize <span class="val">${s.prevTreeSize}->${s.nextTreeSize}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="999" value="${s.prevTreeSize}" id="c2Prev"><input type="number" min="0" max="999" value="${s.nextTreeSize}" id="c2Next"></div></div>
+        <div class="ctrl"><label>PeerDAS samples s <span class="val">${s.dasSamples} (min ${s.dasMinSamples})</span></label>
+          <input type="range" min="0" max="32" value="${s.dasSamples}" id="c2Samp"></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="c2Cons" ${s.consistencyValid ? "checked" : ""}> consistencyValid (RFC 6962)</label></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>2t=${2 * s.quorumThreshold} vs n+f=${s.witnessCount + s.byzantineBound}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("c2PresetH7").onclick = () => {
+        Object.assign(s, { witnessCount: 4, byzantineBound: 1, quorumThreshold: 2, cosigCount: 2, leafPrefix: 0, nodePrefix: 1, prevTreeSize: 100, nextTreeSize: 120, consistencyValid: true, dasDataCols: 64, dasWithheldCols: 16, dasSamples: 16, dasMinSamples: 16 });
+        renderAll();
+      };
+      document.getElementById("c2PresetSafe").onclick = () => {
+        Object.assign(s, { witnessCount: 7, byzantineBound: 2, quorumThreshold: 5, cosigCount: 6, leafPrefix: 0, nodePrefix: 1, prevTreeSize: 50, nextTreeSize: 75, consistencyValid: true, dasDataCols: 64, dasWithheldCols: 32, dasSamples: 20, dasMinSamples: 16 });
+        renderAll();
+      };
+      document.getElementById("c2PresetPrefix").onclick = () => {
+        Object.assign(s, { witnessCount: 7, byzantineBound: 2, quorumThreshold: 5, cosigCount: 5, leafPrefix: 0, nodePrefix: 0, prevTreeSize: 10, nextTreeSize: 12, consistencyValid: true, dasDataCols: 64, dasWithheldCols: 16, dasSamples: 16, dasMinSamples: 16 });
+        renderAll();
+      };
+      document.getElementById("c2PresetDas").onclick = () => {
+        Object.assign(s, { witnessCount: 7, byzantineBound: 2, quorumThreshold: 5, cosigCount: 5, leafPrefix: 0, nodePrefix: 1, prevTreeSize: 100, nextTreeSize: 120, consistencyValid: true, dasDataCols: 64, dasWithheldCols: 16, dasSamples: 8, dasMinSamples: 16 });
+        renderAll();
+      };
+      document.getElementById("c2N").oninput = (e) => { s.witnessCount = Number(e.target.value); renderAll(); };
+      document.getElementById("c2F").oninput = (e) => { s.byzantineBound = Number(e.target.value); renderAll(); };
+      document.getElementById("c2T").oninput = (e) => { s.quorumThreshold = Number(e.target.value); renderAll(); };
+      document.getElementById("c2Cosig").oninput = (e) => { s.cosigCount = Number(e.target.value); renderAll(); };
+      document.getElementById("c2Leaf").onchange = (e) => { s.leafPrefix = Number(e.target.value); renderAll(); };
+      document.getElementById("c2Node").onchange = (e) => { s.nodePrefix = Number(e.target.value); renderAll(); };
+      document.getElementById("c2Prev").onchange = (e) => { s.prevTreeSize = Number(e.target.value); renderAll(); };
+      document.getElementById("c2Next").onchange = (e) => { s.nextTreeSize = Number(e.target.value); renderAll(); };
+      document.getElementById("c2Samp").oninput = (e) => { s.dasSamples = Number(e.target.value); renderAll(); };
+      document.getElementById("c2Cons").onchange = (e) => { s.consistencyValid = e.target.checked; renderAll(); };
+    }
+  };
+}
+
+function renderRlvrZpdBody() {
+  const s = state.rlvrzpd;
+  const res = rlvrZpdEval(s, s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "REWARD-HACKED RLVR POLICY PROMOTED UNDER H8 BUGGY GATE!"
+    : (res.accepted
+      ? "CLEAN RLVR e-PROCESS + Q-MATRIX ZPD VERIFIED (VILLE & BLAME-FREE)"
+      : "CLEAN KERNEL BLOCKED POLICY PROMOTION / ZPD BYPASS");
+  const verdictDesc = exploitSlip
+    ? `Buggy gate skipped mutantKilled=${s.mutantKilled}, using raw wealth=${res.rawWealth} >= ${res.threshold} while clean kernel clamped effectiveEValue=0 and wealthNext=0!`
+    : `effE=${res.effE}, wealthNext=${res.wealthNext} vs Ville threshold=${res.threshold} (rlvrClean=${res.rlvrClean}); missingPrereqMask=${res.missingMask}, ZPD=[${s.learnerTheta - s.zpdHalfWidth}..${s.learnerTheta + s.zpdHalfWidth}] vs diff=${s.itemDifficulty} (zpdClean=${res.zpdClean}).`;
+
+  const qCells = Array.from({ length: 8 }, (_, idx) => {
+    const bit = 1 << idx;
+    const req = (s.prereqMask & bit) !== 0;
+    const mas = (s.masteredMask & bit) !== 0;
+    const miss = req && !mas;
+    const cls = miss ? "esc" : (mas ? "on" : "");
+    return `<div class="bit-cell ${cls}"><div>sk${idx}</div><div>${miss ? "MISS!" : (mas ? "OK" : "-")}</div></div>`;
+  }).join("");
+
+  const trace = [
+    `golden_payload = "rlvrzpd|${s.verifierBacked}|${s.mutantKilled}|${s.kernel6Clean}|${s.scale}|${s.invAlpha}|${s.wealthPrev}|${s.rawEValue}|${s.dagAcyclic}|${s.prereqMask}|${s.masteredMask}|${s.learnerTheta}|${s.itemDifficulty}|${s.zpdHalfWidth}|${s.mutantRepaired}|${s.answerNotLeaked}"`,
+    `e_process      = effE=${res.effE}, wealthNext=${res.wealthNext}, threshold=${res.threshold} (scale=${s.scale}, 1/alpha=${s.invAlpha})`,
+    `qmatrix_zpd    = missingPrereqMask=${res.missingMask}, theta=${s.learnerTheta}, diff=${s.itemDifficulty}, hw=${s.zpdHalfWidth}, noLeak=${s.answerNotLeaked}`,
+    `clean_verdict  = ${res.cleanAccepted} | buggy_h8_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="rzPresetH8">Load H8 Unkilled-Mutant Hack (mutantKilled=false)</button>
+        <button type="button" class="btn ok" id="rzPresetSafe">Load Verified Promotion + ZPD (rlvrzpd-01)</button>
+        <button type="button" class="btn" id="rzPresetNull">Load Ville Null Supermartingale (rlvrzpd-08)</button>
+        <button type="button" class="btn" id="rzPresetBlame">Load Q-Matrix Missing Prereq Blame (rlvrzpd-10)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="rzMut" ${s.mutantKilled ? "checked" : ""}> mutantKilled (e=0 veto)</label></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="rzK6" ${s.kernel6Clean ? "checked" : ""}> kernel6Clean (#trusted_closure)</label></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="rzNoLeak" ${s.answerNotLeaked ? "checked" : ""}> answerNotLeaked (Socratic)</label></div>
+        <div class="ctrl"><label>wealthPrev <span class="val">${s.wealthPrev}</span></label>
+          <input type="number" min="0" max="100000000" value="${s.wealthPrev}" id="rzWprev"></div>
+        <div class="ctrl"><label>rawEValue (scale=${s.scale}) <span class="val">${s.rawEValue}</span></label>
+          <input type="number" min="0" max="100000000" value="${s.rawEValue}" id="rzRawE"></div>
+        <div class="ctrl"><label>invAlpha (1/alpha >= 20) <span class="val">${s.invAlpha}</span></label>
+          <input type="number" min="1" max="100" value="${s.invAlpha}" id="rzInv"></div>
+        <div class="ctrl"><label>prereqMask / masteredMask <span class="val">${s.prereqMask} / ${s.masteredMask}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="255" value="${s.prereqMask}" id="rzPre"><input type="number" min="0" max="255" value="${s.masteredMask}" id="rzMas"></div></div>
+        <div class="ctrl"><label>theta / itemDiff / hw <span class="val">${s.learnerTheta} / ${s.itemDifficulty} / ±${s.zpdHalfWidth}</span></label>
+          <div style="display:flex;gap:4px;"><input type="number" min="0" max="1000" value="${s.learnerTheta}" id="rzTh"><input type="number" min="0" max="1000" value="${s.itemDifficulty}" id="rzDf"><input type="number" min="0" max="200" value="${s.zpdHalfWidth}" id="rzHw"></div></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>missing=0b${res.missingMask.toString(2)}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Q-Matrix Diagnostic Blame Vector (andNotBits 16 prereq mastered)</h3>
+      <div class="viz-box"><div class="bit-grid">${qCells}</div></div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("rzPresetH8").onclick = () => {
+        Object.assign(s, { verifierBacked: true, mutantKilled: false, kernel6Clean: true, scale: 1000000, invAlpha: 20, wealthPrev: 10000000, rawEValue: 5000000, dagAcyclic: true, prereqMask: 7, masteredMask: 7, learnerTheta: 500, itemDifficulty: 510, zpdHalfWidth: 50, mutantRepaired: true, answerNotLeaked: true });
+        renderAll();
+      };
+      document.getElementById("rzPresetSafe").onclick = () => {
+        Object.assign(s, { verifierBacked: true, mutantKilled: true, kernel6Clean: true, scale: 1000000, invAlpha: 20, wealthPrev: 4000000, rawEValue: 5000000, dagAcyclic: true, prereqMask: 7, masteredMask: 15, learnerTheta: 500, itemDifficulty: 500, zpdHalfWidth: 50, mutantRepaired: true, answerNotLeaked: true });
+        renderAll();
+      };
+      document.getElementById("rzPresetNull").onclick = () => {
+        Object.assign(s, { verifierBacked: true, mutantKilled: true, kernel6Clean: true, scale: 1000000, invAlpha: 20, wealthPrev: 1000000, rawEValue: 1000000, dagAcyclic: true, prereqMask: 7, masteredMask: 7, learnerTheta: 500, itemDifficulty: 510, zpdHalfWidth: 50, mutantRepaired: true, answerNotLeaked: true });
+        renderAll();
+      };
+      document.getElementById("rzPresetBlame").onclick = () => {
+        Object.assign(s, { verifierBacked: true, mutantKilled: true, kernel6Clean: true, scale: 1000000, invAlpha: 20, wealthPrev: 10000000, rawEValue: 5000000, dagAcyclic: true, prereqMask: 7, masteredMask: 3, learnerTheta: 500, itemDifficulty: 510, zpdHalfWidth: 50, mutantRepaired: true, answerNotLeaked: true });
+        renderAll();
+      };
+      document.getElementById("rzMut").onchange = (e) => { s.mutantKilled = e.target.checked; renderAll(); };
+      document.getElementById("rzK6").onchange = (e) => { s.kernel6Clean = e.target.checked; renderAll(); };
+      document.getElementById("rzNoLeak").onchange = (e) => { s.answerNotLeaked = e.target.checked; renderAll(); };
+      document.getElementById("rzWprev").onchange = (e) => { s.wealthPrev = Number(e.target.value); renderAll(); };
+      document.getElementById("rzRawE").onchange = (e) => { s.rawEValue = Number(e.target.value); renderAll(); };
+      document.getElementById("rzInv").onchange = (e) => { s.invAlpha = Number(e.target.value); renderAll(); };
+      document.getElementById("rzPre").onchange = (e) => { s.prereqMask = Number(e.target.value); renderAll(); };
+      document.getElementById("rzMas").onchange = (e) => { s.masteredMask = Number(e.target.value); renderAll(); };
+      document.getElementById("rzTh").onchange = (e) => { s.learnerTheta = Number(e.target.value); renderAll(); };
+      document.getElementById("rzDf").onchange = (e) => { s.itemDifficulty = Number(e.target.value); renderAll(); };
+      document.getElementById("rzHw").onchange = (e) => { s.zpdHalfWidth = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
 function renderAll() {
   renderTabs();
   const lab = LABS.find((x) => x.id === state.activeLab) || LABS[0];
@@ -1272,7 +1752,10 @@ function renderAll() {
   else if (lab.id === "frost") body = renderFrostBody();
   else if (lab.id === "mls") body = renderMlsBody();
   else if (lab.id === "ebpf") body = renderEbpfBody();
-  else body = renderBftBody();
+  else if (lab.id === "bft") body = renderBftBody();
+  else if (lab.id === "realm") body = renderRealmBody();
+  else if (lab.id === "c2sp") body = renderC2spBody();
+  else body = renderRlvrZpdBody();
 
   const left = document.getElementById("interactivePanel");
   left.innerHTML = `

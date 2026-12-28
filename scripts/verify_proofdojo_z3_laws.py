@@ -1,8 +1,10 @@
-"""ProofDojo 14-Law Z3 5.5.0 Formal Pre-Lock Verification Suite (PD01-PD14).
+"""ProofDojo 17-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD17).
 
 Verifies all 6 Core Mission Pillars (OS, Learning, Teaching, Cryptography,
-Decentralized Technologies, Open Source) including Linux eBPF ALU32 (PD13)
-and Byzantine Fault-Tolerant 3f+1 Quorum Intersection (PD14) under 4-layer rigor:
+Decentralized Technologies, Open Source) including Linux eBPF ALU32 (PD13),
+Byzantine Fault-Tolerant 3f+1 Quorum Intersection (PD14), Confidential Realm + WASI (PD15),
+C2SP Witness Quorum + EIP-7594 PeerDAS (PD16), and Anytime-Valid e-Process RLVR + ZPD (PD17)
+under 4-layer rigor:
   1. Direct conjunctions only (0 Implies).
   2. Anti-vacuity: domain + guards + NOT(bad) is SAT.
   3. Soundness: domain + guards + bad is UNSAT.
@@ -428,6 +430,136 @@ def run_all_laws() -> dict[str, Any]:
                 ("q2_ge_n_minus_f", bft_q2 >= bft_n - bft_f),
             ],
             bft_hov == 0,
+        )
+    )
+
+    # PD15 (OS — Lab 7): Confidential Realm attestation + 16-bit WASI capability attenuation
+    rim_ok, rem_ok, dbg_off, host_aliases, amb_fds = z3.Ints(
+        "rim_ok rem_ok dbg_off host_aliases amb_fds"
+    )
+    w_parent = z3.BitVec("w_parent", 16)
+    w_req = z3.BitVec("w_req", 16)
+    w_grant = z3.BitVec("w_grant", 16)
+    laws.append(
+        verify_law(
+            "PD15",
+            "OS",
+            "Confidential Realm RIM/REM, debug-off, 0 host aliases, WASI 16-bit attenuation, 0 ambient FDs",
+            [
+                rim_ok >= 0,
+                rim_ok <= 1,
+                rem_ok >= 0,
+                rem_ok <= 1,
+                dbg_off >= 0,
+                dbg_off <= 1,
+                host_aliases >= 0,
+                amb_fds >= 0,
+                w_parent != zero16,
+            ],
+            [
+                ("rim_matches", rim_ok == 1),
+                ("rem_chain_valid", rem_ok == 1),
+                ("debug_disabled", dbg_off == 1),
+                ("zero_host_aliases", host_aliases == 0),
+                ("wasi_attenuated", w_grant == (w_parent & w_req)),
+                ("zero_ambient_fds", amb_fds == 0),
+            ],
+            z3.Or(
+                rim_ok == 0,
+                rem_ok == 0,
+                dbg_off == 0,
+                host_aliases > 0,
+                (w_grant & ~w_parent) != zero16,
+                amb_fds > 0,
+            ),
+        )
+    )
+
+    # PD16 (Decentralized x Crypto — Lab 8): C2SP witness quorum overlap + RFC 6962 + PeerDAS s>=16
+    c_n, c_f, c_t, c_w1, c_w2, c_u, c_leaf, c_node, c_prev, c_next, c_s = z3.Ints(
+        "c_n c_f c_t c_w1 c_w2 c_u c_leaf c_node c_prev c_next c_s"
+    )
+    laws.append(
+        verify_law(
+            "PD16",
+            "Decentralized",
+            "C2SP n+f < 2t forces quorum overlap > f, distinct RFC 6962 prefixes, append-only, PeerDAS s>=16",
+            [
+                c_n >= 4,
+                c_f >= 0,
+                c_t >= 1,
+                c_w1 >= 0,
+                c_w2 >= 0,
+                c_u >= 0,
+                c_leaf >= 0,
+                c_node >= 0,
+                c_prev >= 0,
+                c_next >= 0,
+                c_s >= 0,
+            ],
+            [
+                ("quorum_pigeonhole", c_n + c_f < 2 * c_t),
+                ("w1_meets_t", c_w1 >= c_t),
+                ("w2_meets_t", c_w2 >= c_t),
+                ("union_le_n", c_u <= c_n),
+                ("leaf_prefix_0x00", c_leaf == 0),
+                ("node_prefix_0x01", c_node == 1),
+                ("append_only_tree", c_prev <= c_next),
+                ("peerdas_ge_16", c_s >= 16),
+            ],
+            z3.Or(
+                (c_w1 + c_w2 - c_u) <= c_f,
+                c_leaf == c_node,
+                c_next < c_prev,
+                c_s < 16,
+            ),
+        )
+    )
+
+    # PD17 (Learning x Teaching — Lab 9): Anytime-valid e-process RLVR Ville gate + Q-Matrix ZPD
+    rl_mut, rl_k6, rl_sc, rl_inv, rl_wprev, rl_rawe, z_theta, z_diff, z_hw, z_noleak = z3.Ints(
+        "rl_mut rl_k6 rl_sc rl_inv rl_wprev rl_rawe z_theta z_diff z_hw z_noleak"
+    )
+    q_prereq = z3.BitVec("q_prereq", 16)
+    q_master = z3.BitVec("q_master", 16)
+    laws.append(
+        verify_law(
+            "PD17",
+            "Learning",
+            "RLVR mutant-killed & K6-clean e-process exceeds Ville threshold; Q-Matrix & Rasch ZPD block bypass/leak",
+            [
+                rl_mut >= 0,
+                rl_mut <= 1,
+                rl_k6 >= 0,
+                rl_k6 <= 1,
+                rl_sc >= 1,
+                rl_inv >= 20,
+                rl_wprev >= 0,
+                rl_rawe >= 0,
+                z_theta >= 0,
+                z_diff >= 0,
+                z_hw >= 0,
+                z_noleak >= 0,
+                z_noleak <= 1,
+            ],
+            [
+                ("mutant_killed_veto", rl_mut == 1),
+                ("kernel6_clean", rl_k6 == 1),
+                ("ville_wealth_crossed", rl_wprev * rl_rawe >= rl_sc * rl_sc * rl_inv),
+                ("qmatrix_prereqs_met", (q_prereq & ~q_master) == zero16),
+                ("zpd_lower_bound", z_theta <= z_diff + z_hw),
+                ("zpd_upper_bound", z_diff <= z_theta + z_hw),
+                ("socratic_no_leak", z_noleak == 1),
+            ],
+            z3.Or(
+                rl_mut == 0,
+                rl_k6 == 0,
+                rl_wprev * rl_rawe < rl_sc * rl_sc * 20,
+                (q_prereq & ~q_master) != zero16,
+                z_theta > z_diff + z_hw,
+                z_diff > z_theta + z_hw,
+                z_noleak == 0,
+            ),
         )
     )
 

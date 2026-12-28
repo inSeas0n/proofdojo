@@ -57,4 +57,23 @@ def EbpfAlu32AccessSpec (u32Min u32Max : Nat) (s32Min s32Max : Int) (addImm bufL
 def BftQuorumIntersectionSpec (n f q1 q2 : Nat) : Prop :=
   3 * f + 1 ≤ n ∧ q1 ≤ n ∧ q2 ≤ n ∧ n + f < q1 + q2
 
+/-- T1-OS (Confidential Realm + WASI): Attested RIM/REM, debug-off, 0 host aliases, attenuated WASI, 0 ambient FDs. -/
+def RealmWasiIsolationSpec (rimOk remOk dbgOff : Bool) (hostAliases granted expectedCap ambientFds : Nat) : Prop :=
+  rimOk = true ∧ remOk = true ∧ dbgOff = true ∧ hostAliases = 0 ∧ granted = expectedCap ∧ ambientFds = 0
+
+/-- T1-Decentralized (C2SP + PeerDAS): Quorum `n + f < 2t`, RFC 6962 `0x00`/`0x01`, append-only, `s >= 16`. -/
+def C2spPeerDasSpec (n f t cosigs leafP nodeP prevSz nextSz : Nat)
+    (consOk : Bool) (dataCols withheld samples : Nat) : Prop :=
+  4 ≤ n ∧ n + f < 2 * t ∧ t ≤ cosigs ∧ leafP = 0 ∧ nodeP = 1 ∧
+  prevSz ≤ nextSz ∧ consOk = true ∧ withheld ≤ dataCols ∧ 16 ≤ samples
+
+/-- T1-Learning (Anytime-Valid e-Process RLVR): Verifier-backed, mutant-killed, K6-clean, wealth >= scale * invAlpha. -/
+def RlvrEProcessSpec (verOk mutOk k6Ok : Bool) (scale invAlpha wealthNext : Nat) : Prop :=
+  verOk = true ∧ mutOk = true ∧ k6Ok = true ∧ 1 ≤ scale ∧ 20 ≤ invAlpha ∧ scale * invAlpha ≤ wealthNext
+
+/-- T1-Teaching (Q-Matrix DAG + Rasch ZPD): Acyclic DAG, 0 missing prereqs, ZPD band, repaired, no leak. -/
+def TeachingZpdSpec (dagOk : Bool) (missingPrereqs theta diff hw : Nat) (repaired noLeak : Bool) : Prop :=
+  dagOk = true ∧ missingPrereqs = 0 ∧ theta ≤ diff + hw ∧ diff ≤ theta + hw ∧
+  repaired = true ∧ noLeak = true
+
 end ProofDojo.Spec

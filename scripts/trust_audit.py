@@ -97,9 +97,14 @@ def count_python_loc(source: str) -> int:
 
 def audit_repo(root: Path) -> dict[str, Any]:
     spec_file = root / "lean" / "ProofDojo" / "Spec" / "SecuritySpec.lean"
+    hoisted_file = root / "lean" / "ProofDojo" / "Spec" / "HoistedSpec.lean"
     vendor_file = root / "lean" / "Vendor" / "ConstellationCoreSingle.lean"
 
-    tier1_loc = count_lean_loc(spec_file.read_text(encoding="utf-8"))
+    security_spec_loc = count_lean_loc(spec_file.read_text(encoding="utf-8"))
+    hoisted_spec_loc = (
+        count_lean_loc(hoisted_file.read_text(encoding="utf-8")) if hoisted_file.exists() else 0
+    )
+    tier1_loc = security_spec_loc + hoisted_spec_loc
     vendor_loc = count_lean_loc(vendor_file.read_text(encoding="utf-8")) if vendor_file.exists() else 0
 
     owned_lean_files = [
@@ -129,6 +134,8 @@ def audit_repo(root: Path) -> dict[str, Any]:
     return {
         "schema": "proofdojo_dual_tcb.v1",
         "anti_goodhart_vendor_excluded": True,
+        "security_spec_loc": security_spec_loc,
+        "hoisted_spec_loc": hoisted_spec_loc,
         "tier1_spec_loc": tier1_loc,
         "proofs_and_models_loc": proofs_and_models_loc,
         "host_python_loc": host_py_loc,

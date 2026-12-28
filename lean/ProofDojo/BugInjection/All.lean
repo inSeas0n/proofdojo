@@ -8,6 +8,9 @@ import ProofDojo.Labs.CryptoFrostLab
 import ProofDojo.Labs.DecentMlsTreeKemLab
 import ProofDojo.Labs.OsEbpfAlu32Lab
 import ProofDojo.Labs.DecentBftQuorumLab
+import ProofDojo.Labs.OsRealmWasiLab
+import ProofDojo.Labs.DecentC2spPeerDasLab
+import ProofDojo.Labs.LearningRlvrZpdLab
 
 namespace ProofDojo.BugInjection
 
@@ -17,6 +20,9 @@ open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
 open ProofDojo.Labs.OsEbpfAlu32
 open ProofDojo.Labs.DecentBftQuorum
+open ProofDojo.Labs.OsRealmWasi
+open ProofDojo.Labs.DecentC2spPeerDas
+open ProofDojo.Labs.LearningRlvrZpd
 
 /-! ### H1 (OS — Landlock): Bitwise OR Bug Escalates Read-Only Sandbox to Write Access -/
 
@@ -189,5 +195,114 @@ theorem h5_bft_nonvacuous :
     (bftRejectsExploit bftQuorumSafe)
     (bftRejectsExploit buggyBftQuorumSafe)
     h5Witness h5_bft_clean_rejects h5_bft_buggy_accepts_exploit
+
+/-! ### H6 (OS — Confidential Realm + WASI): Debug Strap & Host-Alias Bypass Admits Compromised Realm -/
+
+/-- Buggy Realm+WASI gate omits `debugDisabled` and `hostAliasCount == 0` checks. -/
+def buggyRealmWasiAdmit (r : RealmWasiState) : Bool :=
+  r.rimMatches && r.remChainValid &&
+  Nat.beq r.wasiGranted (wasiCapAttenuate r.wasiParent r.wasiRequested) &&
+  wasiCapSubset r.wasiGranted r.wasiParent && Nat.beq r.ambientFdCount 0
+
+/-- Exploit witness: attested RIM/REM and attenuated WASI, yet hardware debug strap is ENABLED (`debugDisabled = false`). -/
+def h6Witness : RealmWasiState :=
+  ⟨true, true, false, 0, 255, 15, 15, 0⟩
+
+def realmRejectsExploit (gate : RealmWasiState → Bool) (r : RealmWasiState) : Bool :=
+  !(gate r)
+
+theorem h6_realm_clean_rejects :
+    realmRejectsExploit realmWasiAdmit h6Witness = true := rfl
+
+theorem h6_realm_buggy_accepts_exploit :
+    realmRejectsExploit buggyRealmWasiAdmit h6Witness = false := rfl
+
+theorem h6_realm_disproof :
+    ¬ (∀ r : RealmWasiState, realmRejectsExploit buggyRealmWasiAdmit r = true) :=
+  disproof_forall_bool (realmRejectsExploit buggyRealmWasiAdmit)
+    h6Witness h6_realm_buggy_accepts_exploit
+
+theorem h6_realm_nonvacuous :
+    realmRejectsExploit realmWasiAdmit ≠ realmRejectsExploit buggyRealmWasiAdmit :=
+  clean_ne_buggy_of_bool_witness
+    (realmRejectsExploit realmWasiAdmit)
+    (realmRejectsExploit buggyRealmWasiAdmit)
+    h6Witness h6_realm_clean_rejects h6_realm_buggy_accepts_exploit
+
+/-! ### H7 (Decentralized — C2SP Witness Quorum + PeerDAS): Under-Quorum `2t <= n + f` Admits Split-View -/
+
+/-- Buggy C2SP+PeerDAS gate omits `n + f < 2 * t` quorum intersection check. -/
+def buggyC2spPeerDasAdmit (d : C2spPeerDasState) : Bool :=
+  Nat.ble 4 d.witnessCount && Nat.ble d.quorumThreshold d.witnessCount &&
+  Nat.ble d.quorumThreshold d.cosigCount && Nat.ble d.cosigCount d.witnessCount &&
+  Nat.beq d.leafPrefix 0 && Nat.beq d.nodePrefix 1 &&
+  Nat.ble d.prevTreeSize d.nextTreeSize && d.consistencyValid &&
+  Nat.ble 1 d.dasDataCols && Nat.ble d.dasWithheldCols d.dasDataCols &&
+  Nat.ble 16 d.dasMinSamples && Nat.ble d.dasMinSamples d.dasSamples
+
+/-- Exploit witness: `n = 4, f = 1, t = 2` (`2t = 4 <= 5 = n + f`), enabling zero-honest-overlap split-view. -/
+def h7Witness : C2spPeerDasState :=
+  ⟨4, 1, 2, 2, 0, 1, 100, 120, true, 64, 16, 16, 16⟩
+
+def c2spRejectsExploit (gate : C2spPeerDasState → Bool) (d : C2spPeerDasState) : Bool :=
+  !(gate d)
+
+theorem h7_c2sp_clean_rejects :
+    c2spRejectsExploit c2spPeerDasAdmit h7Witness = true := rfl
+
+theorem h7_c2sp_buggy_accepts_exploit :
+    c2spRejectsExploit buggyC2spPeerDasAdmit h7Witness = false := rfl
+
+theorem h7_c2sp_disproof :
+    ¬ (∀ d : C2spPeerDasState, c2spRejectsExploit buggyC2spPeerDasAdmit d = true) :=
+  disproof_forall_bool (c2spRejectsExploit buggyC2spPeerDasAdmit)
+    h7Witness h7_c2sp_buggy_accepts_exploit
+
+theorem h7_c2sp_nonvacuous :
+    c2spRejectsExploit c2spPeerDasAdmit ≠ c2spRejectsExploit buggyC2spPeerDasAdmit :=
+  clean_ne_buggy_of_bool_witness
+    (c2spRejectsExploit c2spPeerDasAdmit)
+    (c2spRejectsExploit buggyC2spPeerDasAdmit)
+    h7Witness h7_c2sp_clean_rejects h7_c2sp_buggy_accepts_exploit
+
+/-! ### H8 (Learning x Teaching — RLVR e-Process + Q-Matrix ZPD): Unkilled-Mutant Reward Hacking Bypass -/
+
+structure RlvrZpdCase where
+  rlvr : RlvrEProcessState
+  zpd : TeachingZpdState
+  deriving Repr, DecidableEq
+
+/-- Buggy RLVR+ZPD gate skips the `mutantKilled` `e = 0` veto, allowing reward-hacked promotion. -/
+def buggyRlvrZpdAdmit (l : RlvrEProcessState) (t : TeachingZpdState) : Bool :=
+  l.verifierBacked && l.kernel6Clean &&
+  Nat.ble 1 l.scale && Nat.ble 20 l.invAlpha &&
+  Nat.ble (l.scale * l.invAlpha) ((l.wealthPrev * l.rawEValue) / l.scale) &&
+  teachingZpdAdmit t
+
+/-- Exploit witness: high raw `e`-value (`5x`) & valid ZPD, yet BugInjection mutant was NOT killed (`mutantKilled = false`). -/
+def h8Witness : RlvrZpdCase :=
+  ⟨⟨true, false, true, 1000000, 20, 10000000, 5000000⟩,
+   ⟨true, 7, 7, 500, 510, 50, true, true⟩⟩
+
+def rlvrZpdRejectsExploit (gate : RlvrEProcessState → TeachingZpdState → Bool) (c : RlvrZpdCase) : Bool :=
+  !(gate c.rlvr c.zpd)
+
+theorem h8_rlvr_clean_rejects :
+    rlvrZpdRejectsExploit rlvrZpdMasteryAdmit h8Witness = true := rfl
+
+theorem h8_rlvr_buggy_accepts_exploit :
+    rlvrZpdRejectsExploit buggyRlvrZpdAdmit h8Witness = false := rfl
+
+theorem h8_rlvr_disproof :
+    ¬ (∀ c : RlvrZpdCase, rlvrZpdRejectsExploit buggyRlvrZpdAdmit c = true) :=
+  disproof_forall_bool (rlvrZpdRejectsExploit buggyRlvrZpdAdmit)
+    h8Witness h8_rlvr_buggy_accepts_exploit
+
+theorem h8_rlvr_nonvacuous :
+    rlvrZpdRejectsExploit rlvrZpdMasteryAdmit ≠ rlvrZpdRejectsExploit buggyRlvrZpdAdmit :=
+  clean_ne_buggy_of_bool_witness
+    (rlvrZpdRejectsExploit rlvrZpdMasteryAdmit)
+    (rlvrZpdRejectsExploit buggyRlvrZpdAdmit)
+    h8Witness h8_rlvr_clean_rejects h8_rlvr_buggy_accepts_exploit
 
 end ProofDojo.BugInjection

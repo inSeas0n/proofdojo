@@ -1,6 +1,6 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 72 deterministic accept/reject/boundary/exploit vectors across Pedagogy + all 5 labs.
+  Emits 108 deterministic accept/reject/boundary/exploit vectors across Pedagogy + all 8 labs.
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
@@ -13,6 +13,9 @@ open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
 open ProofDojo.Labs.OsEbpfAlu32
 open ProofDojo.Labs.DecentBftQuorum
+open ProofDojo.Labs.OsRealmWasi
+open ProofDojo.Labs.DecentC2spPeerDas
+open ProofDojo.Labs.LearningRlvrZpd
 
 def mkPedRow (id : String) (p b : Bool) (r m : Nat) : GoldenVector :=
   let exp := awardMastery p b r m
@@ -54,6 +57,21 @@ def mkBftRow (id : String) (n f q1 q2 : Nat) : GoldenVector :=
   let exp := bftQuorumSafe n f q1 q2
   let payload := jStr s!"bft|{n}|{f}|{q1}|{q2}"
   mkRow id "decent_bft_quorum" exp payload
+
+def mkRealmRow (id : String) (r : RealmWasiState) : GoldenVector :=
+  let exp := realmWasiAdmit r
+  let payload := jStr s!"realm|{r.rimMatches}|{r.remChainValid}|{r.debugDisabled}|{r.hostAliasCount}|{r.wasiParent}|{r.wasiRequested}|{r.wasiGranted}|{r.ambientFdCount}"
+  mkRow id "os_realm_wasi" exp payload
+
+def mkC2spRow (id : String) (d : C2spPeerDasState) : GoldenVector :=
+  let exp := c2spPeerDasAdmit d
+  let payload := jStr s!"c2sp|{d.witnessCount}|{d.byzantineBound}|{d.quorumThreshold}|{d.cosigCount}|{d.leafPrefix}|{d.nodePrefix}|{d.prevTreeSize}|{d.nextTreeSize}|{d.consistencyValid}|{d.dasDataCols}|{d.dasWithheldCols}|{d.dasSamples}|{d.dasMinSamples}"
+  mkRow id "decent_c2sp_peerdas" exp payload
+
+def mkRlvrZpdRow (id : String) (l : RlvrEProcessState) (t : TeachingZpdState) : GoldenVector :=
+  let exp := rlvrZpdMasteryAdmit l t
+  let payload := jStr s!"rlvrzpd|{l.verifierBacked}|{l.mutantKilled}|{l.kernel6Clean}|{l.scale}|{l.invAlpha}|{l.wealthPrev}|{l.rawEValue}|{t.dagAcyclic}|{t.prereqMask}|{t.masteredMask}|{t.learnerTheta}|{t.itemDifficulty}|{t.zpdHalfWidth}|{t.mutantRepaired}|{t.answerNotLeaked}"
+  mkRow id "learning_rlvr_zpd" exp payload
 
 def allGoldenVectors : List GoldenVector := [
   -- 12 Pedagogy & ZPD vectors (accept, reject, boundary)
@@ -138,7 +156,61 @@ def allGoldenVectors : List GoldenVector := [
   mkBftRow "bft-09-reject-n-lt-3f1" 3 1 3 3,
   mkBftRow "bft-10-reject-f2-subquorum-4" 7 2 4 4,
   mkBftRow "bft-11-reject-q1-gt-n" 4 1 5 3,
-  mkBftRow "bft-12-reject-f2-boundary-eq" 7 2 5 4
+  mkBftRow "bft-12-reject-f2-boundary-eq" 7 2 5 4,
+
+  -- 12 OS Confidential Realm + WASI vectors (Lab 7: accept, attenuation, H6 debug/alias/amp rejects)
+  mkRealmRow "realm-01-accept-attenuated" ⟨true, true, true, 0, 255, 15, 15, 0⟩,
+  mkRealmRow "realm-02-accept-16bit-mask" ⟨true, true, true, 0, 65535, 3855, 3855, 0⟩,
+  mkRealmRow "realm-03-accept-zero-req" ⟨true, true, true, 0, 4095, 0, 0, 0⟩,
+  mkRealmRow "realm-04-accept-disjoint-zero" ⟨true, true, true, 0, 170, 85, 0, 0⟩,
+  mkRealmRow "realm-05-accept-twohop-cap" ⟨true, true, true, 0, 255, 60, 60, 0⟩,
+  mkRealmRow "realm-06-reject-h6-debug-enabled" ⟨true, true, false, 0, 255, 15, 15, 0⟩,
+  mkRealmRow "realm-07-reject-host-alias" ⟨true, true, true, 1, 255, 15, 15, 0⟩,
+  mkRealmRow "realm-08-reject-rim-mismatch" ⟨false, true, true, 0, 255, 15, 15, 0⟩,
+  mkRealmRow "realm-09-reject-rem-invalid" ⟨true, false, true, 0, 255, 15, 15, 0⟩,
+  mkRealmRow "realm-10-reject-wasi-amplify" ⟨true, true, true, 0, 15, 3, 15, 0⟩,
+  mkRealmRow "realm-11-reject-wasi-undergrant" ⟨true, true, true, 0, 255, 15, 7, 0⟩,
+  mkRealmRow "realm-12-reject-ambient-fd" ⟨true, true, true, 0, 255, 15, 15, 2⟩,
+
+  -- 12 Crypto x Decentralized C2SP Witness Quorum + EIP-7594 PeerDAS vectors (Lab 8)
+  mkC2spRow "c2sp-01-accept-n4-f1-t3" ⟨4, 1, 3, 3, 0, 1, 100, 120, true, 64, 16, 16, 16⟩,
+  mkC2spRow "c2sp-02-accept-n7-f2-t5" ⟨7, 2, 5, 6, 0, 1, 50, 75, true, 64, 32, 20, 16⟩,
+  mkC2spRow "c2sp-03-accept-n10-f3-t7" ⟨10, 3, 7, 10, 0, 1, 0, 0, true, 128, 128, 32, 16⟩,
+  mkC2spRow "c2sp-04-accept-exact-min-das" ⟨4, 1, 3, 4, 0, 1, 10, 10, true, 1, 0, 16, 16⟩,
+  mkC2spRow "c2sp-05-accept-higher-min-s" ⟨7, 2, 5, 5, 0, 1, 200, 250, true, 64, 64, 24, 20⟩,
+  mkC2spRow "c2sp-06-reject-h7-underquorum" ⟨4, 1, 2, 2, 0, 1, 100, 120, true, 64, 16, 16, 16⟩,
+  mkC2spRow "c2sp-07-reject-domain-collision" ⟨7, 2, 5, 5, 0, 0, 10, 12, true, 64, 16, 16, 16⟩,
+  mkC2spRow "c2sp-08-reject-leaf-prefix-bad" ⟨7, 2, 5, 5, 2, 1, 10, 12, true, 64, 16, 16, 16⟩,
+  mkC2spRow "c2sp-09-reject-tree-rollback" ⟨7, 2, 5, 5, 0, 1, 120, 119, true, 64, 16, 16, 16⟩,
+  mkC2spRow "c2sp-10-reject-consistency-bad" ⟨7, 2, 5, 5, 0, 1, 100, 120, false, 64, 16, 16, 16⟩,
+  mkC2spRow "c2sp-11-reject-peerdas-undersamp" ⟨7, 2, 5, 5, 0, 1, 100, 120, true, 64, 16, 8, 16⟩,
+  mkC2spRow "c2sp-12-reject-withheld-gt-cols" ⟨7, 2, 5, 5, 0, 1, 100, 120, true, 64, 65, 16, 16⟩,
+
+  -- 12 Learning x Teaching Anytime-Valid e-Process RLVR + Q-Matrix ZPD vectors (Lab 9)
+  mkRlvrZpdRow "rlvrzpd-01-accept-exact-edge"
+    ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩ ⟨true, 7, 15, 500, 500, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-02-accept-strong-wealth"
+    ⟨true, true, true, 1000000, 25, 10000000, 4000000⟩ ⟨true, 3, 7, 450, 480, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-03-accept-zpd-low-edge"
+    ⟨true, true, true, 1000, 20, 5000, 5000⟩ ⟨true, 15, 15, 450, 500, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-04-accept-zpd-high-edge"
+    ⟨true, true, true, 1000, 20, 5000, 5000⟩ ⟨true, 0, 0, 550, 500, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-05-accept-superset-mask"
+    ⟨true, true, true, 100, 20, 2000, 200⟩ ⟨true, 5, 255, 600, 620, 30, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-06-reject-h8-unkilled-mut"
+    ⟨true, false, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-07-reject-unclean-k6"
+    ⟨true, true, false, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-08-reject-ville-null"
+    ⟨true, true, true, 1000000, 20, 1000000, 1000000⟩ ⟨true, 7, 7, 500, 510, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-09-reject-low-invalpha"
+    ⟨true, true, true, 1000000, 19, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-10-reject-missing-prereq"
+    ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 3, 500, 510, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-11-reject-out-of-zpd"
+    ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 600, 50, true, true⟩,
+  mkRlvrZpdRow "rlvrzpd-12-reject-answer-leak"
+    ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, false⟩
 ]
 
 def main : IO Unit := do

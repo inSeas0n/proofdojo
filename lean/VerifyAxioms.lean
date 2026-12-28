@@ -1,5 +1,5 @@
 /-
-  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v0.2.0 (strictly <= {propext})
+  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v0.3.0 (strictly <= {propext})
   Zero Mathlib, Zero Classical.choice, Zero Quot.sound, Zero sorryAx, Zero native_decide.
 -/
 import ProofDojo
@@ -57,7 +57,44 @@ import ProofDojo
 #print axioms ProofDojo.Labs.DecentBftQuorum.bft_subquorum_2f_splitbrain_parametric
 #print axioms ProofDojo.Labs.DecentBftQuorum.bft_subquorum_buggy_disproof
 
--- BugInjection H1-H5 Disproofs & Non-Vacuity Separations (20 theorems)
+-- Lab 7 (VeriEpoch OS): Confidential Realm Attestation + WASI Capability Attenuation (10 theorems)
+#print axioms ProofDojo.Labs.OsRealmWasi.andBits_comm
+#print axioms ProofDojo.Labs.OsRealmWasi.andBits_assoc
+#print axioms ProofDojo.Labs.OsRealmWasi.andBits_absorb_left
+#print axioms ProofDojo.Labs.OsRealmWasi.andNotBits_of_andBits_zero
+#print axioms ProofDojo.Labs.OsRealmWasi.wasiCapAttenuate_subset_parent
+#print axioms ProofDojo.Labs.OsRealmWasi.wasiCapAttenuate_transitive_subset
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_admit_implies_isolation
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_debug_enabled
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_host_alias
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_ambient_fd
+
+-- Lab 8 (VeriEpoch Crypto/Decentralized): C2SP Witness Quorum + EIP-7594 PeerDAS (10 theorems)
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.pow2Nat_pos
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.pow2Nat_mono
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_quorum_intersection_honest_witness
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_admit_implies_anti_split_view_and_das
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_admit_quorum_overlap_honest
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.peerdas_soundness_monotone_in_samples
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.peerdas_sixteen_samples_bound
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_domain_prefix_collision
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_underquorum
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_tree_rollback
+
+-- Lab 9 (VeriEpoch Learning/Teaching): Anytime-Valid e-Process RLVR + Q-Matrix ZPD (11 theorems)
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_unkilled_mutant_forces_zero_wealth
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_unclean_kernel6_forces_zero_wealth
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_null_supermartingale_bounded_by_scale
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_null_supermartingale_never_promotes
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_admit_implies_verified_threshold
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_admit_implies_prereq_and_zpd
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_diagnostic_blame_blocks_admit
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_answer_leak
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rasch_margin_monotone
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_out_of_zpd_hard
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound
+
+-- BugInjection H1-H8 Disproofs & Non-Vacuity Separations (32 theorems)
 #print axioms ProofDojo.BugInjection.h1_landlock_clean_safe
 #print axioms ProofDojo.BugInjection.h1_landlock_buggy_escalates
 #print axioms ProofDojo.BugInjection.h1_landlock_disproof
@@ -78,8 +115,20 @@ import ProofDojo
 #print axioms ProofDojo.BugInjection.h5_bft_buggy_accepts_exploit
 #print axioms ProofDojo.BugInjection.h5_bft_disproof
 #print axioms ProofDojo.BugInjection.h5_bft_nonvacuous
+#print axioms ProofDojo.BugInjection.h6_realm_clean_rejects
+#print axioms ProofDojo.BugInjection.h6_realm_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h6_realm_disproof
+#print axioms ProofDojo.BugInjection.h6_realm_nonvacuous
+#print axioms ProofDojo.BugInjection.h7_c2sp_clean_rejects
+#print axioms ProofDojo.BugInjection.h7_c2sp_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h7_c2sp_disproof
+#print axioms ProofDojo.BugInjection.h7_c2sp_nonvacuous
+#print axioms ProofDojo.BugInjection.h8_rlvr_clean_rejects
+#print axioms ProofDojo.BugInjection.h8_rlvr_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h8_rlvr_disproof
+#print axioms ProofDojo.BugInjection.h8_rlvr_nonvacuous
 
--- Constructive Non-Vacuity Inhabitants (ESC-05 cure, 8 theorems)
+-- Constructive Non-Vacuity Inhabitants (ESC-05 cure, 11 theorems)
 #print axioms ProofDojo.NonVacuity.nonvac_pedagogy_mastery
 #print axioms ProofDojo.NonVacuity.nonvac_pedagogy_zpd_ready
 #print axioms ProofDojo.NonVacuity.nonvac_os_landlock_transition
@@ -87,4 +136,7 @@ import ProofDojo
 #print axioms ProofDojo.NonVacuity.nonvac_decent_mls_commit
 #print axioms ProofDojo.NonVacuity.nonvac_os_ebpf_alu32_safe
 #print axioms ProofDojo.NonVacuity.nonvac_decent_bft_quorum_safe
+#print axioms ProofDojo.NonVacuity.nonvac_os_realm_wasi
+#print axioms ProofDojo.NonVacuity.nonvac_decent_c2sp_peerdas
+#print axioms ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd
 #print axioms ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all

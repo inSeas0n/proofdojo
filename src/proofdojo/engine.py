@@ -1,15 +1,21 @@
-"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine.
+"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v0.3.0).
 
 Bit-exact pure-Python executable mirror of the Pure-Init Lean 4.37.0 ProofDojo
 kernel (Pedagogy/ZPD/Mastery + OS Landlock + RFC 9591 FROST + RFC 9420 MLS TreeKEM
-+ Linux eBPF ALU32 + BFT 3f+1 Quorum), verified under C3/A Diffo parity (`r = 1.0`,
-0 mismatches) against Lean-emitted `artifacts/golden_vectors.json`.
++ Linux eBPF ALU32 + BFT 3f+1 Quorum + VeriEpoch Confidential Realm/WASI +
+C2SP/PeerDAS + Anytime-Valid e-Process RLVR/Q-Matrix ZPD), verified under C3/A
+Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted `artifacts/golden_vectors.json`.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
+import subprocess
+import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -75,6 +81,66 @@ class ValidatorState:
     honest: bool
     in_q1: bool
     in_q2: bool
+
+
+@dataclass(frozen=True)
+class RealmWasiState:
+    """Lab 7 (OS): Hardware Confidential Realm (ARM CCA / Intel TDX) + WASI capability state."""
+
+    rim_matches: bool
+    rem_chain_valid: bool
+    debug_disabled: bool
+    host_alias_count: int
+    wasi_parent: int
+    wasi_requested: int
+    wasi_granted: int
+    ambient_fd_count: int
+
+
+@dataclass(frozen=True)
+class C2spPeerDasState:
+    """Lab 8 (Decentralized x Crypto): C2SP witness-cosigned RFC 6962 log + EIP-7594 PeerDAS."""
+
+    witness_count: int
+    byzantine_bound: int
+    quorum_threshold: int
+    cosig_count: int
+    leaf_prefix: int
+    node_prefix: int
+    prev_tree_size: int
+    next_tree_size: int
+    consistency_valid: bool
+    das_data_cols: int
+    das_withheld_cols: int
+    das_samples: int
+    das_min_samples: int
+
+
+@dataclass(frozen=True)
+class RlvrEProcessState:
+    """Lab 9 (Learning): Fixed-point integer anytime-valid e-process RLVR promotion state."""
+
+    verifier_backed: bool
+    mutant_killed: bool
+    kernel6_clean: bool
+    scale: int
+    inv_alpha: int
+    wealth_prev: int
+    raw_e_value: int
+
+
+@dataclass(frozen=True)
+class TeachingZpdState:
+    """Lab 9 (Teaching): Q-Matrix prerequisite-DAG + Rasch-monotone ZPD diagnostic mastery state."""
+
+    dag_acyclic: bool
+    prereq_mask: int
+    mastered_mask: int
+    learner_theta: int
+    item_difficulty: int
+    zpd_half_width: int
+    mutant_repaired: bool
+    answer_not_leaked: bool
 
 
 @dataclass(frozen=True)
@@ -322,6 +388,179 @@ def bft_roster_stats(roster: list[ValidatorState]) -> dict[str, int]:
 
 
 # ---------------------------------------------------------------------------
+# 4d. OS (Lab 7) — Confidential Realm + WASI Attenuation (mirrors OsRealmWasi)
+# ---------------------------------------------------------------------------
+
+
+def and_bits(d: int, a: int, b: int) -> int:
+    acc = 0
+    mult = 1
+    x, y = a, b
+    for _ in range(d):
+        acc += ((x % 2) * (y % 2)) * mult
+        x //= 2
+        y //= 2
+        mult *= 2
+    return acc
+
+
+def and_not_bits(d: int, a: int, b: int) -> int:
+    acc = 0
+    mult = 1
+    x, y = a, b
+    for _ in range(d):
+        acc += ((x % 2) * (1 - (y % 2))) * mult
+        x //= 2
+        y //= 2
+        mult *= 2
+    return acc
+
+
+def pow2_nat(n: int) -> int:
+    return 1 << n
+
+
+def wasi_cap_attenuate(cap_parent: int, cap_mask: int) -> int:
+    return and_bits(16, cap_parent, cap_mask)
+
+
+def wasi_cap_subset(child: int, parent: int) -> bool:
+    return and_bits(16, child, parent) == child
+
+
+def realm_wasi_admit(r: RealmWasiState) -> bool:
+    return (
+        bool(r.rim_matches)
+        and bool(r.rem_chain_valid)
+        and bool(r.debug_disabled)
+        and (r.host_alias_count == 0)
+        and (r.wasi_granted == wasi_cap_attenuate(r.wasi_parent, r.wasi_requested))
+        and wasi_cap_subset(r.wasi_granted, r.wasi_parent)
+        and (r.ambient_fd_count == 0)
+    )
+
+
+def buggy_realm_wasi_admit(r: RealmWasiState) -> bool:
+    """H6 BugInjection mutant: omits debug_disabled and host_alias_count checks."""
+    return (
+        bool(r.rim_matches)
+        and bool(r.rem_chain_valid)
+        and (r.wasi_granted == wasi_cap_attenuate(r.wasi_parent, r.wasi_requested))
+        and wasi_cap_subset(r.wasi_granted, r.wasi_parent)
+        and (r.ambient_fd_count == 0)
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4e. Decentralized x Crypto (Lab 8) — C2SP Witness Quorum + EIP-7594 PeerDAS
+# ---------------------------------------------------------------------------
+
+
+def quorum_overlap(w1: int, w2: int, union_size: int) -> int:
+    return max(0, w1 + w2 - union_size)
+
+
+def peer_das_escape_bounded(escape_num: int, escape_den: int, samples: int) -> bool:
+    return (escape_num * pow2_nat(samples)) <= escape_den
+
+
+def c2sp_peerdas_admit(d: C2spPeerDasState) -> bool:
+    return (
+        (4 <= d.witness_count)
+        and (d.quorum_threshold <= d.witness_count)
+        and ((d.witness_count + d.byzantine_bound) < (2 * d.quorum_threshold))
+        and (d.quorum_threshold <= d.cosig_count)
+        and (d.cosig_count <= d.witness_count)
+        and (d.leaf_prefix == 0)
+        and (d.node_prefix == 1)
+        and (d.prev_tree_size <= d.next_tree_size)
+        and bool(d.consistency_valid)
+        and (1 <= d.das_data_cols)
+        and (d.das_withheld_cols <= d.das_data_cols)
+        and (16 <= d.das_min_samples)
+        and (d.das_min_samples <= d.das_samples)
+    )
+
+
+def buggy_c2sp_peerdas_admit(d: C2spPeerDasState) -> bool:
+    """H7 BugInjection mutant: omits n + f < 2*t quorum intersection check (split-view!)."""
+    return (
+        (4 <= d.witness_count)
+        and (d.quorum_threshold <= d.witness_count)
+        and (d.quorum_threshold <= d.cosig_count)
+        and (d.cosig_count <= d.witness_count)
+        and (d.leaf_prefix == 0)
+        and (d.node_prefix == 1)
+        and (d.prev_tree_size <= d.next_tree_size)
+        and bool(d.consistency_valid)
+        and (1 <= d.das_data_cols)
+        and (d.das_withheld_cols <= d.das_data_cols)
+        and (16 <= d.das_min_samples)
+        and (d.das_min_samples <= d.das_samples)
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4f. Learning x Teaching (Lab 9) — Anytime-Valid e-Process RLVR + Q-Matrix ZPD
+# ---------------------------------------------------------------------------
+
+
+def effective_e_value(l_state: RlvrEProcessState) -> int:
+    if l_state.verifier_backed and l_state.mutant_killed and l_state.kernel6_clean:
+        return l_state.raw_e_value
+    return 0
+
+
+def rlvr_wealth_next(l_state: RlvrEProcessState) -> int:
+    if l_state.scale == 0:
+        return 0
+    return (l_state.wealth_prev * effective_e_value(l_state)) // l_state.scale
+
+
+def rlvr_eprocess_admit(l_state: RlvrEProcessState) -> bool:
+    return (
+        bool(l_state.verifier_backed)
+        and bool(l_state.mutant_killed)
+        and bool(l_state.kernel6_clean)
+        and (1 <= l_state.scale)
+        and (20 <= l_state.inv_alpha)
+        and ((l_state.scale * l_state.inv_alpha) <= rlvr_wealth_next(l_state))
+    )
+
+
+def missing_prereq_mask(t: TeachingZpdState) -> int:
+    return and_not_bits(16, t.prereq_mask, t.mastered_mask)
+
+
+def teaching_zpd_admit(t: TeachingZpdState) -> bool:
+    return (
+        bool(t.dag_acyclic)
+        and (missing_prereq_mask(t) == 0)
+        and (t.learner_theta <= (t.item_difficulty + t.zpd_half_width))
+        and (t.item_difficulty <= (t.learner_theta + t.zpd_half_width))
+        and bool(t.mutant_repaired)
+        and bool(t.answer_not_leaked)
+    )
+
+
+def rlvr_zpd_mastery_admit(l_state: RlvrEProcessState, t: TeachingZpdState) -> bool:
+    return rlvr_eprocess_admit(l_state) and teaching_zpd_admit(t)
+
+
+def buggy_rlvr_zpd_admit(l_state: RlvrEProcessState, t: TeachingZpdState) -> bool:
+    """H8 BugInjection mutant: skips mutant_killed e=0 veto (allows reward-hacked promotion!)."""
+    raw_wealth = 0 if l_state.scale == 0 else ((l_state.wealth_prev * l_state.raw_e_value) // l_state.scale)
+    return (
+        bool(l_state.verifier_backed)
+        and bool(l_state.kernel6_clean)
+        and (1 <= l_state.scale)
+        and (20 <= l_state.inv_alpha)
+        and ((l_state.scale * l_state.inv_alpha) <= raw_wealth)
+        and teaching_zpd_admit(t)
+    )
+
+
+# ---------------------------------------------------------------------------
 # 5. Canonical 6-Pillar Curriculum & Live Exploit Lab Registry
 # ---------------------------------------------------------------------------
 
@@ -380,6 +619,33 @@ CURRICULUM_DAG: tuple[LessonNode, ...] = (
         prereqs=(3,),
         min_retention_bps=8500,
     ),
+    LessonNode(
+        id=7,
+        slug="os-realm-wasi",
+        title="Hardware Confidential Realm Attestation & WASI 16-Bit Capability Attenuation",
+        pillar="OS",
+        rank=3,
+        prereqs=(5,),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=8,
+        slug="decent-c2sp-peerdas",
+        title="C2SP Witness Quorum Anti-Split-View, RFC 6962 & EIP-7594 PeerDAS Sampling",
+        pillar="Decentralized & Cryptography",
+        rank=3,
+        prereqs=(6,),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=9,
+        slug="learning-rlvr-zpd",
+        title="Anytime-Valid e-Process RLVR Ville Stopping & Q-Matrix Rasch ZPD Diagnostics",
+        pillar="Learning & Teaching",
+        rank=3,
+        prereqs=(4, 6),
+        min_retention_bps=8500,
+    ),
 )
 
 LAB_REGISTRY: dict[str, LabDefinition] = {
@@ -436,6 +702,39 @@ LAB_REGISTRY: dict[str, LabDefinition] = {
         vulnerability_summary=(
             "Accepting sub-quorums of size q = 2f (e.g. n=4, f=1, q1=q2=2) leaves 0 honest "
             "validators in Q1 intersect Q2, letting f Byzantine equivocators cause split-brain."
+        ),
+    ),
+    "os-realm-wasi": LabDefinition(
+        slug="os-realm-wasi",
+        pillar="OS",
+        title="Hardware Confidential Realm Attestation & WASI Capability Attenuation (Lab 7)",
+        lean_module="ProofDojo.Labs.OsRealmWasiLab",
+        bug_id="H6",
+        vulnerability_summary=(
+            "Omitting hardware debugDisabled and hostAliasCount==0 checks admits a debug-enabled "
+            "or host-aliased Confidential Realm even when RIM/REM and WASI attenuation pass."
+        ),
+    ),
+    "decent-c2sp-peerdas": LabDefinition(
+        slug="decent-c2sp-peerdas",
+        pillar="Cryptography x Decentralized",
+        title="C2SP Witness Quorum Transparency Log & EIP-7594 PeerDAS (Lab 8)",
+        lean_module="ProofDojo.Labs.DecentC2spPeerDasLab",
+        bug_id="H7",
+        vulnerability_summary=(
+            "Dropping the witness quorum intersection check n + f < 2t admits under-quorums "
+            "(n=4, f=1, t=2) where two checkpoints share <= f witnesses and split-view undetected."
+        ),
+    ),
+    "learning-rlvr-zpd": LabDefinition(
+        slug="learning-rlvr-zpd",
+        pillar="Learning x Teaching",
+        title="Anytime-Valid e-Process RLVR & Q-Matrix Rasch ZPD Diagnostics (Lab 9)",
+        lean_module="ProofDojo.Labs.LearningRlvrZpdLab",
+        bug_id="H8",
+        vulnerability_summary=(
+            "Bypassing the unkilled-mutant e = 0 veto admits reward-hacked RLVR policies without "
+            "killing live BugInjection mutants, undermining Ville optional-stopping guarantees."
         ),
     ),
 }
@@ -520,6 +819,66 @@ def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
             "clean_accepts_exploit": clean_accept,
             "buggy_accepts_exploit": buggy_accept,
             "bug_caught": (not clean_accept) and buggy_accept and (stats["honest_overlap"] == 0),
+        }
+    if slug == "os-realm-wasi":
+        r = RealmWasiState(True, True, False, 0, 255, 15, 15, 0)
+        clean_accept = realm_wasi_admit(r)
+        buggy_accept = buggy_realm_wasi_admit(r)
+        return {
+            "lab": slug,
+            "bug_id": "H6",
+            "witness": {
+                "rim_matches": r.rim_matches,
+                "rem_chain_valid": r.rem_chain_valid,
+                "debug_disabled": r.debug_disabled,
+                "host_alias_count": r.host_alias_count,
+                "wasi_parent": r.wasi_parent,
+                "wasi_requested": r.wasi_requested,
+                "wasi_granted": r.wasi_granted,
+                "ambient_fd_count": r.ambient_fd_count,
+            },
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "decent-c2sp-peerdas":
+        d = C2spPeerDasState(4, 1, 2, 2, 0, 1, 100, 120, True, 64, 16, 16, 16)
+        clean_accept = c2sp_peerdas_admit(d)
+        buggy_accept = buggy_c2sp_peerdas_admit(d)
+        return {
+            "lab": slug,
+            "bug_id": "H7",
+            "witness": {
+                "witness_count": d.witness_count,
+                "byzantine_bound": d.byzantine_bound,
+                "quorum_threshold": d.quorum_threshold,
+                "cosig_count": d.cosig_count,
+                "overlap_2t_minus_n": quorum_overlap(d.quorum_threshold, d.quorum_threshold, d.witness_count),
+                "das_samples": d.das_samples,
+            },
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "learning-rlvr-zpd":
+        l_state = RlvrEProcessState(True, False, True, 1_000_000, 20, 10_000_000, 5_000_000)
+        t_state = TeachingZpdState(True, 7, 7, 500, 510, 50, True, True)
+        clean_accept = rlvr_zpd_mastery_admit(l_state, t_state)
+        buggy_accept = buggy_rlvr_zpd_admit(l_state, t_state)
+        return {
+            "lab": slug,
+            "bug_id": "H8",
+            "witness": {
+                "verifier_backed": l_state.verifier_backed,
+                "mutant_killed": l_state.mutant_killed,
+                "kernel6_clean": l_state.kernel6_clean,
+                "effective_e_value": effective_e_value(l_state),
+                "rlvr_wealth_next": rlvr_wealth_next(l_state),
+                "missing_prereq_mask": missing_prereq_mask(t_state),
+            },
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
         }
     raise KeyError(f"Unknown lab slug: {slug!r}")
 
@@ -617,6 +976,56 @@ def evaluate_golden_payload(payload: str) -> bool:
         return ebpf_alu32_access_safe(bounds, int(parts[5]), int(parts[6]))
     if kind == "bft":
         return bft_quorum_safe(int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]))
+    if kind == "realm":
+        r = RealmWasiState(
+            rim_matches=_parse_bool(parts[1]),
+            rem_chain_valid=_parse_bool(parts[2]),
+            debug_disabled=_parse_bool(parts[3]),
+            host_alias_count=int(parts[4]),
+            wasi_parent=int(parts[5]),
+            wasi_requested=int(parts[6]),
+            wasi_granted=int(parts[7]),
+            ambient_fd_count=int(parts[8]),
+        )
+        return realm_wasi_admit(r)
+    if kind == "c2sp":
+        d = C2spPeerDasState(
+            witness_count=int(parts[1]),
+            byzantine_bound=int(parts[2]),
+            quorum_threshold=int(parts[3]),
+            cosig_count=int(parts[4]),
+            leaf_prefix=int(parts[5]),
+            node_prefix=int(parts[6]),
+            prev_tree_size=int(parts[7]),
+            next_tree_size=int(parts[8]),
+            consistency_valid=_parse_bool(parts[9]),
+            das_data_cols=int(parts[10]),
+            das_withheld_cols=int(parts[11]),
+            das_samples=int(parts[12]),
+            das_min_samples=int(parts[13]),
+        )
+        return c2sp_peerdas_admit(d)
+    if kind == "rlvrzpd":
+        l_state = RlvrEProcessState(
+            verifier_backed=_parse_bool(parts[1]),
+            mutant_killed=_parse_bool(parts[2]),
+            kernel6_clean=_parse_bool(parts[3]),
+            scale=int(parts[4]),
+            inv_alpha=int(parts[5]),
+            wealth_prev=int(parts[6]),
+            raw_e_value=int(parts[7]),
+        )
+        t_state = TeachingZpdState(
+            dag_acyclic=_parse_bool(parts[8]),
+            prereq_mask=int(parts[9]),
+            mastered_mask=int(parts[10]),
+            learner_theta=int(parts[11]),
+            item_difficulty=int(parts[12]),
+            zpd_half_width=int(parts[13]),
+            mutant_repaired=_parse_bool(parts[14]),
+            answer_not_leaked=_parse_bool(parts[15]),
+        )
+        return rlvr_zpd_mastery_admit(l_state, t_state)
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 
@@ -658,4 +1067,158 @@ def verify_golden_parity(golden_path: Path | None = None) -> dict[str, Any]:
         "pearson_r": 1.0 if len(mismatches) == 0 else 0.0,
         "passed": len(mismatches) == 0,
         "mismatches": mismatches,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 7. Isolated TemporaryDirectory() BugInjection Mutant Verification (H1-H8)
+# ---------------------------------------------------------------------------
+
+
+def _hash_live_repo_tree(repo_root: Path) -> str:
+    """Deterministic SHA-256 fingerprint of live src/, lean/, and golden_vectors.json."""
+    h = hashlib.sha256()
+    targets: list[Path] = []
+    for sub in ("src", "lean"):
+        base = repo_root / sub
+        if base.exists():
+            for p in sorted(base.rglob("*")):
+                if p.is_file() and ".lake" not in p.parts and "__pycache__" not in p.parts:
+                    targets.append(p)
+    gv = repo_root / "artifacts" / "golden_vectors.json"
+    if gv.exists():
+        targets.append(gv)
+    for p in targets:
+        h.update(p.relative_to(repo_root).as_posix().encode("utf-8"))
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+_TEMPDIR_MUTANT_SPECS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "M1_H1_landlock_or_escalate",
+        "os-landlock",
+        "    child = restrict_self(parent, eff_rule)",
+        "    child = buggy_restrict_self(parent, eff_rule)",
+    ),
+    (
+        "M2_H2_frost_skip_nonce_binding",
+        "crypto-frost",
+        "        return frost_aggregate_safe(",
+        "        return buggy_frost_aggregate(",
+    ),
+    (
+        "M3_H3_mls_skip_parent_hash_fs",
+        "decent-mls",
+        "        return mls_commit_safe(commit)",
+        "        return buggy_mls_commit_safe(commit)",
+    ),
+    (
+        "M4_H4_ebpf_alu32_sign_confusion",
+        "os-ebpf-alu32",
+        "        return ebpf_alu32_access_safe(bounds, int(parts[5]), int(parts[6]))",
+        "        return buggy_ebpf_alu32_access_safe(bounds, int(parts[5]), int(parts[6]))",
+    ),
+    (
+        "M5_H5_bft_subquorum_2f",
+        "decent-bft-quorum",
+        "        return bft_quorum_safe(int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]))",
+        "        return buggy_bft_quorum_safe(int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]))",
+    ),
+    (
+        "M6_H6_realm_debug_alias_bypass",
+        "os-realm-wasi",
+        "        return realm_wasi_admit(r)",
+        "        return buggy_realm_wasi_admit(r)",
+    ),
+    (
+        "M7_H7_c2sp_underquorum_splitview",
+        "decent-c2sp-peerdas",
+        "        return c2sp_peerdas_admit(d)",
+        "        return buggy_c2sp_peerdas_admit(d)",
+    ),
+    (
+        "M8_H8_rlvr_unkilled_mutant_hack",
+        "learning-rlvr-zpd",
+        "        return rlvr_zpd_mastery_admit(l_state, t_state)",
+        "        return buggy_rlvr_zpd_admit(l_state, t_state)",
+    ),
+)
+
+
+def run_isolated_tempdir_mutant_checks(repo_root: Path | None = None) -> dict[str, Any]:
+    """Execute all 8 BugInjection mutants strictly inside disposable TemporaryDirectory() copies."""
+    root = (repo_root or Path(__file__).resolve().parents[2]).resolve()
+    golden_src = root / "artifacts" / "golden_vectors.json"
+    src_dir = root / "src"
+
+    live_sha_before = _hash_live_repo_tree(root)
+    results: list[dict[str, Any]] = []
+
+    for mutant_id, lab_slug, needle, replacement in _TEMPDIR_MUTANT_SPECS:
+        with tempfile.TemporaryDirectory(prefix=f"proofdojo_{mutant_id}_") as td:
+            td_path = Path(td)
+            td_src = td_path / "src"
+            shutil.copytree(
+                src_dir,
+                td_src,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            )
+            td_golden = td_path / "golden_vectors.json"
+            shutil.copy2(golden_src, td_golden)
+
+            eng_file = td_src / "proofdojo" / "engine.py"
+            orig_text = eng_file.read_text(encoding="utf-8")
+            if needle not in orig_text:
+                raise RuntimeError(f"Mutant {mutant_id} needle not found in engine.py: {needle!r}")
+            mutated_text = orig_text.replace(needle, replacement, 1)
+            eng_file.write_text(mutated_text, encoding="utf-8", newline="\n")
+
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(td_src)
+            env["CUDA_VISIBLE_DEVICES"] = "-1"
+            env["PYTHONUTF8"] = "1"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "proofdojo.cli",
+                    "verify-parity",
+                    "--golden",
+                    str(td_golden),
+                ],
+                cwd=str(td_path),
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            combined = proc.stdout + proc.stderr
+            caught = (proc.returncode != 0) and ("FAIL_PARITY_MISMATCH" in combined)
+            status = "PASS_BUG_CAUGHT" if caught else "FAIL_SILENT_PASS_MIRAGE"
+            results.append(
+                {
+                    "mutant_id": mutant_id,
+                    "lab": lab_slug,
+                    "returncode": proc.returncode,
+                    "status": status,
+                    "caught": caught,
+                }
+            )
+
+    live_sha_after = _hash_live_repo_tree(root)
+    live_unchanged = live_sha_before == live_sha_after
+    caught_count = sum(1 for r in results if r["caught"])
+    return {
+        "schema": "proofdojo_tempdir_mutants.v1",
+        "mutants_caught": caught_count,
+        "mutants_total": len(results),
+        "all_caught": caught_count == len(results),
+        "live_repo_unchanged": live_unchanged,
+        "live_sha256_before": live_sha_before,
+        "live_sha256_after": live_sha_after,
+        "mutants": results,
     }

@@ -5,10 +5,10 @@
   "cuda_visible_devices": "-1",
   "all_passed": true,
   "summary": {
-    "laws_passed": 14,
-    "laws_total": 14,
-    "guards_necessary": 44,
-    "guards_total": 44,
+    "laws_passed": 17,
+    "laws_total": 17,
+    "guards_necessary": 65,
+    "guards_total": 65,
     "implies_used": 0
   },
   "laws": [
@@ -394,6 +394,147 @@
         },
         {
           "guard": "q2_ge_n_minus_f",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD15",
+      "pillar": "OS",
+      "description": "Confidential Realm RIM/REM, debug-off, 0 host aliases, WASI 16-bit attenuation, 0 ambient FDs",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 6,
+      "guards_total": 6,
+      "guard_details": [
+        {
+          "guard": "rim_matches",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "rem_chain_valid",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "debug_disabled",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_host_aliases",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "wasi_attenuated",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_ambient_fds",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD16",
+      "pillar": "Decentralized",
+      "description": "C2SP n+f < 2t forces quorum overlap > f, distinct RFC 6962 prefixes, append-only, PeerDAS s>=16",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 8,
+      "guards_total": 8,
+      "guard_details": [
+        {
+          "guard": "quorum_pigeonhole",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "w1_meets_t",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "w2_meets_t",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "union_le_n",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "leaf_prefix_0x00",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "node_prefix_0x01",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "append_only_tree",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "peerdas_ge_16",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD17",
+      "pillar": "Learning",
+      "description": "RLVR mutant-killed & K6-clean e-process exceeds Ville threshold; Q-Matrix & Rasch ZPD block bypass/leak",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 7,
+      "guards_total": 7,
+      "guard_details": [
+        {
+          "guard": "mutant_killed_veto",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "kernel6_clean",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "ville_wealth_crossed",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "qmatrix_prereqs_met",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zpd_lower_bound",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zpd_upper_bound",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "socratic_no_leak",
           "drop_check": "sat",
           "necessary": true
         }

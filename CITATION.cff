@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use ProofDojo or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
 type: software
-title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS TreeKEM, eBPF ALU32, BFT 3f+1)"
-version: "0.2.0"
-date-released: "2026-12-27"
+title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, VeriEpoch Realm+WASI, C2SP+PeerDAS, RLVR+ZPD)"
+version: "0.3.0"
+date-released: "2026-12-28"
 license: "MIT"
 repository-code: "https://github.com/inSeas0n/proofdojo"
 url: "https://jordanendres.com"
@@ -27,12 +27,14 @@ abstract: >-
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly
   <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning OS,
   Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a
-  verified Pedagogy/ZPD/FSRS mastery kernel alongside 5 executable BugInjection Socratic labs
-  (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32 verifier bounds,
-  and BFT 3f+1 quorum intersection), 69 audited project theorems (28 zero-axiom [], 41
-  [propext]) replayed across 5/5 independent Lean 4 kernels, 8 concrete NonVacuity inhabitants,
-  6/6 failing negative controls, 14/14 Z3 laws (44/44 necessary guards), 72/72 C3/A Diffo
-  golden vectors (r = 1.0), and a standalone zero-CDN interactive Socratic Proof Playground.
+  verified Pedagogy/ZPD/FSRS mastery kernel alongside 8 executable BugInjection Socratic labs
+  (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1
+  quorum intersection, plus VeriEpoch Labs 7-9: Confidential Realm+WASI, C2SP+PeerDAS, and
+  Anytime-Valid e-Process RLVR+Q-Matrix ZPD), 115 audited project theorems (62 zero-axiom [],
+  53 [propext]) replayed across 5/5 independent Lean 4 kernels with Kernel #6
+  PASS_TRUSTED_CLOSURE (0 smuggled), 11 concrete NonVacuity inhabitants, 9/9 failing negative
+  controls, 17/17 Z3 laws (65/65 necessary guards), 108/108 C3/A Diffo golden vectors (r = 1.0),
+  8/8 isolated TempDir mutants, and a standalone zero-CDN 8-lab interactive Proof Playground.
   Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh;
   not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc.,
   or Springer Nature / Nature Portfolio.

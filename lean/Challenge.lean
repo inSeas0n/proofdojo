@@ -1,9 +1,10 @@
 /-
-  Challenge.lean — Palomar Mirror of All 69 Audited ProofDojo v0.2.0 Theorems & Exact Axiom Pins
+  Challenge.lean — Palomar Mirror of All 115 Audited ProofDojo v0.3.0 Theorems & Exact Axiom Pins
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound).
-  Every audited theorem across Pedagogy/ZPD, all 5 security labs (Landlock, FROST, MLS TreeKEM,
-  Linux eBPF ALU32, BFT 3f+1 Quorum), BugInjection H1-H5, and NonVacuity is restated with its
-  exact unabbreviated type and pinned via `#guard_msgs (whitespace := lax) in #print axioms`
+  Every audited theorem across Pedagogy/ZPD, all 8 security labs (Landlock, FROST, MLS TreeKEM,
+  Linux eBPF ALU32, BFT 3f+1 Quorum, VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS,
+  Anytime-Valid e-Process RLVR+Q-Matrix ZPD), BugInjection H1-H8, and NonVacuity is restated
+  with its exact unabbreviated type and pinned via `#guard_msgs (whitespace := lax) in #print axioms`
   confirming axiom ceiling strictly <= {propext}.
 -/
 import ProofDojo
@@ -15,6 +16,9 @@ open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
 open ProofDojo.Labs.OsEbpfAlu32
 open ProofDojo.Labs.DecentBftQuorum
+open ProofDojo.Labs.OsRealmWasi
+open ProofDojo.Labs.DecentC2spPeerDas
+open ProofDojo.Labs.LearningRlvrZpd
 open ProofDojo.BugInjection
 open ProofDojo.NonVacuity
 
@@ -244,7 +248,145 @@ example :
         1 ≤ honestOverlapCount vs) :=
   bft_subquorum_buggy_disproof
 
-/-! ## BugInjection H1–H5 Disproofs & Non-Vacuity Separations (20 Theorems) -/
+/-! ## Lab 7 (VeriEpoch OS): Confidential Realm Attestation + WASI Attenuation (10 Theorems) -/
+
+example (d a b : Nat) : andBits d a b = andBits d b a :=
+  andBits_comm d a b
+
+example (d a b c : Nat) : andBits d (andBits d a b) c = andBits d a (andBits d b c) :=
+  andBits_assoc d a b c
+
+example (d a b : Nat) : andBits d (andBits d a b) a = andBits d a b :=
+  andBits_absorb_left d a b
+
+example (d a b : Nat) : andNotBits d (andBits d a b) a = 0 :=
+  andNotBits_of_andBits_zero d a b
+
+example (capParent capMask : Nat) :
+    wasiCapSubset (wasiCapAttenuate capParent capMask) capParent = true :=
+  wasiCapAttenuate_subset_parent capParent capMask
+
+example (capParent capMask1 capMask2 : Nat) :
+    wasiCapSubset (wasiCapAttenuate (wasiCapAttenuate capParent capMask1) capMask2) capParent = true :=
+  wasiCapAttenuate_transitive_subset capParent capMask1 capMask2
+
+example (r : RealmWasiState) (h : realmWasiAdmit r = true) :
+    RealmWasiIsolationSpec r.rimMatches r.remChainValid r.debugDisabled
+      r.hostAliasCount r.wasiGranted (wasiCapAttenuate r.wasiParent r.wasiRequested)
+      r.ambientFdCount :=
+  realmWasi_admit_implies_isolation r h
+
+example (r : RealmWasiState) (h : r.debugDisabled = false) :
+    realmWasiAdmit r = false :=
+  realmWasi_rejects_debug_enabled r h
+
+example (r : RealmWasiState) (h : 0 < r.hostAliasCount) :
+    realmWasiAdmit r = false :=
+  realmWasi_rejects_host_alias r h
+
+example (r : RealmWasiState) (h : 0 < r.ambientFdCount) :
+    realmWasiAdmit r = false :=
+  realmWasi_rejects_ambient_fd r h
+
+/-! ## Lab 8 (VeriEpoch Crypto/Decentralized): C2SP Witness Quorum + EIP-7594 PeerDAS (10 Theorems) -/
+
+example (n : Nat) : 0 < pow2Nat n :=
+  pow2Nat_pos n
+
+example {m n : Nat} (h : m ≤ n) : pow2Nat m ≤ pow2Nat n :=
+  pow2Nat_mono h
+
+example (n f t w1 w2 u : Nat)
+    (hQuorum : n + f < 2 * t) (hw1 : t ≤ w1) (hw2 : t ≤ w2) (hu : u ≤ n) :
+    f < quorumOverlap w1 w2 u :=
+  c2sp_quorum_intersection_honest_witness n f t w1 w2 u hQuorum hw1 hw2 hu
+
+example (d : C2spPeerDasState) (h : c2spPeerDasAdmit d = true) :
+    C2spPeerDasSpec d.witnessCount d.byzantineBound d.quorumThreshold d.cosigCount
+      d.leafPrefix d.nodePrefix d.prevTreeSize d.nextTreeSize
+      d.consistencyValid d.dasDataCols d.dasWithheldCols d.dasSamples :=
+  c2sp_admit_implies_anti_split_view_and_das d h
+
+example (d : C2spPeerDasState) (w1 w2 u : Nat)
+    (h : c2spPeerDasAdmit d = true)
+    (hw1 : d.quorumThreshold ≤ w1) (hw2 : d.quorumThreshold ≤ w2) (hu : u ≤ d.witnessCount) :
+    d.byzantineBound < quorumOverlap w1 w2 u :=
+  c2sp_admit_quorum_overlap_honest d w1 w2 u h hw1 hw2 hu
+
+example (num den s1 s2 : Nat)
+    (hLe : s1 ≤ s2) (hBnd : peerDasEscapeBounded num den s2 = true) :
+    peerDasEscapeBounded num den s1 = true :=
+  peerdas_soundness_monotone_in_samples num den s1 s2 hLe hBnd
+
+example (num den s : Nat)
+    (h16 : 16 ≤ s) (hBnd : peerDasEscapeBounded num den s = true) :
+    num * 65536 ≤ den :=
+  peerdas_sixteen_samples_bound num den s h16 hBnd
+
+example (d : C2spPeerDasState) (h : d.leafPrefix = d.nodePrefix) :
+    c2spPeerDasAdmit d = false :=
+  c2sp_rejects_domain_prefix_collision d h
+
+example (d : C2spPeerDasState)
+    (h : 2 * d.quorumThreshold ≤ d.witnessCount + d.byzantineBound) :
+    c2spPeerDasAdmit d = false :=
+  c2sp_rejects_underquorum d h
+
+example (d : C2spPeerDasState) (h : d.nextTreeSize < d.prevTreeSize) :
+    c2spPeerDasAdmit d = false :=
+  c2sp_rejects_tree_rollback d h
+
+/-! ## Lab 9 (VeriEpoch Learning/Teaching): Anytime-Valid e-Process RLVR + Q-Matrix ZPD (11 Theorems) -/
+
+example (l : RlvrEProcessState) (h : l.mutantKilled = false) :
+    effectiveEValue l = 0 ∧ rlvrWealthNext l = 0 ∧ rlvrEProcessAdmit l = false :=
+  rlvr_unkilled_mutant_forces_zero_wealth l h
+
+example (l : RlvrEProcessState) (h : l.kernel6Clean = false) :
+    effectiveEValue l = 0 ∧ rlvrWealthNext l = 0 ∧ rlvrEProcessAdmit l = false :=
+  rlvr_unclean_kernel6_forces_zero_wealth l h
+
+example (l : RlvrEProcessState)
+    (hScale : 0 < l.scale) (hW : l.wealthPrev ≤ l.scale) (hE : l.rawEValue ≤ l.scale) :
+    rlvrWealthNext l ≤ l.scale :=
+  rlvr_null_supermartingale_bounded_by_scale l hScale hW hE
+
+example (l : RlvrEProcessState) (hW : l.wealthPrev ≤ l.scale) (hE : l.rawEValue ≤ l.scale) :
+    rlvrEProcessAdmit l = false :=
+  rlvr_null_supermartingale_never_promotes l hW hE
+
+example (l : RlvrEProcessState) (h : rlvrEProcessAdmit l = true) :
+    RlvrEProcessSpec l.verifierBacked l.mutantKilled l.kernel6Clean l.scale l.invAlpha (rlvrWealthNext l) :=
+  rlvr_admit_implies_verified_threshold l h
+
+example (t : TeachingZpdState) (h : teachingZpdAdmit t = true) :
+    TeachingZpdSpec t.dagAcyclic (missingPrereqMask t) t.learnerTheta t.itemDifficulty t.zpdHalfWidth
+      t.mutantRepaired t.answerNotLeaked :=
+  teaching_admit_implies_prereq_and_zpd t h
+
+example (t : TeachingZpdState) (h : 0 < missingPrereqMask t) :
+    teachingZpdAdmit t = false :=
+  teaching_diagnostic_blame_blocks_admit t h
+
+example (t : TeachingZpdState) (h : t.answerNotLeaked = false) :
+    teachingZpdAdmit t = false :=
+  teaching_rejects_answer_leak t h
+
+example (theta1 theta2 d1 d2 : Nat) (hTheta : theta1 ≤ theta2) (hDiff : d2 ≤ d1) :
+    theta1 + d2 ≤ theta2 + d1 :=
+  teaching_rasch_margin_monotone theta1 theta2 d1 d2 hTheta hDiff
+
+example (t : TeachingZpdState) (h : t.learnerTheta + t.zpdHalfWidth < t.itemDifficulty) :
+    teachingZpdAdmit t = false :=
+  teaching_rejects_out_of_zpd_hard t h
+
+example (l : RlvrEProcessState) (t : TeachingZpdState) (h : rlvrZpdMasteryAdmit l t = true) :
+    RlvrEProcessSpec l.verifierBacked l.mutantKilled l.kernel6Clean l.scale l.invAlpha (rlvrWealthNext l) ∧
+    TeachingZpdSpec t.dagAcyclic (missingPrereqMask t) t.learnerTheta t.itemDifficulty t.zpdHalfWidth
+      t.mutantRepaired t.answerNotLeaked :=
+  rlvrZpd_mastery_admit_sound l t h
+
+/-! ## BugInjection H1–H8 Disproofs & Non-Vacuity Separations (32 Theorems) -/
 
 example : landlockNoEscCheck (fun p => restrictSelf p.1 p.2) h1Witness = true :=
   h1_landlock_clean_safe
@@ -308,7 +450,43 @@ example : ¬ (∀ c : BftCase, bftRejectsExploit buggyBftQuorumSafe c = true) :=
 example : bftRejectsExploit bftQuorumSafe ≠ bftRejectsExploit buggyBftQuorumSafe :=
   h5_bft_nonvacuous
 
-/-! ## Constructive Non-Vacuity Inhabitants (ESC-05 Cure, 8 Theorems) -/
+example : realmRejectsExploit realmWasiAdmit h6Witness = true :=
+  h6_realm_clean_rejects
+
+example : realmRejectsExploit buggyRealmWasiAdmit h6Witness = false :=
+  h6_realm_buggy_accepts_exploit
+
+example : ¬ (∀ r : RealmWasiState, realmRejectsExploit buggyRealmWasiAdmit r = true) :=
+  h6_realm_disproof
+
+example : realmRejectsExploit realmWasiAdmit ≠ realmRejectsExploit buggyRealmWasiAdmit :=
+  h6_realm_nonvacuous
+
+example : c2spRejectsExploit c2spPeerDasAdmit h7Witness = true :=
+  h7_c2sp_clean_rejects
+
+example : c2spRejectsExploit buggyC2spPeerDasAdmit h7Witness = false :=
+  h7_c2sp_buggy_accepts_exploit
+
+example : ¬ (∀ d : C2spPeerDasState, c2spRejectsExploit buggyC2spPeerDasAdmit d = true) :=
+  h7_c2sp_disproof
+
+example : c2spRejectsExploit c2spPeerDasAdmit ≠ c2spRejectsExploit buggyC2spPeerDasAdmit :=
+  h7_c2sp_nonvacuous
+
+example : rlvrZpdRejectsExploit rlvrZpdMasteryAdmit h8Witness = true :=
+  h8_rlvr_clean_rejects
+
+example : rlvrZpdRejectsExploit buggyRlvrZpdAdmit h8Witness = false :=
+  h8_rlvr_buggy_accepts_exploit
+
+example : ¬ (∀ c : RlvrZpdCase, rlvrZpdRejectsExploit buggyRlvrZpdAdmit c = true) :=
+  h8_rlvr_disproof
+
+example : rlvrZpdRejectsExploit rlvrZpdMasteryAdmit ≠ rlvrZpdRejectsExploit buggyRlvrZpdAdmit :=
+  h8_rlvr_nonvacuous
+
+/-! ## Constructive Non-Vacuity Inhabitants (ESC-05 Cure, 11 Theorems) -/
 
 example : awardMastery true true 9200 8500 = true ∧ MasteryGateSpec true true 9200 8500 :=
   nonvac_pedagogy_mastery
@@ -342,16 +520,39 @@ example :
   nonvac_decent_bft_quorum_safe
 
 example :
+    realmWasiAdmit ⟨true, true, true, 0, 255, 15, 15, 0⟩ = true ∧
+    RealmWasiIsolationSpec true true true 0 15 (wasiCapAttenuate 255 15) 0 :=
+  nonvac_os_realm_wasi
+
+example :
+    c2spPeerDasAdmit ⟨7, 2, 5, 5, 0, 1, 100, 120, true, 64, 16, 16, 16⟩ = true ∧
+    C2spPeerDasSpec 7 2 5 5 0 1 100 120 true 64 16 16 :=
+  nonvac_decent_c2sp_peerdas
+
+example :
+    rlvrZpdMasteryAdmit
+      ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩
+      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true ∧
+    RlvrEProcessSpec true true true 1000000 20 (rlvrWealthNext ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩) ∧
+    TeachingZpdSpec true (missingPrereqMask ⟨true, 7, 15, 500, 510, 50, true, true⟩) 500 510 50 true true :=
+  nonvac_learning_rlvr_zpd
+
+example :
     MasteryGateSpec true true 9200 8500 ∧
     inZpdFrontier validLearnerState validZpdLesson = true ∧
     landlockTransitionSafe 15 7 15 3 = true ∧
     frostAggregateSafe 2 3 [⟨1, true⟩, ⟨2, true⟩] true .fresh = true ∧
     mlsCommitSafe ⟨0, 1, 4, 3, true, true, true, true⟩ = true ∧
     ebpfAlu32AccessSafe validEbpfBounds 8 64 = true ∧
-    bftQuorumSafe 4 1 3 3 = true :=
+    bftQuorumSafe 4 1 3 3 = true ∧
+    realmWasiAdmit ⟨true, true, true, 0, 255, 15, 15, 0⟩ = true ∧
+    c2spPeerDasAdmit ⟨7, 2, 5, 5, 0, 1, 100, 120, true, 64, 16, 16, 16⟩ = true ∧
+    rlvrZpdMasteryAdmit
+      ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩
+      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true :=
   proofdojo_nonvacuity_witness_all
 
-/-! ## Strict Standard Axiom Pinning (69 Audited Theorems, strictly `<= {propext}`) -/
+/-! ## Strict Standard Axiom Pinning (115 Audited Theorems, strictly `<= {propext}`) -/
 
 -- Pedagogy & ZPD (8 theorems)
 
@@ -529,7 +730,137 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.Labs.DecentBftQuorum.bft_subquorum_buggy_disproof
 
--- BugInjection H1–H5 (20 theorems)
+-- Lab 7 (VeriEpoch OS): Confidential Realm + WASI Attenuation (10 theorems)
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.andBits_comm' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.andBits_comm
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.andBits_assoc' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.andBits_assoc
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.andBits_absorb_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.andBits_absorb_left
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.andNotBits_of_andBits_zero' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.andNotBits_of_andBits_zero
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.wasiCapAttenuate_subset_parent' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.wasiCapAttenuate_subset_parent
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.wasiCapAttenuate_transitive_subset' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.wasiCapAttenuate_transitive_subset
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.realmWasi_admit_implies_isolation' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_admit_implies_isolation
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_debug_enabled' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_debug_enabled
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_host_alias' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_host_alias
+
+/-- info: 'ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_ambient_fd' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.OsRealmWasi.realmWasi_rejects_ambient_fd
+
+-- Lab 8 (VeriEpoch Crypto/Decentralized): C2SP Witness Quorum + EIP-7594 PeerDAS (10 theorems)
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.pow2Nat_pos' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.pow2Nat_pos
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.pow2Nat_mono' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.pow2Nat_mono
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.c2sp_quorum_intersection_honest_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_quorum_intersection_honest_witness
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.c2sp_admit_implies_anti_split_view_and_das' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_admit_implies_anti_split_view_and_das
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.c2sp_admit_quorum_overlap_honest' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_admit_quorum_overlap_honest
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.peerdas_soundness_monotone_in_samples' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.peerdas_soundness_monotone_in_samples
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.peerdas_sixteen_samples_bound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.peerdas_sixteen_samples_bound
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_domain_prefix_collision' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_domain_prefix_collision
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_underquorum' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_underquorum
+
+/-- info: 'ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_tree_rollback' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentC2spPeerDas.c2sp_rejects_tree_rollback
+
+-- Lab 9 (VeriEpoch Learning/Teaching): Anytime-Valid e-Process RLVR + Q-Matrix ZPD (11 theorems)
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.rlvr_unkilled_mutant_forces_zero_wealth' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_unkilled_mutant_forces_zero_wealth
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.rlvr_unclean_kernel6_forces_zero_wealth' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_unclean_kernel6_forces_zero_wealth
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.rlvr_null_supermartingale_bounded_by_scale' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_null_supermartingale_bounded_by_scale
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.rlvr_null_supermartingale_never_promotes' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_null_supermartingale_never_promotes
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.rlvr_admit_implies_verified_threshold' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvr_admit_implies_verified_threshold
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.teaching_admit_implies_prereq_and_zpd' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_admit_implies_prereq_and_zpd
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.teaching_diagnostic_blame_blocks_admit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_diagnostic_blame_blocks_admit
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_answer_leak' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_answer_leak
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.teaching_rasch_margin_monotone' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rasch_margin_monotone
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_out_of_zpd_hard' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_out_of_zpd_hard
+
+/-- info: 'ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound
+
+-- BugInjection H1–H8 (32 theorems)
 
 /-- info: 'ProofDojo.BugInjection.h1_landlock_clean_safe' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
@@ -611,7 +942,55 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.BugInjection.h5_bft_nonvacuous
 
--- Constructive Non-Vacuity Inhabitants (8 theorems)
+/-- info: 'ProofDojo.BugInjection.h6_realm_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h6_realm_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h6_realm_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h6_realm_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h6_realm_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h6_realm_disproof
+
+/-- info: 'ProofDojo.BugInjection.h6_realm_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h6_realm_nonvacuous
+
+/-- info: 'ProofDojo.BugInjection.h7_c2sp_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h7_c2sp_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h7_c2sp_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h7_c2sp_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h7_c2sp_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h7_c2sp_disproof
+
+/-- info: 'ProofDojo.BugInjection.h7_c2sp_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h7_c2sp_nonvacuous
+
+/-- info: 'ProofDojo.BugInjection.h8_rlvr_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h8_rlvr_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h8_rlvr_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h8_rlvr_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h8_rlvr_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h8_rlvr_disproof
+
+/-- info: 'ProofDojo.BugInjection.h8_rlvr_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h8_rlvr_nonvacuous
+
+-- Constructive Non-Vacuity Inhabitants (11 theorems)
 
 /-- info: 'ProofDojo.NonVacuity.nonvac_pedagogy_mastery' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
@@ -640,6 +1019,18 @@ example :
 /-- info: 'ProofDojo.NonVacuity.nonvac_decent_bft_quorum_safe' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.NonVacuity.nonvac_decent_bft_quorum_safe
+
+/-- info: 'ProofDojo.NonVacuity.nonvac_os_realm_wasi' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_os_realm_wasi
+
+/-- info: 'ProofDojo.NonVacuity.nonvac_decent_c2sp_peerdas' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_decent_c2sp_peerdas
+
+/-- info: 'ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd
 
 /-- info: 'ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in

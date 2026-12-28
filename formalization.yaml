@@ -2,28 +2,30 @@
 version: "v0.4"
 
 project:
-  name: "ProofDojo v0.2.0: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS TreeKEM, eBPF ALU32, BFT 3f+1)"
+  name: "ProofDojo v0.3.0: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, VeriEpoch Realm+WASI, C2SP+PeerDAS, RLVR+ZPD)"
   description: >-
     Pure-Init Lean 4 (v4.37.0, 0 Mathlib, 0 sorry, 0 native_decide, 0 Classical.choice,
     0 Quot.sound, strictly <= {propext}) formal verification and executable Python teaching
     engine spanning six mission pillars (OS, Learning, Teaching, Cryptography, Decentralized
     Technologies, Open Source). Consumes verbatim vendored `ConstellationCoreSingle.lean`
     v2.4.0 (pinned in `artifacts/constellation_core_pin.json`, excluded from Tier-1) to
-    certify the Pedagogy/ZPD/FSRS mastery kernel plus five interactive BugInjection Socratic
-    labs: (1) Linux Landlock LSM capability monotonicity (H1), (2) RFC 9591 FROST threshold
-    Schnorr signatures & single-use nonce zeroization (H2), (3) RFC 9420 MLS TreeKEM
-    parent-hash, FS & PCS (H3), (4) Linux eBPF verifier 32-bit subregister ALU32 bounds
-    refinement vs CVE-class sign-extension confusion (H4), and (5) Byzantine Fault-Tolerant
-    n >= 3f+1 quorum intersection vs exact minimal and parametric q = 2f split-brain (H5).
-    Audits all 69 project-owned public theorems (28 zero-axiom [], 41 [propext]) in
-    `lean/VerifyAxioms.lean` and `lean/Challenge.lean`, proves 8 concrete non-vacuity
-    inhabitants (`lean/ProofDojo/NonVacuity.lean`), refutes 6/6 failing kernel negative
-    controls (`lean/neg/neg_*.lean`), verifies 14/14 Z3 laws (`PD01-PD14`, 44/44 necessary
-    guards, 0 Implies), verifies 72/72 Lean-emitted golden vectors bit-for-bit against
-    `src/proofdojo/engine.py` (`r = 1.0`, 0 mismatches), ships a standalone zero-CDN 5-lab
-    Socratic Proof Playground (`assets/proofdojo_interactive_lab.html`), and replays cleanly
-    across 5/5 independent Lean 4 kernels (`con-leche`, `con-ron`, `lean-kernel-challenge`,
-    `leanchecker-paranoid`, `nanoda_bin`).
+    certify the Pedagogy/ZPD/FSRS mastery kernel plus eight interactive BugInjection Socratic
+    labs: (1) Linux Landlock LSM (H1), (2) RFC 9591 FROST (H2), (3) RFC 9420 MLS TreeKEM (H3),
+    (4) Linux eBPF ALU32 verifier bounds (H4), (5) BFT n >= 3f+1 quorum intersection (H5),
+    (7) VeriEpoch Hardware Confidential Realm Attestation + WASI 16-bit attenuation (H6),
+    (8) VeriEpoch C2SP witness quorum anti-split-view + RFC 6962 + EIP-7594 PeerDAS (H7), and
+    (9) VeriEpoch Anytime-Valid e-Process RLVR Ville stopping + Q-Matrix Rasch ZPD (H8).
+    Audits all 115 project-owned public theorems (62 zero-axiom [], 53 [propext]) in
+    `lean/VerifyAxioms.lean` and `lean/Challenge.lean`, enforces Palomar Kernel #6
+    `#trusted_closure` (`PASS_TRUSTED_CLOSURE`, 0 smuggled defs), proves 11 concrete
+    non-vacuity inhabitants (`lean/ProofDojo/NonVacuity.lean`), refutes 9/9 failing kernel
+    negative controls (`lean/neg/neg_*.lean`), verifies 17/17 Z3 laws (`PD01-PD17`, 65/65
+    necessary guards, 0 Implies), verifies 108/108 Lean-emitted golden vectors bit-for-bit
+    against `src/proofdojo/engine.py` (`r = 1.0`, 0 mismatches), catches 8/8 isolated
+    TemporaryDirectory() mutants (`PASS_BUG_CAUGHT`, `live_repo_unchanged = true`), ships a
+    standalone zero-CDN 8-lab Socratic Proof Playground (`assets/proofdojo_interactive_lab.html`),
+    and replays cleanly across 5/5 independent Lean 4 kernels (`con-leche`, `con-ron`,
+    `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`).
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -69,10 +71,10 @@ automation:
       framework: "Antigravity"
       tool_setup: >-
         Pure-Init Lean 4.37.0 Lake build (`lake_dir = "lean"`), `#guard_msgs` exact axiom
-        pinning across all 69 audited theorems, 6/6 failing kernel negative controls,
-        14-law Z3 verifier (`PD01-PD14`, 44/44 necessary guards), 72-vector C3/A Diffo parity
-        suite (`r = 1.0`), Anti-Goodhart Dual-TCB auditor (`<= 5.0%` ex-vendor), and
-        `agy-verify` 5-kernel paranoid replay
+        pinning across all 115 audited theorems, Kernel #6 `#trusted_closure` (`0` smuggled),
+        9/9 failing kernel negative controls, 17-law Z3 verifier (`PD01-PD17`, 65/65 necessary
+        guards), 108-vector C3/A Diffo parity suite (`r = 1.0`), 8/8 isolated TempDir mutants,
+        Anti-Goodhart Dual-TCB auditor (`<= 5.0%` ex-vendor), and `agy-verify` 5-kernel replay
       cost:
         hardware: "CPU-only Lean 4.37.0 + Z3 + Python 3 verification (0 B GPU)"
   notes: >-
@@ -85,12 +87,13 @@ automation:
 
 status:
   scope: >-
-    Covers all 15 positive Pure-Init Lean 4.37.0 files under `lean/` (including `Challenge.lean`,
+    Covers all 19 positive Pure-Init Lean 4.37.0 files under `lean/` (including `Challenge.lean`,
     `VerifyAxioms.lean`, `EmitGoldenVectors.lean`, `ProofDojo/NonVacuity.lean`, Pedagogy/ZPD,
-    5 security labs, and BugInjection H1-H5), 6 failing negative controls under `lean/neg/`,
-    14/14 Z3 laws, 72/72 C3/A Diffo golden vectors, and standalone zero-CDN HTML playground.
-    All 69 project-owned public theorems satisfy axiom ceiling strictly <= {propext}
-    (28 zero-axiom [], 41 [propext], 0 Classical.choice, 0 Quot.sound, 0 sorryAx).
+    8 security labs including VeriEpoch Labs 7-9, and BugInjection H1-H8), 9 failing negative
+    controls under `lean/neg/`, 17/17 Z3 laws, 108/108 C3/A Diffo golden vectors, 8/8 isolated
+    TempDir mutants, and standalone zero-CDN 8-lab HTML playground. All 115 project-owned public
+    theorems satisfy axiom ceiling strictly <= {propext} (62 zero-axiom [], 53 [propext],
+    0 Classical.choice, 0 Quot.sound, 0 sorryAx) and Kernel #6 PASS_TRUSTED_CLOSURE (0 smuggled).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -139,6 +142,33 @@ status:
       file: "lean/ProofDojo/BugInjection/All.lean"
       sorry_count: 0
     - declaration: "ProofDojo.BugInjection.h5_bft_disproof"
+      file: "lean/ProofDojo/BugInjection/All.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.OsRealmWasi.wasiCapAttenuate_transitive_subset"
+      file: "lean/ProofDojo/Labs/OsRealmWasiLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.OsRealmWasi.realmWasi_admit_implies_isolation"
+      file: "lean/ProofDojo/Labs/OsRealmWasiLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.DecentC2spPeerDas.c2sp_quorum_intersection_honest_witness"
+      file: "lean/ProofDojo/Labs/DecentC2spPeerDasLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.DecentC2spPeerDas.peerdas_sixteen_samples_bound"
+      file: "lean/ProofDojo/Labs/DecentC2spPeerDasLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.LearningRlvrZpd.rlvr_null_supermartingale_never_promotes"
+      file: "lean/ProofDojo/Labs/LearningRlvrZpdLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound"
+      file: "lean/ProofDojo/Labs/LearningRlvrZpdLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.BugInjection.h6_realm_disproof"
+      file: "lean/ProofDojo/BugInjection/All.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.BugInjection.h7_c2sp_disproof"
+      file: "lean/ProofDojo/BugInjection/All.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.BugInjection.h8_rlvr_disproof"
       file: "lean/ProofDojo/BugInjection/All.lean"
       sorry_count: 0
     - declaration: "ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all"

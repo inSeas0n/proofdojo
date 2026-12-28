@@ -1,4 +1,4 @@
-"""Unit, CLI, BugInjection, Vendor Pin, Z3 Receipt, and Dual-TCB Tests for ProofDojo v0.2.0."""
+"""Unit, CLI, BugInjection, TempDir Mutant, Vendor Pin, Z3 Receipt, and Dual-TCB Tests for ProofDojo v0.3.0."""
 
 from __future__ import annotations
 
@@ -12,24 +12,44 @@ from proofdojo.cli import main as cli_main
 from proofdojo.engine import (
     CURRICULUM_DAG,
     U32_MAX_LIMIT,
+    C2spPeerDasState,
     LearnerState,
     MlsCommit,
     PartialShare,
+    RealmWasiState,
     RegBounds32,
+    RlvrEProcessState,
+    TeachingZpdState,
     award_mastery,
     bft_quorum_safe,
     bft_roster_stats,
     buggy_bft_quorum_safe,
+    buggy_c2sp_peerdas_admit,
     buggy_ebpf_alu32_access_safe,
+    buggy_realm_wasi_admit,
+    buggy_rlvr_zpd_admit,
+    c2sp_peerdas_admit,
     compute_zpd_frontier,
     ebpf_alu32_access_safe,
+    effective_e_value,
     find_invalid_signer,
     frost_aggregate_safe,
+    missing_prereq_mask,
     mk_subquorum_splitbrain,
     mls_commit_safe,
+    peer_das_escape_bounded,
+    quorum_overlap,
+    realm_wasi_admit,
     refine_signed_nonneg,
+    rlvr_eprocess_admit,
+    rlvr_wealth_next,
+    rlvr_zpd_mastery_admit,
+    run_isolated_tempdir_mutant_checks,
     run_lab_exploit_demo,
+    teaching_zpd_admit,
     u32_to_s32,
+    wasi_cap_attenuate,
+    wasi_cap_subset,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +59,9 @@ ALL_LAB_SLUGS = (
     "decent-mls",
     "os-ebpf-alu32",
     "decent-bft-quorum",
+    "os-realm-wasi",
+    "decent-c2sp-peerdas",
+    "learning-rlvr-zpd",
 )
 
 
@@ -60,6 +83,12 @@ def test_zpd_frontier_progression_and_fsrs_retention_gate() -> None:
         LearnerState((1, 2, 3), {1: 9200, 2: 8800, 3: 8700}), CURRICULUM_DAG
     )
     assert [n.slug for n in f2] == ["decent-mls", "os-ebpf-alu32", "decent-bft-quorum"]
+
+    # Mastering 1..6 above floor unlocks VeriEpoch rank-3 Labs 7-9.
+    f3 = compute_zpd_frontier(
+        LearnerState((1, 2, 3, 4, 5, 6), {i: 9000 for i in range(1, 7)}), CURRICULUM_DAG
+    )
+    assert [n.slug for n in f3] == ["os-realm-wasi", "decent-c2sp-peerdas", "learning-rlvr-zpd"]
 
 
 def test_mastery_non_bypass() -> None:
@@ -102,10 +131,54 @@ def test_ebpf_alu32_refinement_and_bft_quorum_splitbrain() -> None:
         assert stats["honest_overlap"] == 0
 
 
-def test_all_five_bug_injection_exploit_demos_catch_bugs() -> None:
+def test_all_eight_bug_injection_exploit_demos_catch_bugs() -> None:
     for slug in ALL_LAB_SLUGS:
         res = run_lab_exploit_demo(slug)
         assert res["bug_caught"] is True, res
+
+
+def test_veriepoch_labs_7_to_9_invariants_and_counterexamples() -> None:
+    # Lab 7: Confidential Realm + WASI transitive 16-bit attenuation
+    hop1 = wasi_cap_attenuate(0x00FF, 0x003F)
+    hop2 = wasi_cap_attenuate(hop1, 0x000F)
+    assert wasi_cap_subset(hop2, 0x00FF) is True
+    dbg_realm = RealmWasiState(True, True, False, 0, 255, 15, 15, 0)
+    assert realm_wasi_admit(dbg_realm) is False
+    assert buggy_realm_wasi_admit(dbg_realm) is True
+
+    # Lab 8: C2SP witness quorum overlap & EIP-7594 PeerDAS exact integer bound
+    assert quorum_overlap(5, 5, 7) > 2
+    assert peer_das_escape_bounded(1, 65536, 16) is True
+    assert peer_das_escape_bounded(2, 65536, 16) is False
+    under_c2sp = C2spPeerDasState(4, 1, 2, 2, 0, 1, 100, 120, True, 64, 16, 16, 16)
+    assert c2sp_peerdas_admit(under_c2sp) is False
+    assert buggy_c2sp_peerdas_admit(under_c2sp) is True
+
+    # Lab 9: Anytime-valid e-process RLVR Ville gate + Q-Matrix blame localization
+    null_rlvr = RlvrEProcessState(True, True, True, 1_000_000, 20, 1_000_000, 1_000_000)
+    assert rlvr_wealth_next(null_rlvr) == 1_000_000
+    assert rlvr_eprocess_admit(null_rlvr) is False
+    hack_rlvr = RlvrEProcessState(True, False, True, 1_000_000, 20, 10_000_000, 5_000_000)
+    assert effective_e_value(hack_rlvr) == 0
+    assert rlvr_wealth_next(hack_rlvr) == 0
+    valid_zpd = TeachingZpdState(True, 7, 15, 500, 510, 50, True, True)
+    assert missing_prereq_mask(valid_zpd) == 0
+    assert teaching_zpd_admit(valid_zpd) is True
+    assert rlvr_zpd_mastery_admit(hack_rlvr, valid_zpd) is False
+    assert buggy_rlvr_zpd_admit(hack_rlvr, valid_zpd) is True
+    missing_zpd = TeachingZpdState(True, 7, 3, 500, 510, 50, True, True)
+    assert missing_prereq_mask(missing_zpd) == 4
+    assert teaching_zpd_admit(missing_zpd) is False
+
+
+def test_isolated_tempdir_mutants_all_caught_and_live_repo_unchanged() -> None:
+    report = run_isolated_tempdir_mutant_checks(ROOT)
+    assert report["mutants_total"] == 8
+    assert report["mutants_caught"] == 8
+    assert report["all_caught"] is True
+    assert report["live_repo_unchanged"] is True
+    assert report["live_sha256_before"] == report["live_sha256_after"]
+    assert all(m["status"] == "PASS_BUG_CAUGHT" for m in report["mutants"])
 
 
 def test_cli_smoke_curriculum_and_labs(capsys) -> None:
@@ -128,10 +201,10 @@ def test_constellation_core_pin_matches_vendored_file() -> None:
     assert hashlib.sha256(raw).hexdigest() == pin["sha256"]
 
 
-def test_z3_14_law_receipt_and_dual_tcb_audit() -> None:
+def test_z3_17_law_receipt_and_dual_tcb_audit() -> None:
     z3_receipt = json.loads((ROOT / "artifacts" / "z3_proofdojo_receipts.json").read_text("utf-8"))
     assert z3_receipt["all_passed"] is True
-    assert z3_receipt["summary"]["laws_passed"] == 14
+    assert z3_receipt["summary"]["laws_passed"] == 17
     assert z3_receipt["summary"]["guards_necessary"] == z3_receipt["summary"]["guards_total"]
     assert z3_receipt["summary"]["implies_used"] == 0
 
