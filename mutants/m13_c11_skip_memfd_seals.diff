@@ -1,6 +1,6 @@
 --- a/c_sandbox/pcek_sandbox.c
 +++ b/c_sandbox/pcek_sandbox.c
-@@ -294,7 +294,7 @@ static MemfdProbeResult run_memfd_seal_probe(void) {
+@@ -587,7 +587,7 @@ static LiveTripleJailAudit run_live_triple_jail_vm_audit(void) {
                          (memcmp(direct_dom, readback_dom, 32) == 0) &&
                          (memcmp(direct_sha, direct_dom, 32) != 0);
  

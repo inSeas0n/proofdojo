@@ -28,18 +28,20 @@ keywords:
   - "Palomar"
 abstract: >-
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly
-  <= {propext}), Z3, zero-crate Rust+WASM (#![forbid(unsafe_code)]), and WSL2 Linux C11
-  ASan+UBSan machine-verified 6-pillar Teaching & Learning engine spanning OS, Learning,
-  Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a verified
-  Pedagogy/ZPD/FSRS mastery kernel alongside 14 unified BugInjection Socratic labs consuming
-  vendored 53-pillar ConstellationCore v4.1.0 with 0 new Spec LOC (2.7545% Dual-TCB ex-vendor):
-  259 audited project theorems (147 zero-axiom [], 112 [propext]) passing Palomar 7/7
-  (5/5 independent Lean 4 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7
-  QED_LEAF 0 violations), 16 NonVacuity inhabitants, 26/26 failing negative controls, 22/22 Z3
-  laws (85/85 necessary guards), 250/250 Lean-emitted C3/A Diffo golden vectors (r = 1.0),
-  4-way bit-exact parity (Lean 4.37.0 / Rust native / .wasm / WSL2 C11), 18/18 isolated
-  TempDir patch mutants (m01..m18, PASS_BUG_CAUGHT, live_repo_unchanged = true), and a
-  standalone zero-CDN 14-lab live-.wasm Proof Playground (Chrome CDP 6/6 QA). Independent
-  personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not
-  affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc.,
-  or Springer Nature / Nature Portfolio.
+  <= {propext}), Z3, zero-crate Rust+WASM (#![forbid(unsafe_code)]), and triple-jailed WSL2
+  Linux C11 ASan+UBSan machine-verified 6-pillar Teaching & Learning engine spanning OS,
+  Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a
+  verified Pedagogy/ZPD/FSRS mastery kernel alongside 14 unified BugInjection Socratic labs
+  consuming vendored 53-pillar ConstellationCore v4.1.0 with 0 new Spec LOC (2.5314% Dual-TCB
+  ex-vendor): 272 audited project theorems (157 zero-axiom [], 115 [propext]) passing Palomar
+  7/7 + standalone 8/8 (5/5 independent Lean 4 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0
+  smuggled + Kernel #7 QED_LEAF 0 violations + Kernel #8 Refuto 0 vacuous), 16 NonVacuity
+  inhabitants, 26/26 failing negative controls, 24/24 Z3 laws (99/99 necessary guards),
+  266/266 Lean-emitted C3/A Diffo golden vectors (r = 1.0), 4-way bit-exact parity across
+  Lean 4.37.0, Rust native, compiled .wasm (58,607 B), and triple-jailed WSL2 C11 (8-opcode
+  VM, Landlock + NNP + seccomp + memfd 0xF), 18/18 isolated TempDir patch mutants (m01..m18,
+  PASS_BUG_CAUGHT, live_repo_unchanged = true), and a standalone zero-CDN 14-lab live-.wasm
+  Proof Playground with Kernel #8 Refuto vacuity traps and Offline Portable Mastery Receipts
+  (Chrome CDP 6/6 QA). Independent personal research by Jordan D. Endres with AI assistance
+  from Gemini 4 Neon xHigh; not affiliated with, endorsed by, or sponsored by Google LLC,
+  Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.

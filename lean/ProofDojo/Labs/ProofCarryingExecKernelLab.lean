@@ -284,4 +284,132 @@ theorem nonvac_lab14_pcek_bundle_bridge :
     0 < (pcekDomainHash [97, 98, 99]).length :=
   nonvac_pcek_bundle
 
+/-- Pillar 2 (Ed25519 Curve): Official RFC 8032 base point `B = (ED25519_BX, ED25519_BY)` lies on the curve. -/
+theorem pcek_ed25519_basepoint_on_curve_bridge :
+    onEd25519Curve ED25519_BX ED25519_BY = true :=
+  ed25519_basepoint_on_curve
+
+/-- Pillar 2 (Ed25519 Curve): Twisted Edwards identity point `(0, 1)` lies on the Ed25519 curve. -/
+theorem pcek_ed25519_identity_on_curve_bridge :
+    onEd25519Curve 0 1 = true :=
+  ed25519_identity_on_curve
+
+/-- Pillar 2 (Ed25519 Malleability): Any scalar `s ≥ ED25519_L` unconditionally fails `ed25519StrictAdmit`. -/
+theorem pcek_ed25519_strict_admit_rejects_malleable_s_bridge (y s : Nat) (h : ED25519_L ≤ s) :
+    ed25519StrictAdmit y s = false :=
+  ed25519StrictAdmit_rejects_malleable_s y s h
+
+/-- Pillar 3 (RFC 6962 Merkle): Concrete 2-leaf inclusion verification over executable `CryptoPrim.sha256Bytes`. -/
+theorem pcek_rfc6962_merkle_inclusion_verified_bridge :
+    let leaf0 : List Nat := [97, 98, 99]
+    let leaf1 : List Nat := [100, 101, 102]
+    let root := merkleNodeHash (merkleLeafHash leaf0) (merkleLeafHash leaf1)
+    verifyMerkleInclusion leaf0 [(false, merkleLeafHash leaf1)] root = true ∧
+    verifyMerkleInclusion leaf1 [(true, merkleLeafHash leaf0)] root = true :=
+  pcek_rfc6962_merkle_inclusion_verified
+
+/-- Pillar 3 (RFC 6962 Merkle): Flipping 1 byte (`"abc" -> "abd"`) fails executable inclusion verification. -/
+theorem pcek_rfc6962_merkle_tamper_rejected_bridge :
+    let leaf0 : List Nat := [97, 98, 99]
+    let leaf1 : List Nat := [100, 101, 102]
+    let root := merkleNodeHash (merkleLeafHash leaf0) (merkleLeafHash leaf1)
+    verifyMerkleInclusion [97, 98, 100] [(false, merkleLeafHash leaf1)] root = false :=
+  pcek_rfc6962_merkle_tamper_rejected
+
+/-- Pillar 1×2 (Fuel-Bounded 8-Opcode VM): Any successful halt terminates within fuel and yields canonical `u64`. -/
+theorem pcek_vm_terminates_within_fuel_bridge (prog : List PcekOp) (fuel val steps : Nat)
+    (h : pcekVmExec prog fuel = .ok val steps) :
+    steps ≤ fuel ∧ val < 2^64 :=
+  pcek_vm_terminates_within_fuel prog fuel val steps h
+
+/-- Pillar 1×2 (VM Canonical Program 1): Evaluates deterministically to `.ok 42 10` under `fuel := 32`. -/
+theorem pcek_vm_canonical_prog1_bridge :
+    pcekVmExec [.push 7, .push 6, .mul, .push 11, .add, .dup, .xor, .push 42, .add, .halt] 32 =
+      .ok 42 10 :=
+  pcek_vm_canonical_prog1
+
+/-- Pillar 1×2 (VM Canonical Program 2): Evaluates deterministically to `.ok 184 8` (`(100 - 37) * 3 ^ 5 = 184`). -/
+theorem pcek_vm_canonical_prog2_bridge :
+    pcekVmExec [.push 100, .push 37, .sub, .push 3, .mul, .push 5, .xor, .halt] 32 =
+      .ok 184 8 :=
+  pcek_vm_canonical_prog2
+
+/-- Pillar 1×2 (VM Zero-Fuel Bound): Executing any program with `fuel = 0` unconditionally returns `.outOfFuel`. -/
+theorem pcek_vm_zero_fuel_out_of_fuel_bridge (prog : List PcekOp) :
+    pcekVmExec prog 0 = .outOfFuel :=
+  pcek_vm_zero_fuel_out_of_fuel prog
+
+/-- Pillar 1 (OS Triple-Jail): `osTripleJailAdmit` guarantees `0xF` sealing, cap attenuation, NNP, seccomp, Landlock, and RO code `mmap`. -/
+theorem pcek_os_triple_jail_sound_bridge (s : OsTripleJailState) (h : osTripleJailAdmit s = true) :
+    andBits 4 s.base.seals REQUIRED_SEALS = REQUIRED_SEALS ∧
+    andNotBits 8 s.base.requestedCapMask (effectiveCapMask s.base.parentCapMask s.base.childCapMask) = 0 ∧
+    andNotBits 8 (effectiveCapMask s.base.parentCapMask s.base.childCapMask) s.base.parentCapMask = 0 ∧
+    andNotBits 8 (effectiveCapMask s.base.parentCapMask s.base.childCapMask) s.base.childCapMask = 0 ∧
+    s.base.noNewPrivs = true ∧
+    s.base.seccompEnabled = true ∧
+    s.base.deniedSyscallsBlocked = true ∧
+    s.base.sealedWriteDenied = true ∧
+    s.landlockFsRestricted = true ∧
+    s.sealedCodeMmapReadOnly = true :=
+  pcek_os_triple_jail_sound s h
+
+/-- Pillar 6 (OSS Palomar 8/8): `ossPalomar8Admit` certifies Palomar 7/7 invariants plus `k8RefutoVacuityCount = 0`. -/
+theorem pcek_oss_palomar8_admit_sound_bridge (o : OssPalomar8State) (h : ossPalomar8Admit o = true) :
+    o.base.k1To5Passed = 5 ∧
+    o.base.k6SmuggledCount = 0 ∧
+    o.base.k7InitHits = 0 ∧
+    o.base.k7TrustCriticalViolations = 0 ∧
+    o.base.dualTcbBps ≤ 500 ∧
+    0 < o.base.mutantsTotal ∧
+    o.base.mutantsCaught = o.base.mutantsTotal ∧
+    o.base.externalDeps = 0 ∧
+    o.k8RefutoVacuityCount = 0 :=
+  ossPalomar8Admit_sound o h
+
+/-- Master Six-Pillar Soundness (Palomar 8/8): `pcekMasterAdmit` jointly certifies OS Triple-Jail,
+    strict RFC 8032 Ed25519 + curve, BFT C2SP TLog, FSRS mastery, Counterexample-Before-Proof ZPD,
+    Palomar 8/8 (`k8 = 0`), and deterministic fuel-bounded bytecode VM termination. -/
+theorem pcek_six_pillar_master_sound_bridge (m : PcekMasterState) (payload leftHash rightHash : List Nat)
+    (h : pcekMasterAdmit m = true) :
+    (andBits 4 m.os.base.seals REQUIRED_SEALS = REQUIRED_SEALS ∧
+     andNotBits 8 m.os.base.requestedCapMask
+       (effectiveCapMask m.os.base.parentCapMask m.os.base.childCapMask) = 0 ∧
+     m.os.base.noNewPrivs = true ∧ m.os.base.seccompEnabled = true ∧
+     m.os.landlockFsRestricted = true ∧ m.os.sealedCodeMmapReadOnly = true) ∧
+    (m.crypto.sigLen = 64 ∧ m.crypto.pubKeyLen = 32 ∧
+     m.crypto.domainTagOk = true ∧ m.crypto.sCanonical = true ∧
+     m.crypto.ed25519Verified = true ∧ m.crypto.digestMatches = true ∧
+     m.edY < P25519 ∧ m.edS < ED25519_L ∧ onEd25519Curve m.curveX m.curveY = true) ∧
+    (m.tlog.oldTreeSize ≤ m.tlog.newTreeSize ∧
+     3 * m.tlog.maxByzantine + 1 ≤ m.tlog.totalWitnesses ∧
+     2 * m.tlog.maxByzantine + 1 ≤ m.tlog.signedDistinctWitnesses ∧
+     m.tlog.duplicateWitnessCount = 0 ∧
+     merkleLeafPreimage payload ≠ merkleInnerPreimage leftHash rightHash) ∧
+    (andNotBits 16 m.learning.prereqMask m.learning.masteredMask = 0 ∧
+     m.learning.recalled = true ∧
+     m.learning.stabBeforeBps ≤ m.learning.stabAfterBps ∧
+     m.learning.stabAfterBps ≤ fsrsMaxStabilityBps) ∧
+    (m.teaching.counterexampleTriggered = true ∧
+     m.teaching.counterexampleRound < m.teaching.proofCreditRound ∧
+     m.teaching.solutionLeaked = false ∧
+     pcekTeachingCredit m.teaching ≤ m.teaching.maxCredit) ∧
+    (m.oss.base.k1To5Passed = 5 ∧ m.oss.base.k6SmuggledCount = 0 ∧
+     m.oss.base.k7InitHits = 0 ∧ m.oss.base.k7TrustCriticalViolations = 0 ∧
+     m.oss.base.dualTcbBps ≤ 500 ∧ m.oss.base.mutantsCaught = m.oss.base.mutantsTotal ∧
+     m.oss.base.externalDeps = 0 ∧ m.oss.k8RefutoVacuityCount = 0) ∧
+    (∃ steps, pcekVmExec m.vmProg m.vmFuel = .ok m.vmExpectedVal steps ∧
+     steps ≤ m.vmFuel ∧ m.vmExpectedVal < 2^64) :=
+  pcek_six_pillar_master_sound m payload leftHash rightHash h
+
+/-- Concrete Non-Vacuity Witness (Palomar 8/8): `canonicalPcekMaster` inhabits OS Triple-Jail,
+    Ed25519 base point `B` + strict scalar, Palomar 8/8 (`k8 = 0`), and VM execution (`42`, `10` steps). -/
+theorem pcek_nonvacuous_canonical_bridge :
+    pcekMasterAdmit canonicalPcekMaster = true ∧
+    osTripleJailAdmit canonicalPcekMaster.os = true ∧
+    ed25519StrictAdmit canonicalPcekMaster.edY canonicalPcekMaster.edS = true ∧
+    onEd25519Curve canonicalPcekMaster.curveX canonicalPcekMaster.curveY = true ∧
+    ossPalomar8Admit canonicalPcekMaster.oss = true ∧
+    pcekVmExec canonicalPcekMaster.vmProg canonicalPcekMaster.vmFuel = .ok 42 10 :=
+  pcek_nonvacuous_canonical
+
 end ProofDojo.Labs.ProofCarryingExecKernel

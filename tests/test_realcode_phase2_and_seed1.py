@@ -28,7 +28,7 @@ def test_upstream_pins_and_53_pillar_constellation_core_verified() -> None:
     assert res["frost_sha"] == "2016e44ba4a4757a996300350063b937a2ad33e8"
     assert res["openmls_sha"] == "a5570bdc75b07a8a35a870eceea53704c1d5bc1b"
     assert res["core_pillars"] == 53
-    assert res["core_sha"] == "fb5c407b738ab9291078619e7762ac58ad79c81db5e910fa3162d0876b3927f8"
+    assert res["core_sha"] == "40780c45c19c9930c0e72e6e70afbeead9d9e6884c8c8aabda7968a9b0c7f886"
     assert res["landlock_abi"] >= 1
 
 
@@ -76,6 +76,9 @@ def test_wsl2_c11_asan_ubsan_landlock_16_of_16_and_live_eacces() -> None:
     assert '"pearson_r":1.000000' in proc.stdout
     assert '"tamper_reject_verified": true' in proc.stdout
     assert '"vectors_checked":64,"matched":64' in proc.stdout
+    assert '"os_triple_jail_admit_live":true' in proc.stdout
+    assert '"vm_prog1_val":42,"vm_prog1_steps":10,"vm_prog1_ok":true' in proc.stdout
+    assert '"vm_prog2_val":184,"vm_prog2_steps":8,"vm_prog2_ok":true' in proc.stdout
 
 
 def test_seed1_falsifier_honest_verdicts_breakeven_and_determinism() -> None:

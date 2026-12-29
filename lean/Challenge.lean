@@ -1,5 +1,5 @@
 /-
-  Challenge.lean — Palomar Mirror of All 259 Audited ProofDojo v1.0.0 Theorems & Exact Axiom Pins
+  Challenge.lean — Palomar Mirror of All 272 Audited ProofDojo v1.0.0 Theorems & Exact Axiom Pins
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound).
   Every audited theorem across Pedagogy/ZPD, all 14 unified labs (Landlock, FROST, MLS TreeKEM,
   Linux eBPF ALU32, BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young, VeriEpoch Confidential
@@ -1574,6 +1574,153 @@ example :
     0 < (ConstellationCore.ProofCarryingExecKernel.pcekDomainHash [97, 98, 99]).length :=
   ProofDojo.Labs.ProofCarryingExecKernel.nonvac_lab14_pcek_bundle_bridge
 
+example :
+    ConstellationCore.ProofCarryingExecKernel.onEd25519Curve
+      ConstellationCore.ProofCarryingExecKernel.ED25519_BX
+      ConstellationCore.ProofCarryingExecKernel.ED25519_BY = true :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_basepoint_on_curve_bridge
+
+example :
+    ConstellationCore.ProofCarryingExecKernel.onEd25519Curve 0 1 = true :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_identity_on_curve_bridge
+
+example (y s : Nat) (h : ConstellationCore.ProofCarryingExecKernel.ED25519_L ≤ s) :
+    ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit y s = false :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_strict_admit_rejects_malleable_s_bridge y s h
+
+example :
+    let leaf0 : List Nat := [97, 98, 99]
+    let leaf1 : List Nat := [100, 101, 102]
+    let root := ConstellationCore.ProofCarryingExecKernel.merkleNodeHash
+      (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf0)
+      (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)
+    ConstellationCore.ProofCarryingExecKernel.verifyMerkleInclusion leaf0
+      [(false, ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)] root = true ∧
+    ConstellationCore.ProofCarryingExecKernel.verifyMerkleInclusion leaf1
+      [(true, ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf0)] root = true :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified_bridge
+
+example :
+    let leaf0 : List Nat := [97, 98, 99]
+    let leaf1 : List Nat := [100, 101, 102]
+    let root := ConstellationCore.ProofCarryingExecKernel.merkleNodeHash
+      (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf0)
+      (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)
+    ConstellationCore.ProofCarryingExecKernel.verifyMerkleInclusion [97, 98, 100]
+      [(false, ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)] root = false :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected_bridge
+
+example (prog : List ConstellationCore.ProofCarryingExecKernel.PcekOp) (fuel val steps : Nat)
+    (h : ConstellationCore.ProofCarryingExecKernel.pcekVmExec prog fuel = .ok val steps) :
+    steps ≤ fuel ∧ val < 2^64 :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel_bridge prog fuel val steps h
+
+example :
+    ConstellationCore.ProofCarryingExecKernel.pcekVmExec
+      [.push 7, .push 6, .mul, .push 11, .add, .dup, .xor, .push 42, .add, .halt] 32 =
+      .ok 42 10 :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog1_bridge
+
+example :
+    ConstellationCore.ProofCarryingExecKernel.pcekVmExec
+      [.push 100, .push 37, .sub, .push 3, .mul, .push 5, .xor, .halt] 32 =
+      .ok 184 8 :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog2_bridge
+
+example (prog : List ConstellationCore.ProofCarryingExecKernel.PcekOp) :
+    ConstellationCore.ProofCarryingExecKernel.pcekVmExec prog 0 = .outOfFuel :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_zero_fuel_out_of_fuel_bridge prog
+
+example (s : ConstellationCore.ProofCarryingExecKernel.OsTripleJailState)
+    (h : ConstellationCore.ProofCarryingExecKernel.osTripleJailAdmit s = true) :
+    ConstellationCore.RealCodeCvePedagogy.andBits 4 s.base.seals
+      ConstellationCore.ProofCarryingExecKernel.REQUIRED_SEALS =
+      ConstellationCore.ProofCarryingExecKernel.REQUIRED_SEALS ∧
+    ConstellationCore.RealCodeCvePedagogy.andNotBits 8 s.base.requestedCapMask
+      (ConstellationCore.ProofCarryingExecKernel.effectiveCapMask s.base.parentCapMask s.base.childCapMask) = 0 ∧
+    ConstellationCore.RealCodeCvePedagogy.andNotBits 8
+      (ConstellationCore.ProofCarryingExecKernel.effectiveCapMask s.base.parentCapMask s.base.childCapMask)
+      s.base.parentCapMask = 0 ∧
+    ConstellationCore.RealCodeCvePedagogy.andNotBits 8
+      (ConstellationCore.ProofCarryingExecKernel.effectiveCapMask s.base.parentCapMask s.base.childCapMask)
+      s.base.childCapMask = 0 ∧
+    s.base.noNewPrivs = true ∧
+    s.base.seccompEnabled = true ∧
+    s.base.deniedSyscallsBlocked = true ∧
+    s.base.sealedWriteDenied = true ∧
+    s.landlockFsRestricted = true ∧
+    s.sealedCodeMmapReadOnly = true :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_triple_jail_sound_bridge s h
+
+example (o : ConstellationCore.ProofCarryingExecKernel.OssPalomar8State)
+    (h : ConstellationCore.ProofCarryingExecKernel.ossPalomar8Admit o = true) :
+    o.base.k1To5Passed = 5 ∧
+    o.base.k6SmuggledCount = 0 ∧
+    o.base.k7InitHits = 0 ∧
+    o.base.k7TrustCriticalViolations = 0 ∧
+    o.base.dualTcbBps ≤ 500 ∧
+    0 < o.base.mutantsTotal ∧
+    o.base.mutantsCaught = o.base.mutantsTotal ∧
+    o.base.externalDeps = 0 ∧
+    o.k8RefutoVacuityCount = 0 :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_oss_palomar8_admit_sound_bridge o h
+
+example (m : ConstellationCore.ProofCarryingExecKernel.PcekMasterState)
+    (payload leftHash rightHash : List Nat)
+    (h : ConstellationCore.ProofCarryingExecKernel.pcekMasterAdmit m = true) :
+    (ConstellationCore.RealCodeCvePedagogy.andBits 4 m.os.base.seals
+      ConstellationCore.ProofCarryingExecKernel.REQUIRED_SEALS =
+      ConstellationCore.ProofCarryingExecKernel.REQUIRED_SEALS ∧
+     ConstellationCore.RealCodeCvePedagogy.andNotBits 8 m.os.base.requestedCapMask
+       (ConstellationCore.ProofCarryingExecKernel.effectiveCapMask m.os.base.parentCapMask m.os.base.childCapMask) = 0 ∧
+     m.os.base.noNewPrivs = true ∧ m.os.base.seccompEnabled = true ∧
+     m.os.landlockFsRestricted = true ∧ m.os.sealedCodeMmapReadOnly = true) ∧
+    (m.crypto.sigLen = 64 ∧ m.crypto.pubKeyLen = 32 ∧
+     m.crypto.domainTagOk = true ∧ m.crypto.sCanonical = true ∧
+     m.crypto.ed25519Verified = true ∧ m.crypto.digestMatches = true ∧
+     m.edY < ConstellationCore.ProofCarryingExecKernel.P25519 ∧
+     m.edS < ConstellationCore.ProofCarryingExecKernel.ED25519_L ∧
+     ConstellationCore.ProofCarryingExecKernel.onEd25519Curve m.curveX m.curveY = true) ∧
+    (m.tlog.oldTreeSize ≤ m.tlog.newTreeSize ∧
+     3 * m.tlog.maxByzantine + 1 ≤ m.tlog.totalWitnesses ∧
+     2 * m.tlog.maxByzantine + 1 ≤ m.tlog.signedDistinctWitnesses ∧
+     m.tlog.duplicateWitnessCount = 0 ∧
+     ConstellationCore.UniversalSixPillarBridge.merkleLeafPreimage payload ≠
+       ConstellationCore.UniversalSixPillarBridge.merkleInnerPreimage leftHash rightHash) ∧
+    (ConstellationCore.RealCodeCvePedagogy.andNotBits 16 m.learning.prereqMask m.learning.masteredMask = 0 ∧
+     m.learning.recalled = true ∧
+     m.learning.stabBeforeBps ≤ m.learning.stabAfterBps ∧
+     m.learning.stabAfterBps ≤ ConstellationCore.ProofCarryingExecKernel.fsrsMaxStabilityBps) ∧
+    (m.teaching.counterexampleTriggered = true ∧
+     m.teaching.counterexampleRound < m.teaching.proofCreditRound ∧
+     m.teaching.solutionLeaked = false ∧
+     ConstellationCore.ProofCarryingExecKernel.pcekTeachingCredit m.teaching ≤ m.teaching.maxCredit) ∧
+    (m.oss.base.k1To5Passed = 5 ∧ m.oss.base.k6SmuggledCount = 0 ∧
+     m.oss.base.k7InitHits = 0 ∧ m.oss.base.k7TrustCriticalViolations = 0 ∧
+     m.oss.base.dualTcbBps ≤ 500 ∧ m.oss.base.mutantsCaught = m.oss.base.mutantsTotal ∧
+     m.oss.base.externalDeps = 0 ∧ m.oss.k8RefutoVacuityCount = 0) ∧
+    (∃ steps, ConstellationCore.ProofCarryingExecKernel.pcekVmExec m.vmProg m.vmFuel = .ok m.vmExpectedVal steps ∧
+     steps ≤ m.vmFuel ∧ m.vmExpectedVal < 2^64) :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_six_pillar_master_sound_bridge m payload leftHash rightHash h
+
+example :
+    ConstellationCore.ProofCarryingExecKernel.pcekMasterAdmit
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster = true ∧
+    ConstellationCore.ProofCarryingExecKernel.osTripleJailAdmit
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.os = true ∧
+    ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.edY
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.edS = true ∧
+    ConstellationCore.ProofCarryingExecKernel.onEd25519Curve
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.curveX
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.curveY = true ∧
+    ConstellationCore.ProofCarryingExecKernel.ossPalomar8Admit
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.oss = true ∧
+    ConstellationCore.ProofCarryingExecKernel.pcekVmExec
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.vmProg
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster.vmFuel = .ok 42 10 :=
+  ProofDojo.Labs.ProofCarryingExecKernel.pcek_nonvacuous_canonical_bridge
+
 /-! ## BugInjection H13 Disproofs & 6 Non-Separability Ablations (10 Theorems) -/
 
 example : pcekRejectsExploit ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit h13Witness = true :=
@@ -2700,6 +2847,58 @@ example :
 /-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.nonvac_lab14_pcek_bundle_bridge' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.Labs.ProofCarryingExecKernel.nonvac_lab14_pcek_bundle_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_basepoint_on_curve_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_basepoint_on_curve_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_identity_on_curve_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_identity_on_curve_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_strict_admit_rejects_malleable_s_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_strict_admit_rejects_malleable_s_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog1_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog1_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog2_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog2_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_zero_fuel_out_of_fuel_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_zero_fuel_out_of_fuel_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_triple_jail_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_triple_jail_sound_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_oss_palomar8_admit_sound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_oss_palomar8_admit_sound_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_six_pillar_master_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_six_pillar_master_sound_bridge
+
+/-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_nonvacuous_canonical_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_nonvacuous_canonical_bridge
 
 -- BugInjection H13 Disproofs & 6 Non-Separability Ablations (10 theorems)
 

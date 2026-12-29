@@ -1,8 +1,9 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 186 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-14
-  (including 8 4-way Pillar-53 `pcek_v1_cases` + 16 6-pillar `pcek_bundle` vectors).
-  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 250 total.)
+  Emits 202 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-14
+  (including 8 4-way Pillar-53 `pcek_v1_cases`, 16 6-pillar `pcek_bundle`, 4 `pcek_vm_cases`,
+  6 `pcek_merkle_ed25519`, and 6 `pcek_triplejail_palomar8` vectors).
+  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 266 total.)
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
@@ -171,6 +172,23 @@ def mkPcekBundleRow (id : String) (b : ConstellationCore.ProofCarryingExecKernel
   let s := b.oss
   let payload := jStr s!"pcek_bundle|{o.seals}|{o.parentCapMask}|{o.childCapMask}|{o.requestedCapMask}|{o.noNewPrivs}|{o.seccompEnabled}|{o.deniedSyscallsBlocked}|{o.sealedWriteDenied}|{c.sigLen}|{c.pubKeyLen}|{c.domainTagOk}|{c.sCanonical}|{c.pointOnCurve}|{c.cofactorClear}|{c.ed25519Verified}|{c.digestMatches}|{t.oldTreeSize}|{t.newTreeSize}|{t.leafIndex}|{t.totalWitnesses}|{t.maxByzantine}|{t.signedDistinctWitnesses}|{t.duplicateWitnessCount}|{t.consistencyProofValid}|{t.inclusionProofValid}|{t.merkleLeafTag}|{t.merkleInnerTag}|{t.allSigsValid}|{l.prereqMask}|{l.masteredMask}|{l.targetBit}|{l.stabBeforeBps}|{l.stabAfterBps}|{l.retBps}|{l.gainBps}|{l.recalled}|{g.counterexampleTriggered}|{g.counterexampleWitnessHash}|{g.counterexampleRound}|{g.proofCreditRound}|{g.solutionLeaked}|{g.hintTier}|{g.maxHintTier}|{g.learnerRateBps}|{g.zpdMinBps}|{g.zpdMaxBps}|{g.rawCredit}|{g.maxCredit}|{s.k1To5Passed}|{s.k6SmuggledCount}|{s.k7InitHits}|{s.k7TrustCriticalViolations}|{s.dualTcbBps}|{s.mutantsCaught}|{s.mutantsTotal}|{s.externalDeps}"
   mkRow id "pcek_bundle" exp payload
+
+def mkPcekVmRow (id progName : String) (prog : List ConstellationCore.ProofCarryingExecKernel.PcekOp)
+    (fuel expVal expSteps : Nat) : GoldenVector :=
+  let exp := decide (ConstellationCore.ProofCarryingExecKernel.pcekVmExec prog fuel = .ok expVal expSteps)
+  mkRow id "pcek_vm_cases" exp (jStr s!"pcek_vm|{progName}|{fuel}|{expVal}|{expSteps}")
+
+def mkPcekTripleJailRow (id : String) (s : ConstellationCore.ProofCarryingExecKernel.OsTripleJailState) : GoldenVector :=
+  let exp := ConstellationCore.ProofCarryingExecKernel.osTripleJailAdmit s
+  let b := s.base
+  let payload := jStr s!"pcek_triplejail|{b.seals}|{b.parentCapMask}|{b.childCapMask}|{b.requestedCapMask}|{b.noNewPrivs}|{b.seccompEnabled}|{b.deniedSyscallsBlocked}|{b.sealedWriteDenied}|{s.landlockFsRestricted}|{s.sealedCodeMmapReadOnly}"
+  mkRow id "pcek_triplejail_palomar8" exp payload
+
+def mkPcekPalomar8Row (id : String) (o : ConstellationCore.ProofCarryingExecKernel.OssPalomar8State) : GoldenVector :=
+  let exp := ConstellationCore.ProofCarryingExecKernel.ossPalomar8Admit o
+  let b := o.base
+  let payload := jStr s!"pcek_palomar8|{b.k1To5Passed}|{b.k6SmuggledCount}|{b.k7InitHits}|{b.k7TrustCriticalViolations}|{b.dualTcbBps}|{b.mutantsCaught}|{b.mutantsTotal}|{b.externalDeps}|{o.k8RefutoVacuityCount}"
+  mkRow id "pcek_triplejail_palomar8" exp payload
 
 def baseCoopBundle : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle :=
   ⟨256, 512, 0, true, ⟨0xA1B2, 0xA1B2, true, true, 120, 0, false⟩,
@@ -511,7 +529,73 @@ def allGoldenVectors : List GoldenVector := [
       oss := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.oss with k6SmuggledCount := 1 } },
   mkPcekBundleRow "pcek-15-reject-oss-tcb-bloat"
     { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
-      oss := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.oss with dualTcbBps := 501 } }
+      oss := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.oss with dualTcbBps := 501 } },
+
+  -- 4 Pillar-53 8-Opcode Fuel-Bounded Bytecode VM Vectors (`pcek_vm_cases`: 4-way Lean x Rust x WASM x C11)
+  mkPcekVmRow "pcek-vm-01-accept-prog1-42" "prog1"
+    ConstellationCore.ProofCarryingExecKernel.pcekCanonicalProg1 32 42 10,
+  mkPcekVmRow "pcek-vm-02-accept-prog2-184" "prog2"
+    ConstellationCore.ProofCarryingExecKernel.pcekCanonicalProg2 32 184 8,
+  mkPcekVmRow "pcek-vm-03-reject-zero-fuel" "prog1"
+    ConstellationCore.ProofCarryingExecKernel.pcekCanonicalProg1 0 42 10,
+  mkPcekVmRow "pcek-vm-04-reject-low-fuel-prog2" "prog2"
+    ConstellationCore.ProofCarryingExecKernel.pcekCanonicalProg2 3 184 8,
+
+  -- 6 Pillar-53 RFC 6962 Merkle & RFC 8032 Ed25519 Curve/Malleability Vectors (`pcek_merkle_ed25519`)
+  (let leaf0 := [97, 98, 99]
+   let leaf1 := [100, 101, 102]
+   let root := ConstellationCore.ProofCarryingExecKernel.merkleNodeHash
+     (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf0)
+     (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)
+   let exp := ConstellationCore.ProofCarryingExecKernel.verifyMerkleInclusion
+     leaf0 [(false, ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)] root
+   mkRow "pcek-merkle-01-accept-leaf0" "pcek_merkle_ed25519" exp (jStr "pcek_merkle|abc|def|0|abc")),
+  (let leaf0 := [97, 98, 99]
+   let leaf1 := [100, 101, 102]
+   let root := ConstellationCore.ProofCarryingExecKernel.merkleNodeHash
+     (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf0)
+     (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)
+   let exp := ConstellationCore.ProofCarryingExecKernel.verifyMerkleInclusion
+     leaf1 [(true, ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf0)] root
+   mkRow "pcek-merkle-02-accept-leaf1" "pcek_merkle_ed25519" exp (jStr "pcek_merkle|abc|def|1|def")),
+  (let leaf0 := [97, 98, 99]
+   let leaf1 := [100, 101, 102]
+   let root := ConstellationCore.ProofCarryingExecKernel.merkleNodeHash
+     (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf0)
+     (ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)
+   let exp := ConstellationCore.ProofCarryingExecKernel.verifyMerkleInclusion
+     [97, 98, 100] [(false, ConstellationCore.ProofCarryingExecKernel.merkleLeafHash leaf1)] root
+   mkRow "pcek-merkle-03-reject-tamper" "pcek_merkle_ed25519" exp (jStr "pcek_merkle|abc|def|0|abd")),
+  (let exp :=
+     ConstellationCore.ProofCarryingExecKernel.onEd25519Curve
+       ConstellationCore.ProofCarryingExecKernel.ED25519_BX
+       ConstellationCore.ProofCarryingExecKernel.ED25519_BY &&
+     ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit
+       ConstellationCore.ProofCarryingExecKernel.ED25519_BY 42
+   mkRow "pcek-ed25519-01-accept-basepoint" "pcek_merkle_ed25519" exp (jStr "pcek_ed25519|basepoint|42")),
+  (let exp :=
+     ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit
+       ConstellationCore.ProofCarryingExecKernel.ED25519_BY
+       ConstellationCore.ProofCarryingExecKernel.ED25519_L
+   mkRow "pcek-ed25519-02-reject-malleable-s" "pcek_merkle_ed25519" exp (jStr "pcek_ed25519|malleable_s|L")),
+  (let exp := ConstellationCore.ProofCarryingExecKernel.onEd25519Curve 1 2
+   mkRow "pcek-ed25519-03-reject-offcurve" "pcek_merkle_ed25519" exp (jStr "pcek_ed25519|offcurve|1|2")),
+
+  -- 6 Pillar-53 OS Triple-Jail + Palomar 8/8 + Master VM Admission Vectors (`pcek_triplejail_palomar8`)
+  mkPcekTripleJailRow "pcek-tj-01-accept-canonical"
+    ⟨ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.os, true, true⟩,
+  mkPcekTripleJailRow "pcek-tj-02-reject-no-landlock"
+    ⟨ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.os, false, true⟩,
+  mkPcekTripleJailRow "pcek-tj-03-reject-rw-mmap"
+    ⟨ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.os, true, false⟩,
+  mkPcekPalomar8Row "pcek-p8-01-accept-canonical"
+    ⟨ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.oss, 0⟩,
+  mkPcekPalomar8Row "pcek-p8-02-reject-k8-vacuity"
+    ⟨ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.oss, 1⟩,
+  mkRow "pcek-master-01-reject-vm-zero-fuel" "pcek_triplejail_palomar8"
+    (ConstellationCore.ProofCarryingExecKernel.pcekMasterAdmit
+      { ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster with vmFuel := 0 })
+    (jStr "pcek_master_vm|prog1|0|42")
 ]
 
 def main : IO Unit := do

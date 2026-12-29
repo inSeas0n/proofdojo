@@ -5,8 +5,8 @@ use core::sync::atomic::{AtomicU8, Ordering};
 
 /// Maximum input buffer capacity for safe WASM byte transfer (4096 bytes).
 pub const IO_IN_CAP: usize = 4096;
-/// Maximum output buffer capacity for safe WASM byte transfer (512 bytes).
-pub const IO_OUT_CAP: usize = 512;
+/// Maximum output buffer capacity for safe WASM byte transfer (1024 bytes).
+pub const IO_OUT_CAP: usize = 1024;
 
 #[allow(clippy::declare_interior_mutable_const)]
 const ZERO_U8: AtomicU8 = AtomicU8::new(0);
@@ -33,7 +33,7 @@ pub fn io_in_read(len: usize) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Safely copy a slice into the shared atomic output buffer (`data.len() <= 512`).
+/// Safely copy a slice into the shared atomic output buffer (`data.len() <= IO_OUT_CAP`).
 pub fn io_out_write(data: &[u8]) -> usize {
     let n = data.len().min(IO_OUT_CAP);
     for i in 0..n {
@@ -42,7 +42,7 @@ pub fn io_out_write(data: &[u8]) -> usize {
     n
 }
 
-/// Safely read one byte from the shared atomic output buffer (`idx < 512`, else `0`).
+/// Safely read one byte from the shared atomic output buffer (`idx < IO_OUT_CAP`, else `0`).
 pub fn io_out_get(idx: usize) -> u8 {
     if idx < IO_OUT_CAP {
         OUT_BUF[idx].load(Ordering::Relaxed)
@@ -77,6 +77,33 @@ pub fn os_sandbox_admit(
         && seccomp_enabled
         && denied_syscalls_blocked
         && sealed_write_denied
+}
+
+/// Pillar 53 Gate 1B: OS Triple-Jail (`os_sandbox_admit` + Landlock FS + sealed RO code `mmap`).
+#[allow(clippy::too_many_arguments)]
+pub fn os_triple_jail_admit(
+    seals: u32,
+    parent_cap: u32,
+    child_cap: u32,
+    req_cap: u32,
+    no_new_privs: bool,
+    seccomp_enabled: bool,
+    denied_syscalls_blocked: bool,
+    sealed_write_denied: bool,
+    landlock_fs_restricted: bool,
+    sealed_code_mmap_read_only: bool,
+) -> bool {
+    os_sandbox_admit(
+        seals,
+        parent_cap,
+        child_cap,
+        req_cap,
+        no_new_privs,
+        seccomp_enabled,
+        denied_syscalls_blocked,
+        sealed_write_denied,
+    ) && landlock_fs_restricted
+        && sealed_code_mmap_read_only
 }
 
 /* ==================== Pillar 2: Crypto Receipt (Strict RFC 8032 Ed25519 + SHA-256) ==================== */
@@ -275,6 +302,31 @@ pub fn oss_palomar7_admit(
         && mutants_total > 0
         && mutants_caught == mutants_total
         && external_deps == 0
+}
+
+/// Pillar 53 Gate 6B: Palomar 8/8 admission (`oss_palomar7_admit` + zero Refuto K8 vacuity findings).
+#[allow(clippy::too_many_arguments)]
+pub fn oss_palomar8_admit(
+    k1_to_5_passed: u32,
+    k6_smuggled: u32,
+    k7_init_hits: u32,
+    k7_trust_critical_violations: u32,
+    dual_tcb_bps: u32,
+    mutants_caught: u32,
+    mutants_total: u32,
+    external_deps: u32,
+    k8_refuto_vacuity_count: u32,
+) -> bool {
+    oss_palomar7_admit(
+        k1_to_5_passed,
+        k6_smuggled,
+        k7_init_hits,
+        k7_trust_critical_violations,
+        dual_tcb_bps,
+        mutants_caught,
+        mutants_total,
+        external_deps,
+    ) && k8_refuto_vacuity_count == 0
 }
 
 /* ==================== Unified 6-Pillar Bundle State ==================== */

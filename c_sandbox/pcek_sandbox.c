@@ -1,17 +1,31 @@
 /*
- * pcek_sandbox.c — Real Linux C11 memfd_seal + seccomp-BPF ASan+UBSan Sandbox for ProofDojo PCEK
+ * pcek_sandbox.c — Triple-Jailed Linux C11 8-Opcode Bytecode VM Sandbox for ProofDojo PCEK
  *
- * Zero external libraries beyond standard Linux/POSIX/seccomp kernel headers.
+ * Zero external libraries beyond standard Linux/POSIX/Landlock/seccomp kernel headers.
  * Compiles cleanly under:
- *   clang -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined
+ *   clang-18 -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer
+ *
+ * Architecture:
+ *   1. Packs canonical 8-opcode bytecode (`prog1 -> 42 (10 steps)`, `prog2 -> 184 (8 steps)`)
+ *      into `memfd_create("pcek_bytecode", MFD_CLOEXEC | MFD_ALLOW_SEALING)`.
+ *   2. Verifies FIPS 180-4 SHA-256 + `PCEK_V1\0` domain digest over readback bytes.
+ *   3. Seals `memfd` with `F_ADD_SEALS(0xF)` and proves live `EPERM` on:
+ *        - `write()`, `ftruncate()`, AND `fcntl(fd, F_ADD_SEALS, ...)`.
+ *   4. Maps sealed bytecode read-only via `mmap(NULL, len, PROT_READ, MAP_PRIVATE, fd, 0)`.
+ *   5. Forks a child restricted by ALL THREE Linux kernel jails before executing the VM:
+ *        (a) `prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)`,
+ *        (b) Landlock (`landlock_create_ruleset` with zero allowed FS paths +
+ *            `landlock_restrict_self`, proving live `openat("/etc/hostname", O_RDONLY)`
+ *            fails with `EACCES`/`EPERM`),
+ *        (c) `SECCOMP_MODE_FILTER` (`BPF` checking `AUDIT_ARCH_X86_64` / native arch and
+ *            returning `SECCOMP_RET_ERRNO | EPERM` on `SYS_socket`, `SYS_execve`, `SYS_ptrace`,
+ *            proving live `socket()`, `execve()`, and `ptrace()` fail with `EPERM`).
+ *   6. Executes `prog1`, `prog2`, `zero_fuel`, and `low_fuel` inside the triple-jailed child
+ *      and streams deterministic outputs over an IPC pipe back to the parent.
  *
  * Modes:
- *   --self-test     Run live kernel memfd_seal (0xF + EPERM post-seal write), live forked
- *                   prctl(PR_SET_NO_NEW_PRIVS) + seccomp-BPF (SYS_socket + SYS_execve -> EPERM),
- *                   FIPS 180-4 SHA-256 / PCEK_V1\0 domain hash verification, and Pillar 53
- *                   OS/SHA-256 parity vectors; emit structured JSON.
- *   --eval-vectors  Evaluate the 8 deterministic Pillar 53 OS/SHA-256 parity vectors and
- *                   emit bit-exact JSON verdicts matching Lean / Rust / WASM.
+ *   --self-test     Run full live memfd + triple-jail + VM execution + parity audit; emit JSON.
+ *   --eval-vectors  Evaluate deterministic Pillar 53 OS, SHA-256, VM, and Triple-Jail vectors.
  */
 
 #define _GNU_SOURCE
@@ -19,6 +33,7 @@
 #include <fcntl.h>
 #include <linux/audit.h>
 #include <linux/filter.h>
+#include <linux/landlock.h>
 #include <linux/seccomp.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -28,6 +43,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/prctl.h>
+#include <sys/ptrace.h>
 #include <sys/socket.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
@@ -41,6 +57,18 @@
 #else
 #error "Unsupported Linux architecture for seccomp-BPF filter"
 #endif
+
+static int sys_landlock_create_ruleset(
+    const struct landlock_ruleset_attr *attr,
+    size_t size,
+    uint32_t flags
+) {
+    return (int)syscall(__NR_landlock_create_ruleset, attr, size, flags);
+}
+
+static int sys_landlock_restrict_self(int ruleset_fd, uint32_t flags) {
+    return (int)syscall(__NR_landlock_restrict_self, ruleset_fd, flags);
+}
 
 /* ==================== FIPS 180-4 SHA-256 + PCEK_V1\0 Domain Hash ==================== */
 
@@ -210,7 +238,232 @@ static void bytes_to_hex(const uint8_t *src, size_t len, char *dst) {
     dst[2 * len] = '\0';
 }
 
-/* ==================== Pillar 53 Bit-Exact OS Sandbox Gate ==================== */
+/* ==================== Pillar 53 8-Opcode Fuel-Bounded Bytecode VM ==================== */
+
+#define PCEK_VM_MAX_STACK 64U
+#define PCEK_OP_PUSH 0x01U
+#define PCEK_OP_ADD  0x02U
+#define PCEK_OP_SUB  0x03U
+#define PCEK_OP_MUL  0x04U
+#define PCEK_OP_XOR  0x05U
+#define PCEK_OP_DUP  0x06U
+#define PCEK_OP_SWAP 0x07U
+#define PCEK_OP_HALT 0x08U
+
+typedef enum {
+    PCEK_VM_OK = 0,
+    PCEK_VM_OUT_OF_FUEL = 1,
+    PCEK_VM_STACK_UNDERFLOW = 2,
+    PCEK_VM_STACK_OVERFLOW = 3,
+    PCEK_VM_INVALID_PC = 4,
+    PCEK_VM_INVALID_OPCODE = 5
+} PcekVmStatus;
+
+typedef struct {
+    uint32_t status;
+    uint32_t steps;
+    uint64_t val;
+} PcekVmOutcome;
+
+typedef struct {
+    uint8_t op;
+    uint64_t imm;
+} PcekDecodedOp;
+
+static uint64_t read_u64_le(const uint8_t *p) {
+    return ((uint64_t)p[0]) |
+           ((uint64_t)p[1] << 8) |
+           ((uint64_t)p[2] << 16) |
+           ((uint64_t)p[3] << 24) |
+           ((uint64_t)p[4] << 32) |
+           ((uint64_t)p[5] << 40) |
+           ((uint64_t)p[6] << 48) |
+           ((uint64_t)p[7] << 56);
+}
+
+static PcekVmOutcome pcek_vm_exec_bytecode(const uint8_t *code, size_t code_len, uint32_t fuel) {
+    PcekVmOutcome out;
+    out.status = PCEK_VM_INVALID_OPCODE;
+    out.steps = 0U;
+    out.val = 0ULL;
+
+    PcekDecodedOp ops[256];
+    size_t op_count = 0U;
+    size_t i = 0U;
+    while (i < code_len) {
+        if (op_count >= 256U) {
+            return out;
+        }
+        uint8_t opcode = code[i];
+        if (opcode == PCEK_OP_PUSH) {
+            if (i + 9U > code_len) {
+                return out;
+            }
+            ops[op_count].op = PCEK_OP_PUSH;
+            ops[op_count].imm = read_u64_le(code + i + 1U);
+            op_count++;
+            i += 9U;
+        } else if (opcode >= PCEK_OP_ADD && opcode <= PCEK_OP_HALT) {
+            ops[op_count].op = opcode;
+            ops[op_count].imm = 0ULL;
+            op_count++;
+            i += 1U;
+        } else {
+            return out;
+        }
+    }
+
+    uint64_t stack[PCEK_VM_MAX_STACK];
+    memset(stack, 0, sizeof(stack));
+    size_t sp = 0U;
+    size_t pc = 0U;
+    uint32_t rem = fuel;
+    uint32_t steps = 0U;
+
+    for (;;) {
+        if (rem == 0U) {
+            out.status = PCEK_VM_OUT_OF_FUEL;
+            out.steps = steps;
+            out.val = 0ULL;
+            return out;
+        }
+        rem--;
+        if (pc >= op_count) {
+            out.status = PCEK_VM_INVALID_PC;
+            out.steps = steps;
+            out.val = 0ULL;
+            return out;
+        }
+        PcekDecodedOp cur = ops[pc];
+        switch (cur.op) {
+            case PCEK_OP_PUSH:
+                if (sp >= PCEK_VM_MAX_STACK) {
+                    out.status = PCEK_VM_STACK_OVERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                stack[sp++] = cur.imm;
+                pc++;
+                steps++;
+                break;
+            case PCEK_OP_ADD:
+                if (sp < 2U) {
+                    out.status = PCEK_VM_STACK_UNDERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                stack[sp - 2U] = stack[sp - 2U] + stack[sp - 1U];
+                sp--;
+                pc++;
+                steps++;
+                break;
+            case PCEK_OP_SUB:
+                if (sp < 2U) {
+                    out.status = PCEK_VM_STACK_UNDERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                stack[sp - 2U] = stack[sp - 2U] - stack[sp - 1U];
+                sp--;
+                pc++;
+                steps++;
+                break;
+            case PCEK_OP_MUL:
+                if (sp < 2U) {
+                    out.status = PCEK_VM_STACK_UNDERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                stack[sp - 2U] = stack[sp - 2U] * stack[sp - 1U];
+                sp--;
+                pc++;
+                steps++;
+                break;
+            case PCEK_OP_XOR:
+                if (sp < 2U) {
+                    out.status = PCEK_VM_STACK_UNDERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                stack[sp - 2U] = stack[sp - 2U] ^ stack[sp - 1U];
+                sp--;
+                pc++;
+                steps++;
+                break;
+            case PCEK_OP_DUP:
+                if (sp < 1U) {
+                    out.status = PCEK_VM_STACK_UNDERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                if (sp >= PCEK_VM_MAX_STACK) {
+                    out.status = PCEK_VM_STACK_OVERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                stack[sp] = stack[sp - 1U];
+                sp++;
+                pc++;
+                steps++;
+                break;
+            case PCEK_OP_SWAP: {
+                if (sp < 2U) {
+                    out.status = PCEK_VM_STACK_UNDERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                uint64_t tmp = stack[sp - 1U];
+                stack[sp - 1U] = stack[sp - 2U];
+                stack[sp - 2U] = tmp;
+                pc++;
+                steps++;
+                break;
+            }
+            case PCEK_OP_HALT:
+                if (sp < 1U) {
+                    out.status = PCEK_VM_STACK_UNDERFLOW;
+                    out.steps = steps;
+                    return out;
+                }
+                out.status = PCEK_VM_OK;
+                out.steps = steps + 1U;
+                out.val = stack[sp - 1U];
+                return out;
+            default:
+                out.status = PCEK_VM_INVALID_OPCODE;
+                out.steps = steps;
+                return out;
+        }
+    }
+}
+
+/* Canonical VM Program 1: [push 7, push 6, mul, push 11, add, dup, xor, push 42, add, halt] -> 42 (10 steps) */
+static const uint8_t CANONICAL_PROG1_CODE[42] = {
+    0x01, 7, 0, 0, 0, 0, 0, 0, 0,
+    0x01, 6, 0, 0, 0, 0, 0, 0, 0,
+    0x04,
+    0x01, 11, 0, 0, 0, 0, 0, 0, 0,
+    0x02,
+    0x06,
+    0x05,
+    0x01, 42, 0, 0, 0, 0, 0, 0, 0,
+    0x02,
+    0x08
+};
+
+/* Canonical VM Program 2: [push 100, push 37, sub, push 3, mul, push 5, xor, halt] -> 184 (8 steps) */
+static const uint8_t CANONICAL_PROG2_CODE[40] = {
+    0x01, 100, 0, 0, 0, 0, 0, 0, 0,
+    0x01, 37, 0, 0, 0, 0, 0, 0, 0,
+    0x03,
+    0x01, 3, 0, 0, 0, 0, 0, 0, 0,
+    0x04,
+    0x01, 5, 0, 0, 0, 0, 0, 0, 0,
+    0x05,
+    0x08
+};
+
+/* ==================== Pillar 53 Bit-Exact OS Sandbox & Triple-Jail Gates ==================== */
 
 static uint32_t effective_cap_mask(uint32_t parent_cap, uint32_t child_cap) {
     return (parent_cap & 0xFFU) & (child_cap & 0xFFU);
@@ -235,7 +488,48 @@ static bool os_sandbox_admit(
            sealed_write_denied;
 }
 
-/* ==================== Live Linux Kernel memfd_seal + seccomp-BPF Probes ==================== */
+static bool os_triple_jail_admit(
+    uint32_t seals,
+    uint32_t parent_cap,
+    uint32_t child_cap,
+    uint32_t req_cap,
+    bool no_new_privs,
+    bool seccomp_enabled,
+    bool denied_syscalls_blocked,
+    bool sealed_write_denied,
+    bool landlock_fs_restricted,
+    bool sealed_code_mmap_read_only
+) {
+    return os_sandbox_admit(
+               seals,
+               parent_cap,
+               child_cap,
+               req_cap,
+               no_new_privs,
+               seccomp_enabled,
+               denied_syscalls_blocked,
+               sealed_write_denied
+           ) &&
+           landlock_fs_restricted &&
+           sealed_code_mmap_read_only;
+}
+
+/* ==================== Live memfd_seal (0xF) + Read-Only mmap + Triple-Jail Child ==================== */
+
+typedef struct {
+    bool no_new_privs_ok;
+    bool landlock_restricted;
+    bool landlock_hostname_denied;
+    bool seccomp_installed;
+    bool socket_denied_eperm;
+    bool execve_denied_eperm;
+    bool ptrace_denied_eperm;
+    bool denied_syscalls_blocked;
+    PcekVmOutcome prog1;
+    PcekVmOutcome prog2;
+    PcekVmOutcome zero_fuel;
+    PcekVmOutcome low_fuel;
+} TripleJailChildResult;
 
 typedef struct {
     bool memfd_created;
@@ -243,38 +537,45 @@ typedef struct {
     uint32_t got_seals;
     bool seals_0xf_ok;
     bool sealed_write_denied;
+    bool sealed_ftruncate_denied;
+    bool sealed_add_seals_denied;
+    bool sealed_mmap_ro_ok;
+    int landlock_abi_version;
     char payload_sha256_hex[65];
     char payload_domain_hex[65];
-} MemfdProbeResult;
+    TripleJailChildResult child;
+} LiveTripleJailAudit;
 
-static MemfdProbeResult run_memfd_seal_probe(void) {
-    MemfdProbeResult r;
+static LiveTripleJailAudit run_live_triple_jail_vm_audit(void) {
+    LiveTripleJailAudit r;
     memset(&r, 0, sizeof(r));
+    r.landlock_abi_version = sys_landlock_create_ruleset(NULL, 0, LANDLOCK_CREATE_RULESET_VERSION);
 
-    const uint8_t payload[] = "PCEK_VERIFIED_CODE_IMAGE_V1";
-    const size_t payload_len = sizeof(payload) - 1U;
+    uint8_t bundle[sizeof(CANONICAL_PROG1_CODE) + sizeof(CANONICAL_PROG2_CODE)];
+    memcpy(bundle, CANONICAL_PROG1_CODE, sizeof(CANONICAL_PROG1_CODE));
+    memcpy(bundle + sizeof(CANONICAL_PROG1_CODE), CANONICAL_PROG2_CODE, sizeof(CANONICAL_PROG2_CODE));
+    const size_t total_len = sizeof(bundle);
 
-    int fd = memfd_create("pcek_code_image", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("pcek_bytecode", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0) {
         return r;
     }
     r.memfd_created = true;
 
-    ssize_t wr = write(fd, payload, payload_len);
-    if (wr != (ssize_t)payload_len) {
+    ssize_t wr = write(fd, bundle, total_len);
+    if (wr != (ssize_t)total_len) {
         close(fd);
         return r;
     }
-
     if (lseek(fd, 0, SEEK_SET) != 0) {
         close(fd);
         return r;
     }
 
-    uint8_t readback[64];
+    uint8_t readback[128];
     memset(readback, 0, sizeof(readback));
-    ssize_t rd = read(fd, readback, payload_len);
-    if (rd != (ssize_t)payload_len) {
+    ssize_t rd = read(fd, readback, total_len);
+    if (rd != (ssize_t)total_len) {
         close(fd);
         return r;
     }
@@ -283,10 +584,10 @@ static MemfdProbeResult run_memfd_seal_probe(void) {
     uint8_t readback_sha[32];
     uint8_t direct_dom[32];
     uint8_t readback_dom[32];
-    sha256_bytes(payload, payload_len, direct_sha);
-    sha256_bytes(readback, payload_len, readback_sha);
-    pcek_domain_hash(payload, payload_len, direct_dom);
-    pcek_domain_hash(readback, payload_len, readback_dom);
+    sha256_bytes(bundle, total_len, direct_sha);
+    sha256_bytes(readback, total_len, readback_sha);
+    pcek_domain_hash(bundle, total_len, direct_dom);
+    pcek_domain_hash(readback, total_len, readback_dom);
 
     bytes_to_hex(readback_sha, 32, r.payload_sha256_hex);
     bytes_to_hex(readback_dom, 32, r.payload_domain_hex);
@@ -308,41 +609,101 @@ static MemfdProbeResult run_memfd_seal_probe(void) {
     r.got_seals = (uint32_t)got_seals;
     r.seals_0xf_ok = ((r.got_seals & 0xFU) == 0xFU);
 
-    /* Post-seal write MUST fail with EPERM */
+    /* Post-seal mutation 1: write() MUST fail with EPERM */
     errno = 0;
     const uint8_t tamper = 0x58U;
     ssize_t post_wr = write(fd, &tamper, 1);
     r.sealed_write_denied = (post_wr < 0) && (errno == EPERM);
 
-    close(fd);
-    return r;
-}
+    /* Post-seal mutation 2: ftruncate() MUST fail with EPERM */
+    errno = 0;
+    int post_tr = ftruncate(fd, 0);
+    r.sealed_ftruncate_denied = (post_tr < 0) && (errno == EPERM);
 
-typedef struct {
-    bool no_new_privs_ok;
-    bool seccomp_installed;
-    bool socket_denied_eperm;
-    bool execve_denied_eperm;
-    bool denied_syscalls_blocked;
-} SeccompProbeResult;
+    /* Post-seal mutation 3: F_ADD_SEALS MUST fail with EPERM (F_SEAL_SEAL latched) */
+    errno = 0;
+    int post_seal = fcntl(fd, F_ADD_SEALS, F_SEAL_WRITE);
+    r.sealed_add_seals_denied = (post_seal < 0) && (errno == EPERM);
 
-static SeccompProbeResult run_seccomp_bpf_probe(void) {
-    SeccompProbeResult r;
-    memset(&r, 0, sizeof(r));
+    /* Map sealed bytecode strictly PROT_READ, MAP_PRIVATE */
+    void *mapped = mmap(NULL, total_len, PROT_READ, MAP_PRIVATE, fd, 0);
+    if (mapped == MAP_FAILED) {
+        close(fd);
+        return r;
+    }
+    r.sealed_mmap_ro_ok = (memcmp(mapped, bundle, total_len) == 0);
+
+    int ipc[2];
+    if (pipe(ipc) != 0) {
+        munmap(mapped, total_len);
+        close(fd);
+        return r;
+    }
 
     pid_t pid = fork();
     if (pid < 0) {
+        close(ipc[0]);
+        close(ipc[1]);
+        munmap(mapped, total_len);
+        close(fd);
         return r;
     }
 
     if (pid == 0) {
+        close(ipc[0]);
+        TripleJailChildResult cr;
+        memset(&cr, 0, sizeof(cr));
+
+        /* Jail 1: PR_SET_NO_NEW_PRIVS */
         if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0) {
             _exit(11);
         }
         if (prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) != 1) {
             _exit(12);
         }
+        cr.no_new_privs_ok = true;
 
+        /* Jail 2: Landlock with zero allowed filesystem paths */
+        struct landlock_ruleset_attr attr;
+        memset(&attr, 0, sizeof(attr));
+        attr.handled_access_fs =
+            LANDLOCK_ACCESS_FS_EXECUTE |
+            LANDLOCK_ACCESS_FS_WRITE_FILE |
+            LANDLOCK_ACCESS_FS_READ_FILE |
+            LANDLOCK_ACCESS_FS_READ_DIR |
+            LANDLOCK_ACCESS_FS_REMOVE_DIR |
+            LANDLOCK_ACCESS_FS_REMOVE_FILE |
+            LANDLOCK_ACCESS_FS_MAKE_CHAR |
+            LANDLOCK_ACCESS_FS_MAKE_DIR |
+            LANDLOCK_ACCESS_FS_MAKE_REG |
+            LANDLOCK_ACCESS_FS_MAKE_SOCK |
+            LANDLOCK_ACCESS_FS_MAKE_FIFO |
+            LANDLOCK_ACCESS_FS_MAKE_BLOCK |
+            LANDLOCK_ACCESS_FS_MAKE_SYM;
+
+        int ruleset_fd = sys_landlock_create_ruleset(&attr, sizeof(attr), 0);
+        if (ruleset_fd < 0) {
+            _exit(13);
+        }
+        if (sys_landlock_restrict_self(ruleset_fd, 0) != 0) {
+            close(ruleset_fd);
+            _exit(14);
+        }
+        close(ruleset_fd);
+        cr.landlock_restricted = true;
+
+        /* Live Landlock probe: openat("/etc/hostname", O_RDONLY) MUST fail with EACCES or EPERM */
+        errno = 0;
+        int hfd = openat(AT_FDCWD, "/etc/hostname", O_RDONLY);
+        if (hfd >= 0 || (errno != EACCES && errno != EPERM)) {
+            if (hfd >= 0) {
+                close(hfd);
+            }
+            _exit(15);
+        }
+        cr.landlock_hostname_denied = true;
+
+        /* Jail 3: SECCOMP_MODE_FILTER denying SYS_socket, SYS_execve, and SYS_ptrace with EPERM */
         struct sock_filter filter[] = {
             /* 0: Load architecture */
             BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (uint32_t)offsetof(struct seccomp_data, arch)),
@@ -357,7 +718,10 @@ static SeccompProbeResult run_seccomp_bpf_probe(void) {
             /* 6: Deny SYS_execve with EPERM */
             BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execve, 0, 1),
             BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA)),
-            /* 8: Allow remaining syscalls */
+            /* 8: Deny SYS_ptrace with EPERM */
+            BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_ptrace, 0, 1),
+            BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA)),
+            /* 10: Allow remaining syscalls */
             BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
         };
 
@@ -366,10 +730,11 @@ static SeccompProbeResult run_seccomp_bpf_probe(void) {
         prog.filter = filter;
 
         if (prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog) != 0) {
-            _exit(13);
+            _exit(16);
         }
+        cr.seccomp_installed = true;
 
-        /* Probe 1: socket(AF_INET, SOCK_STREAM, 0) must return -1 with errno == EPERM */
+        /* Seccomp probe 1: socket(AF_INET, SOCK_STREAM, 0) MUST return -1 with errno == EPERM */
         errno = 0;
         int sfd = socket(AF_INET, SOCK_STREAM, 0);
         if (sfd >= 0 || errno != EPERM) {
@@ -378,8 +743,9 @@ static SeccompProbeResult run_seccomp_bpf_probe(void) {
             }
             _exit(21);
         }
+        cr.socket_denied_eperm = true;
 
-        /* Probe 2: execve("/bin/true", ...) must return -1 with errno == EPERM */
+        /* Seccomp probe 2: execve("/bin/true", ...) MUST return -1 with errno == EPERM */
         errno = 0;
         char bin_path[] = "/bin/true";
         char *argv_probe[] = {bin_path, NULL};
@@ -388,26 +754,50 @@ static SeccompProbeResult run_seccomp_bpf_probe(void) {
         if (er >= 0 || errno != EPERM) {
             _exit(22);
         }
+        cr.execve_denied_eperm = true;
 
-        _exit(0);
+        /* Seccomp probe 3: ptrace(PTRACE_TRACEME, ...) MUST return -1 with errno == EPERM */
+        errno = 0;
+        long pr = ptrace(PTRACE_TRACEME, 0, NULL, NULL);
+        if (pr >= 0 || errno != EPERM) {
+            _exit(23);
+        }
+        cr.ptrace_denied_eperm = true;
+        cr.denied_syscalls_blocked = true;
+
+        /* Execute real sealed bytecode from PROT_READ mmap() inside the triple-jailed child! */
+        const uint8_t *ro_code = (const uint8_t *)mapped;
+        const uint8_t *ro_prog1 = ro_code;
+        const uint8_t *ro_prog2 = ro_code + sizeof(CANONICAL_PROG1_CODE);
+
+        cr.prog1 = pcek_vm_exec_bytecode(ro_prog1, sizeof(CANONICAL_PROG1_CODE), 32U);
+        cr.prog2 = pcek_vm_exec_bytecode(ro_prog2, sizeof(CANONICAL_PROG2_CODE), 32U);
+        cr.zero_fuel = pcek_vm_exec_bytecode(ro_prog1, sizeof(CANONICAL_PROG1_CODE), 0U);
+        cr.low_fuel = pcek_vm_exec_bytecode(ro_prog2, sizeof(CANONICAL_PROG2_CODE), 3U);
+
+        ssize_t nwr = write(ipc[1], &cr, sizeof(cr));
+        close(ipc[1]);
+        _exit((nwr == (ssize_t)sizeof(cr)) ? 0 : 30);
     }
+
+    close(ipc[1]);
+    TripleJailChildResult cr;
+    memset(&cr, 0, sizeof(cr));
+    ssize_t nrd = read(ipc[0], &cr, sizeof(cr));
+    close(ipc[0]);
 
     int status = 0;
-    if (waitpid(pid, &status, 0) < 0) {
-        return r;
+    if (waitpid(pid, &status, 0) >= 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0 &&
+        nrd == (ssize_t)sizeof(cr)) {
+        r.child = cr;
     }
 
-    if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
-        r.no_new_privs_ok = true;
-        r.seccomp_installed = true;
-        r.socket_denied_eperm = true;
-        r.execve_denied_eperm = true;
-        r.denied_syscalls_blocked = true;
-    }
+    munmap(mapped, total_len);
+    close(fd);
     return r;
 }
 
-/* ==================== 8 Pillar 53 OS + SHA-256 Parity Vectors ==================== */
+/* ==================== 15 Pillar 53 OS + SHA-256 + VM + Triple-Jail Parity Vectors ==================== */
 
 typedef struct {
     const char *id;
@@ -416,7 +806,9 @@ typedef struct {
     bool actual;
 } ParityRow;
 
-static size_t evaluate_8_parity_vectors(ParityRow rows[8]) {
+#define PCEK_PARITY_ROW_COUNT 15U
+
+static size_t evaluate_parity_vectors(ParityRow rows[PCEK_PARITY_ROW_COUNT]) {
     size_t matched = 0;
 
     /* 0..5: Six Pillar 53 os_sandbox_admit parity cases (2 accept + 4 reject) */
@@ -474,7 +866,49 @@ static size_t evaluate_8_parity_vectors(ParityRow rows[8]) {
         (memcmp(dom_digest, explicit_digest, 32U) == 0) &&
         (memcmp(dom_digest, digest, 32U) != 0);
 
-    for (size_t i = 0; i < 8; i++) {
+    /* 8..11: Four 8-opcode fuel-bounded bytecode VM parity vectors */
+    PcekVmOutcome v1 = pcek_vm_exec_bytecode(CANONICAL_PROG1_CODE, sizeof(CANONICAL_PROG1_CODE), 32U);
+    PcekVmOutcome v2 = pcek_vm_exec_bytecode(CANONICAL_PROG2_CODE, sizeof(CANONICAL_PROG2_CODE), 32U);
+    PcekVmOutcome v3 = pcek_vm_exec_bytecode(CANONICAL_PROG1_CODE, sizeof(CANONICAL_PROG1_CODE), 0U);
+    PcekVmOutcome v4 = pcek_vm_exec_bytecode(CANONICAL_PROG2_CODE, sizeof(CANONICAL_PROG2_CODE), 3U);
+
+    rows[8].id = "pcek-vm-01-accept-prog1-42";
+    rows[8].kind = "pcek_vm_cases";
+    rows[8].expected = true;
+    rows[8].actual = (v1.status == PCEK_VM_OK) && (v1.val == 42ULL) && (v1.steps == 10U);
+
+    rows[9].id = "pcek-vm-02-accept-prog2-184";
+    rows[9].kind = "pcek_vm_cases";
+    rows[9].expected = true;
+    rows[9].actual = (v2.status == PCEK_VM_OK) && (v2.val == 184ULL) && (v2.steps == 8U);
+
+    rows[10].id = "pcek-vm-03-reject-zero-fuel";
+    rows[10].kind = "pcek_vm_cases";
+    rows[10].expected = false;
+    rows[10].actual = (v3.status == PCEK_VM_OK) && (v3.val == 42ULL) && (v3.steps == 10U);
+
+    rows[11].id = "pcek-vm-04-reject-low-fuel-prog2";
+    rows[11].kind = "pcek_vm_cases";
+    rows[11].expected = false;
+    rows[11].actual = (v4.status == PCEK_VM_OK) && (v4.val == 184ULL) && (v4.steps == 8U);
+
+    /* 12..14: Three OS Triple-Jail parity vectors */
+    rows[12].id = "pcek-tj-01-accept-canonical";
+    rows[12].kind = "pcek_triplejail";
+    rows[12].expected = true;
+    rows[12].actual = os_triple_jail_admit(15U, 7U, 5U, 5U, true, true, true, true, true, true);
+
+    rows[13].id = "pcek-tj-02-reject-no-landlock";
+    rows[13].kind = "pcek_triplejail";
+    rows[13].expected = false;
+    rows[13].actual = os_triple_jail_admit(15U, 7U, 5U, 5U, true, true, true, true, false, true);
+
+    rows[14].id = "pcek-tj-03-reject-rw-mmap";
+    rows[14].kind = "pcek_triplejail";
+    rows[14].expected = false;
+    rows[14].actual = os_triple_jail_admit(15U, 7U, 5U, 5U, true, true, true, true, true, false);
+
+    for (size_t i = 0; i < PCEK_PARITY_ROW_COUNT; i++) {
         if (rows[i].actual == rows[i].expected) {
             matched++;
         }
@@ -509,63 +943,144 @@ static bool verify_nist_sha256_vectors(void) {
 
 static int run_self_test(void) {
     bool sha_nist_ok = verify_nist_sha256_vectors();
-    MemfdProbeResult m = run_memfd_seal_probe();
-    SeccompProbeResult s = run_seccomp_bpf_probe();
+    LiveTripleJailAudit a = run_live_triple_jail_vm_audit();
 
     bool live_gate_admit = os_sandbox_admit(
-        m.got_seals,
+        a.got_seals,
         0x0FU,
         0x07U,
         0x05U,
-        s.no_new_privs_ok,
-        s.seccomp_installed,
-        s.denied_syscalls_blocked,
-        m.sealed_write_denied
+        a.child.no_new_privs_ok,
+        a.child.seccomp_installed,
+        a.child.denied_syscalls_blocked,
+        a.sealed_write_denied
+    );
+    bool live_triple_jail_admit = os_triple_jail_admit(
+        a.got_seals,
+        0x0FU,
+        0x07U,
+        0x05U,
+        a.child.no_new_privs_ok,
+        a.child.seccomp_installed,
+        a.child.denied_syscalls_blocked,
+        a.sealed_write_denied && a.sealed_ftruncate_denied && a.sealed_add_seals_denied,
+        a.child.landlock_restricted && a.child.landlock_hostname_denied,
+        a.sealed_mmap_ro_ok
     );
 
-    ParityRow rows[8];
-    size_t matched = evaluate_8_parity_vectors(rows);
-    bool parity_ok = (matched == 8U);
+    bool vm_prog1_ok = (a.child.prog1.status == PCEK_VM_OK) &&
+                       (a.child.prog1.val == 42ULL) &&
+                       (a.child.prog1.steps == 10U);
+    bool vm_prog2_ok = (a.child.prog2.status == PCEK_VM_OK) &&
+                       (a.child.prog2.val == 184ULL) &&
+                       (a.child.prog2.steps == 8U);
+    bool vm_zero_fuel_ok = (a.child.zero_fuel.status == PCEK_VM_OUT_OF_FUEL);
+    bool vm_low_fuel_ok = (a.child.low_fuel.status == PCEK_VM_OUT_OF_FUEL);
 
-    bool all_passed = sha_nist_ok && m.memfd_created && m.digest_verified && m.seals_0xf_ok &&
-                      m.sealed_write_denied && s.no_new_privs_ok && s.seccomp_installed &&
-                      s.socket_denied_eperm && s.execve_denied_eperm &&
-                      s.denied_syscalls_blocked && live_gate_admit && parity_ok;
+    ParityRow rows[PCEK_PARITY_ROW_COUNT];
+    size_t matched = evaluate_parity_vectors(rows);
+    bool parity_ok = (matched == PCEK_PARITY_ROW_COUNT);
+
+    bool all_passed = sha_nist_ok &&
+                      a.memfd_created &&
+                      a.digest_verified &&
+                      a.seals_0xf_ok &&
+                      a.sealed_write_denied &&
+                      a.sealed_ftruncate_denied &&
+                      a.sealed_add_seals_denied &&
+                      a.sealed_mmap_ro_ok &&
+                      a.child.no_new_privs_ok &&
+                      a.child.landlock_restricted &&
+                      a.child.landlock_hostname_denied &&
+                      a.child.seccomp_installed &&
+                      a.child.socket_denied_eperm &&
+                      a.child.execve_denied_eperm &&
+                      a.child.ptrace_denied_eperm &&
+                      a.child.denied_syscalls_blocked &&
+                      live_gate_admit &&
+                      live_triple_jail_admit &&
+                      vm_prog1_ok &&
+                      vm_prog2_ok &&
+                      vm_zero_fuel_ok &&
+                      vm_low_fuel_ok &&
+                      parity_ok;
+
+    if (!a.seals_0xf_ok || !a.sealed_write_denied || !a.sealed_ftruncate_denied ||
+        !a.sealed_add_seals_denied) {
+        fprintf(stderr, "WITNESS_M13_C11_SKIP_MEMFD_SEALS: memfd 0xF sealing check failed\n");
+    }
+    if (!a.child.seccomp_installed || !a.child.socket_denied_eperm ||
+        !a.child.execve_denied_eperm || !a.child.ptrace_denied_eperm) {
+        fprintf(stderr, "WITNESS_M14_C11_BYPASS_SECCOMP: seccomp-BPF syscall denial failed\n");
+    }
 
     printf(
         "{\"tool\":\"pcek_sandbox\",\"mode\":\"self-test\","
         "\"sha256_nist_fips180_4\":%s,"
+        "\"landlock_abi_version\":%d,"
         "\"memfd_created\":%s,"
         "\"memfd_digest_verified\":%s,"
         "\"memfd_seals_hex\":\"0x%x\","
         "\"memfd_seals_0xf_ok\":%s,"
         "\"sealed_write_denied\":%s,"
+        "\"sealed_ftruncate_denied\":%s,"
+        "\"sealed_add_seals_denied\":%s,"
+        "\"sealed_mmap_ro_ok\":%s,"
         "\"no_new_privs\":%s,"
+        "\"landlock_restricted\":%s,"
+        "\"landlock_hostname_denied\":%s,"
         "\"seccomp_enabled\":%s,"
         "\"socket_denied_eperm\":%s,"
         "\"execve_denied_eperm\":%s,"
+        "\"ptrace_denied_eperm\":%s,"
         "\"denied_syscalls_blocked\":%s,"
         "\"os_sandbox_admit_live\":%s,"
+        "\"os_triple_jail_admit_live\":%s,"
+        "\"vm_prog1_val\":%llu,"
+        "\"vm_prog1_steps\":%u,"
+        "\"vm_prog1_ok\":%s,"
+        "\"vm_prog2_val\":%llu,"
+        "\"vm_prog2_steps\":%u,"
+        "\"vm_prog2_ok\":%s,"
+        "\"vm_zero_fuel_out_of_fuel\":%s,"
+        "\"vm_low_fuel_out_of_fuel\":%s,"
         "\"payload_sha256\":\"%s\","
         "\"payload_domain_sha256\":\"%s\","
         "\"parity_vectors_matched\":%zu,"
-        "\"parity_vectors_total\":8,"
+        "\"parity_vectors_total\":%u,"
         "\"passed\":%s}\n",
         sha_nist_ok ? "true" : "false",
-        m.memfd_created ? "true" : "false",
-        m.digest_verified ? "true" : "false",
-        m.got_seals,
-        m.seals_0xf_ok ? "true" : "false",
-        m.sealed_write_denied ? "true" : "false",
-        s.no_new_privs_ok ? "true" : "false",
-        s.seccomp_installed ? "true" : "false",
-        s.socket_denied_eperm ? "true" : "false",
-        s.execve_denied_eperm ? "true" : "false",
-        s.denied_syscalls_blocked ? "true" : "false",
+        a.landlock_abi_version,
+        a.memfd_created ? "true" : "false",
+        a.digest_verified ? "true" : "false",
+        a.got_seals,
+        a.seals_0xf_ok ? "true" : "false",
+        a.sealed_write_denied ? "true" : "false",
+        a.sealed_ftruncate_denied ? "true" : "false",
+        a.sealed_add_seals_denied ? "true" : "false",
+        a.sealed_mmap_ro_ok ? "true" : "false",
+        a.child.no_new_privs_ok ? "true" : "false",
+        a.child.landlock_restricted ? "true" : "false",
+        a.child.landlock_hostname_denied ? "true" : "false",
+        a.child.seccomp_installed ? "true" : "false",
+        a.child.socket_denied_eperm ? "true" : "false",
+        a.child.execve_denied_eperm ? "true" : "false",
+        a.child.ptrace_denied_eperm ? "true" : "false",
+        a.child.denied_syscalls_blocked ? "true" : "false",
         live_gate_admit ? "true" : "false",
-        m.payload_sha256_hex,
-        m.payload_domain_hex,
+        live_triple_jail_admit ? "true" : "false",
+        (unsigned long long)a.child.prog1.val,
+        a.child.prog1.steps,
+        vm_prog1_ok ? "true" : "false",
+        (unsigned long long)a.child.prog2.val,
+        a.child.prog2.steps,
+        vm_prog2_ok ? "true" : "false",
+        vm_zero_fuel_ok ? "true" : "false",
+        vm_low_fuel_ok ? "true" : "false",
+        a.payload_sha256_hex,
+        a.payload_domain_hex,
         matched,
+        PCEK_PARITY_ROW_COUNT,
         all_passed ? "true" : "false"
     );
 
@@ -573,13 +1088,13 @@ static int run_self_test(void) {
 }
 
 static int run_eval_vectors(void) {
-    ParityRow rows[8];
-    size_t matched = evaluate_8_parity_vectors(rows);
-    bool passed = (matched == 8U);
+    ParityRow rows[PCEK_PARITY_ROW_COUNT];
+    size_t matched = evaluate_parity_vectors(rows);
+    bool passed = (matched == PCEK_PARITY_ROW_COUNT);
 
-    printf("{\"tool\":\"pcek_sandbox\",\"mode\":\"eval-vectors\",\"checked\":8,\"matched\":%zu,\"passed\":%s,\"vectors\":[",
-           matched, passed ? "true" : "false");
-    for (size_t i = 0; i < 8; i++) {
+    printf("{\"tool\":\"pcek_sandbox\",\"mode\":\"eval-vectors\",\"checked\":%u,\"matched\":%zu,\"passed\":%s,\"vectors\":[",
+           PCEK_PARITY_ROW_COUNT, matched, passed ? "true" : "false");
+    for (size_t i = 0; i < PCEK_PARITY_ROW_COUNT; i++) {
         printf("%s{\"id\":\"%s\",\"kind\":\"%s\",\"expected\":%s,\"actual\":%s}",
                (i > 0) ? "," : "",
                rows[i].id,

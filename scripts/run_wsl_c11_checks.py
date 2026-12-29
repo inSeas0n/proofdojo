@@ -98,9 +98,32 @@ def run_gar_fy(root: Path) -> int:
     return res.returncode
 
 
+def run_pcek(root: Path) -> int:
+    src = root / "c_sandbox" / "pcek_sandbox.c"
+    wsl_src = to_wsl_path(src)
+    bin_path = f"/tmp/proofdojo_pcek_{os.getpid()}"
+
+    cmd = (
+        f"set -euo pipefail; "
+        f"trap 'rm -f {bin_path}' EXIT; "
+        f"clang-18 -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer "
+        f"'{wsl_src}' -o '{bin_path}'; "
+        f"ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:halt_on_error=1 "
+        f"UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 '{bin_path}' --self-test; "
+        f"ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:halt_on_error=1 "
+        f"UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 '{bin_path}' --eval-vectors"
+    )
+    res = subprocess.run(["wsl", "-e", "bash", "-lc", cmd], check=False, capture_output=True, text=True, timeout=90)
+    if res.stdout:
+        print(res.stdout, end="")
+    if res.stderr:
+        print(res.stderr, end="", file=sys.stderr)
+    return res.returncode
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run WSL2 C11 ASan+UBSan parity checks.")
-    parser.add_argument("--target", choices=("landlock", "gar-fy", "all"), default="all")
+    parser.add_argument("--target", choices=("landlock", "gar-fy", "pcek", "all"), default="all")
     parser.add_argument("--root", default="", help="Repo root (defaults to parent of scripts/).")
     parser.add_argument("--tamper-test", action="store_true", help="Assert tampered JSON fails closed.")
     ns = parser.parse_args(argv)
@@ -112,6 +135,10 @@ def main(argv: list[str] | None = None) -> int:
             return rc
     if ns.target in ("gar-fy", "all"):
         rc = run_gar_fy(root)
+        if rc != 0:
+            return rc
+    if ns.target in ("pcek", "all"):
+        rc = run_pcek(root)
         if rc != 0:
             return rc
     return 0

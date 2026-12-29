@@ -11,17 +11,23 @@ use pcek_core::ed25519::{
     add_order_l_to_sig_s, domain_signing_bytes, ed25519_sign_from_seed, ed25519_verify,
     ed25519_verify_domain,
 };
+use pcek_core::mastery::{
+    generate_mastery_receipt, verify_mastery_receipt_json, MasteryReceiptInput,
+};
 use pcek_core::pcek::{
     canonical_parity_scenarios, crypto_receipt_admit, effective_cap_mask,
     fsrs_lapse_stability_bps, fsrs_next_stability_bps, learning_mastery_admit, os_sandbox_admit,
-    oss_palomar7_admit, pcek_bundle_admit, pcek_teaching_credit, tlog_quorum_admit,
+    os_triple_jail_admit, oss_palomar7_admit, oss_palomar8_admit, pcek_bundle_admit,
+    pcek_teaching_credit, tlog_quorum_admit,
 };
+use pcek_core::refuto_k8::{eval_refuto_k8, RefutoK8Case, RefutoK8Verdict};
 use pcek_core::sha256::{hex_to_bytes, pcek_domain_hash_hex, sha256_hex};
 use pcek_core::tlog::{
     compute_merkle_root, format_c2sp_checkpoint, generate_consistency_proof,
     generate_inclusion_proof, verify_c2sp_quorum, verify_consistency_proof,
     verify_inclusion_proof, WitnessCosig, WitnessKey,
 };
+use pcek_core::vm::{exec_canonical, VmError, VmOk};
 
 fn run_selftest() -> bool {
     // 1. NIST FIPS 180-4 SHA-256 vectors + PCEK domain separation
@@ -157,10 +163,60 @@ fn run_selftest() -> bool {
         .iter()
         .all(|s| pcek_bundle_admit(&s.bundle) == s.expected);
 
-    let all_passed = sha256_ok && ed25519_ok && tlog_ok && os_ok && fsrs_ok && teach_ok && bundle_ok;
+    // 5. 8-opcode fuel-bounded VM + OS Triple-Jail + Palomar 8/8 + Refuto K8 + Mastery Receipt
+    let vm_prog1_ok = exec_canonical(1, 32) == Ok(VmOk { val: 42, steps: 10 });
+    let vm_prog2_ok = exec_canonical(2, 32) == Ok(VmOk { val: 184, steps: 8 });
+    let vm_zero_fuel_ok = exec_canonical(1, 0) == Err(VmError::OutOfFuel);
+    let vm_low_fuel_ok = exec_canonical(2, 3) == Err(VmError::OutOfFuel);
+    let vm_ok = vm_prog1_ok && vm_prog2_ok && vm_zero_fuel_ok && vm_low_fuel_ok;
+
+    let triple_jail_ok = os_triple_jail_admit(15, 7, 5, 5, true, true, true, true, true, true)
+        && !os_triple_jail_admit(15, 7, 5, 5, true, true, true, true, false, true)
+        && !os_triple_jail_admit(15, 7, 5, 5, true, true, true, true, true, false);
+    let palomar8_ok = oss_palomar8_admit(5, 0, 0, 0, 340, 20, 20, 0, 0)
+        && !oss_palomar8_admit(5, 0, 0, 0, 340, 20, 20, 0, 1);
+
+    let k8_ok = eval_refuto_k8(RefutoK8Case::V01TrivTruePos).verdict
+        == RefutoK8Verdict::RefutedTrivTruePos
+        && eval_refuto_k8(RefutoK8Case::V02TrivFalseNeg).verdict
+            == RefutoK8Verdict::RefutedTrivFalseNeg
+        && eval_refuto_k8(RefutoK8Case::V03PadoaUnderconstrained).verdict
+            == RefutoK8Verdict::RefutedPadoaUnderconstrained
+        && eval_refuto_k8(RefutoK8Case::CleanNonVacuous).verdict
+            == RefutoK8Verdict::PassRefutoClean;
+
+    let mastery_inp = MasteryReceiptInput {
+        learner_id: "learner-selftest".to_string(),
+        completed_labs_mask: 0x3FFF,
+        counterexample_witness_hash: 104_729,
+        fsrs_stability_bps: 1849,
+        wasm_sha256_prefix: "0123456789abcdef".to_string(),
+        k8_traps_caught: 7,
+    };
+    let mastery_ok = match generate_mastery_receipt(&mastery_inp) {
+        Some(r) => {
+            let j = r.to_json();
+            let tampered = j.replace("1849", "1850");
+            verify_mastery_receipt_json(&j) && !verify_mastery_receipt_json(&tampered)
+        }
+        None => false,
+    };
+
+    let all_passed = sha256_ok
+        && ed25519_ok
+        && tlog_ok
+        && os_ok
+        && fsrs_ok
+        && teach_ok
+        && bundle_ok
+        && vm_ok
+        && triple_jail_ok
+        && palomar8_ok
+        && k8_ok
+        && mastery_ok;
 
     println!(
-        "{{\"tool\":\"pcek_cli\",\"command\":\"selftest\",\"zero_external_crates\":true,\"forbid_unsafe\":true,\"sha256_fips180_4\":{sha256_ok},\"ed25519_rfc8032_tv1\":{tv1_ok},\"ed25519_rfc8032_tv2\":{tv2_ok},\"ed25519_rfc8032_tv3\":{tv3_ok},\"ed25519_neg_controls\":{},\"tlog_c2sp_quorum\":{tlog_ok},\"os_sandbox_gate\":{os_ok},\"fsrs_learning_gate\":{fsrs_ok},\"teaching_credit_gate\":{teach_ok},\"bundle_16_scenarios\":{bundle_ok},\"passed\":{all_passed}}}",
+        "{{\"tool\":\"pcek_cli\",\"command\":\"selftest\",\"zero_external_crates\":true,\"forbid_unsafe\":true,\"sha256_fips180_4\":{sha256_ok},\"ed25519_rfc8032_tv1\":{tv1_ok},\"ed25519_rfc8032_tv2\":{tv2_ok},\"ed25519_rfc8032_tv3\":{tv3_ok},\"ed25519_neg_controls\":{},\"tlog_c2sp_quorum\":{tlog_ok},\"os_sandbox_gate\":{os_ok},\"fsrs_learning_gate\":{fsrs_ok},\"teaching_credit_gate\":{teach_ok},\"bundle_16_scenarios\":{bundle_ok},\"vm_8opcode\":{vm_ok},\"os_triple_jail\":{triple_jail_ok},\"oss_palomar8\":{palomar8_ok},\"refuto_k8\":{k8_ok},\"mastery_receipt\":{mastery_ok},\"passed\":{all_passed}}}",
         neg_flip_sig && neg_flip_msg && neg_malleable && neg_trunc && neg_wrong_domain && neg_torsion
     );
     all_passed
@@ -267,6 +323,51 @@ fn eval_pipe_case(line: &str) -> Option<(String, bool)> {
                 parse_u32(8)?,
             );
             Some(("oss".to_string(), v))
+        }
+        "vm" => {
+            let prog_id: u32 = match *parts.get(1)? {
+                "prog1" => 1,
+                "prog2" => 2,
+                _ => return None,
+            };
+            let fuel = parse_u32(2)?;
+            let exp_val = parts.get(3)?.parse::<u64>().ok()?;
+            let exp_steps = parse_u32(4)?;
+            let v = exec_canonical(prog_id, fuel)
+                == Ok(VmOk {
+                    val: exp_val,
+                    steps: exp_steps,
+                });
+            Some(("vm".to_string(), v))
+        }
+        "triplejail" => {
+            let v = os_triple_jail_admit(
+                parse_u32(1)?,
+                parse_u32(2)?,
+                parse_u32(3)?,
+                parse_u32(4)?,
+                parse_bool(5)?,
+                parse_bool(6)?,
+                parse_bool(7)?,
+                parse_bool(8)?,
+                parse_bool(9)?,
+                parse_bool(10)?,
+            );
+            Some(("triplejail".to_string(), v))
+        }
+        "palomar8" => {
+            let v = oss_palomar8_admit(
+                parse_u32(1)?,
+                parse_u32(2)?,
+                parse_u32(3)?,
+                parse_u32(4)?,
+                parse_u32(5)?,
+                parse_u32(6)?,
+                parse_u32(7)?,
+                parse_u32(8)?,
+                parse_u32(9)?,
+            );
+            Some(("palomar8".to_string(), v))
         }
         _ => None,
     }

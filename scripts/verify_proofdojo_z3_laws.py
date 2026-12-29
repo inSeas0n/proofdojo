@@ -1,4 +1,4 @@
-"""ProofDojo 22-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD22).
+"""ProofDojo 24-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD24).
 
 Verifies all 6 Core Mission Pillars (OS, Learning, Teaching, Cryptography,
 Decentralized Technologies, Open Source) including Linux eBPF ALU32 (PD13),
@@ -6,8 +6,10 @@ Byzantine Fault-Tolerant 3f+1 Quorum Intersection (PD14), Confidential Realm + W
 C2SP Witness Quorum + EIP-7594 PeerDAS (PD16), Anytime-Valid e-Process RLVR + ZPD (PD17),
 GAR + Split-Conformal Calibration (PD18), Lab 10 VeriWorldControl Six-Pillar Synthesis (PD19),
 Lab 11 DecentCoopProofPool Reciprocity & Sybil Conservation (PD20), Lab 12 CertKernelMPC
-memfd_seal + VCG DSIC/IR + Escrow Bond (PD21), and Lab 13 RealCodeCvePedagogy Anti-Peek +
-Split-Conformal Coverage + Wilson ZPD (PD22) under 4-layer rigor:
+memfd_seal + VCG DSIC/IR + Escrow Bond (PD21), Lab 13 RealCodeCvePedagogy Anti-Peek +
+Split-Conformal Coverage + Wilson ZPD (PD22), Lab 14 PCEK Triple-Jail + Fuel-Bounded VM +
+Strict Ed25519 (PD23), and Lab 14 Palomar 8/8 + Refuto K8 + Counterexample-Before-Proof (PD24)
+under 4-layer rigor:
   1. Direct conjunctions only (0 Implies).
   2. Anti-vacuity: domain + guards + NOT(bad) is SAT.
   3. Soundness: domain + guards + bad is UNSAT.
@@ -754,6 +756,98 @@ def run_all_laws() -> dict[str, Any]:
                 conf_min * cv_aden < (cv_aden - cv_anum) * (cv_caln + 1),
                 cv_plo < cv_zmin,
                 cv_phi > cv_zmax,
+            ),
+        )
+    )
+
+    # PD23 (OS x Crypto x VM — Lab 14 PCEK): Triple-jail (memfd 0xF + Landlock + seccomp + RO mmap),
+    # strict Ed25519 scalar canonicality (s < L), and fuel-bounded 8-opcode VM termination
+    p23_seals = z3.BitVec("p23_seals", 8)
+    p23_parent = z3.BitVec("p23_parent", 8)
+    p23_child = z3.BitVec("p23_child", 8)
+    p23_req = z3.BitVec("p23_req", 8)
+    zero8 = z3.BitVecVal(0, 8)
+    seals_req8 = z3.BitVecVal(0x0F, 8)
+    p23_ll, p23_sec, p23_ro, p23_s, p23_L, p23_steps, p23_fuel = z3.Ints(
+        "p23_ll p23_sec p23_ro p23_s p23_L p23_steps p23_fuel"
+    )
+    laws.append(
+        verify_law(
+            "PD23",
+            "OS",
+            "Lab 14 PCEK: memfd 0xF + cap attenuation + Landlock + seccomp + RO mmap + canonical Ed25519 s < L + VM steps <= fuel",
+            [
+                p23_parent != zero8,
+                p23_ll >= 0,
+                p23_ll <= 1,
+                p23_sec >= 0,
+                p23_sec <= 1,
+                p23_ro >= 0,
+                p23_ro <= 1,
+                p23_s >= 0,
+                p23_L >= 2,
+                p23_steps >= 1,
+                p23_fuel >= 0,
+            ],
+            [
+                ("memfd_seals_0xf", (p23_seals & seals_req8) == seals_req8),
+                ("cap_attenuated", (p23_req & ~(p23_parent & p23_child)) == zero8),
+                ("landlock_fs_restricted", p23_ll == 1),
+                ("seccomp_bpf_enforced", p23_sec == 1),
+                ("sealed_code_ro_mmap", p23_ro == 1),
+                ("ed25519_s_canonical", p23_s < p23_L),
+                ("vm_within_fuel", p23_steps <= p23_fuel),
+            ],
+            z3.Or(
+                (p23_seals & seals_req8) != seals_req8,
+                (p23_req & ~p23_parent) != zero8,
+                p23_ll == 0,
+                p23_sec == 0,
+                p23_ro == 0,
+                p23_s >= p23_L,
+                p23_steps > p23_fuel,
+            ),
+        )
+    )
+
+    # PD24 (Open Source x Teaching — Lab 14 PCEK): Palomar 8/8 (K1-K5=5, K6=0, K7=0, K8 Refuto=0,
+    # Dual-TCB <= 500 bps) coupled with Counterexample-Before-Proof ordering and zero proof leak
+    p24_k15, p24_k6, p24_k7, p24_k8, p24_tcb, p24_ce_r, p24_pf_r, p24_leak = z3.Ints(
+        "p24_k15 p24_k6 p24_k7 p24_k8 p24_tcb p24_ce_r p24_pf_r p24_leak"
+    )
+    laws.append(
+        verify_law(
+            "PD24",
+            "OpenSource",
+            "Lab 14 PCEK: Palomar 8/8 (K1-K5=5, K6=0, K7=0, K8 Refuto=0, Dual-TCB <= 500 bps) & Counterexample-Before-Proof zero-leak",
+            [
+                p24_k15 >= 0,
+                p24_k6 >= 0,
+                p24_k7 >= 0,
+                p24_k8 >= 0,
+                p24_tcb >= 0,
+                p24_ce_r >= 0,
+                p24_pf_r >= 0,
+                p24_leak >= 0,
+                p24_leak <= 1,
+            ],
+            [
+                ("palomar_k1_to_k5_passed", p24_k15 == 5),
+                ("kernel6_zero_smuggled", p24_k6 == 0),
+                ("kernel7_zero_violations", p24_k7 == 0),
+                ("kernel8_refuto_zero_vacuity", p24_k8 == 0),
+                ("dual_tcb_le_5pct", p24_tcb <= 500),
+                ("counterexample_before_proof", p24_ce_r < p24_pf_r),
+                ("zero_solution_leak", p24_leak == 0),
+            ],
+            z3.Or(
+                p24_k15 != 5,
+                p24_k6 > 0,
+                p24_k7 > 0,
+                p24_k8 > 0,
+                p24_tcb > 500,
+                p24_pf_r <= p24_ce_r,
+                p24_leak == 1,
             ),
         )
     )

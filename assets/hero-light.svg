@@ -20,5 +20,5 @@
     <rect x="613" y="178" width="280" height="44" rx="10" fill="#ffffff" stroke="#c4b5fd"/><text x="629" y="205" fill="#4c1d95">Decent · C2SP TLog + MLS</text>
     <rect x="909" y="178" width="235" height="44" rx="10" fill="#ffffff" stroke="#fcd34d"/><text x="925" y="205" fill="#92400e">Learn/Teach · FSRS + ZPD</text>
   </g>
-  <text x="56" y="272" font-family="ui-monospace,Consolas,monospace" font-size="15" fill="#475569">259 Lean thms &lt;= {propext} · Palomar 7/7 C3/A · 14 Labs (.wasm) · 4-Way Parity r=1.0 · 18/18 Mutants · 2.75% TCB</text>
+  <text x="56" y="272" font-family="ui-monospace,Consolas,monospace" font-size="15" fill="#475569">272 Lean thms &lt;= {propext} · Palomar 8/8 C3/A · 14 Labs (.wasm+VM) · 4-Way Parity r=1.0 · 18/18 Mutants · 2.53% TCB</text>
 </svg>

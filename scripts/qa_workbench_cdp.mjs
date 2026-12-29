@@ -8,13 +8,19 @@
  *   - 0 external http(s):// URLs inside HTML
  *   - 0 px horizontal overflow (scrollWidth <= clientWidth)
  *   - 0 console errors, 0 uncaught page errors, 0 external network requests
- *   - 14/14 interactive lab tabs rendered & clickable + Clean/Buggy toggle + Tab 14 Counterexample-Before-Proof DOM flow
+ *   - 14/14 interactive lab tabs rendered & clickable + Clean/Buggy toggle
+ *   - Tab 14 interactive DOM flows:
+ *       * Counterexample-Before-Proof 0 -> 15 unlock
+ *       * 8-opcode bytecode VM (prog1 -> 42, prog2 -> 184, zero_fuel -> OutOfFuel)
+ *       * Kernel #8 Refuto Vacuity-Cheat Trap (v01/v02/v03 refuted + clean PASS)
+ *       * Offline Portable Cryptographic Mastery Receipt JSON generate + valid + tamper reject
  *   - Live headless Chrome V8 `await window.proofdojoWasmAudit()` executing embedded Rust `.wasm`
  *
  * Usage:
- *   node scripts/qa_workbench_cdp.mjs           # Run QA and write artifacts/chrome_qa_receipt.json
- *   node scripts/qa_workbench_cdp.mjs --check   # Read-only QA verifying match against receipt
- *   node scripts/qa_workbench_cdp.mjs --no-write # Read-only QA printing JSON without writing
+ *   node scripts/qa_workbench_cdp.mjs                        # Run QA & write artifacts/chrome_qa_receipt.json
+ *   node scripts/qa_workbench_cdp.mjs --check                # Read-only QA verifying match against receipt
+ *   node scripts/qa_workbench_cdp.mjs --no-write             # Read-only QA printing JSON without writing
+ *   node scripts/qa_workbench_cdp.mjs --screenshots-dir DIR  # Optional PNG captures (outside repo)
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -27,9 +33,16 @@ import { fileURLToPath } from 'node:url';
 process.env.NO_PROXY = '127.0.0.1,localhost';
 process.env.no_proxy = '127.0.0.1,localhost';
 
-const args = new Set(process.argv.slice(2));
-const checkMode = args.has('--check');
-const noWriteMode = checkMode || args.has('--no-write');
+const rawArgs = process.argv.slice(2);
+const argSet = new Set(rawArgs);
+const checkMode = argSet.has('--check');
+const noWriteMode = checkMode || argSet.has('--no-write');
+
+let screenshotsDir = null;
+const ssIdx = rawArgs.indexOf('--screenshots-dir');
+if (ssIdx >= 0 && rawArgs[ssIdx + 1]) {
+  screenshotsDir = path.resolve(rawArgs[ssIdx + 1]);
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,7 +89,7 @@ const chrome = spawn(CHROME_BIN, [
 ], { stdio: ['ignore', 'pipe', 'pipe'] });
 
 const wsUrl = await new Promise((resolve, reject) => {
-  const timer = setTimeout(() => reject(new Error('Chrome DevTools WS timeout')), 20000);
+  const timer = setTimeout(() => reject(new Error('Chrome DevTools WS timeout (60s)')), 60000);
   chrome.stderr.on('data', (chunk) => {
     const m = chunk.toString().match(/DevTools listening on (ws:\/\/[^\s]+)/);
     if (m) {
@@ -155,6 +168,10 @@ const checks = [];
 let interactiveOk = false;
 let wasmAudit = null;
 
+if (screenshotsDir) {
+  fs.mkdirSync(screenshotsDir, { recursive: true });
+}
+
 try {
   await send('Page.enable');
   await send('Runtime.enable');
@@ -176,7 +193,8 @@ try {
   // Execute live embedded Rust .wasm audit inside Chrome V8
   wasmAudit = await evalJs('window.proofdojoWasmAudit()', true);
 
-  // Verify 14/14 tabs + Clean/Buggy toggle + Tab 14 Counterexample-Before-Proof 0 -> 15 UI flow
+  // Verify 14/14 tabs + Clean/Buggy toggle + Tab 14 Counterexample-Before-Proof 0 -> 15 +
+  // live 8-opcode VM + Refuto K8 Vacuity-Cheat Trap + Offline Portable Mastery Receipt DOM flows
   interactiveOk = await evalJs(`(() => {
     const tabs = document.querySelectorAll('#labTabs button');
     if (tabs.length !== 14) return false;
@@ -188,18 +206,48 @@ try {
     if (!btnBuggy || !btnClean) return false;
     btnBuggy.click();
     btnClean.click();
-    // Tab 14 is now active: attempt Proof Unlock BEFORE counterexample -> Credit: 0
+
+    // 1. Tab 14 Counterexample-Before-Proof: 0 -> 15 unlock
     const unlockBtn1 = document.getElementById('pkProofUnlock');
     if (!unlockBtn1) return false;
     unlockBtn1.click();
     const badgeBefore = document.getElementById('pkCreditBadge')?.textContent || '';
     if (!badgeBefore.includes('Credit: 0')) return false;
-    // Trigger Malleable S+L counterexample -> Clean Repair -> Proof Unlock -> Credit: 15
     document.getElementById('pkCeMal')?.click();
     document.getElementById('pkCleanRepair')?.click();
     document.getElementById('pkProofUnlock')?.click();
     const badgeAfter = document.getElementById('pkCreditBadge')?.textContent || '';
-    return badgeAfter.includes('Credit: 15');
+    if (!badgeAfter.includes('Credit: 15')) return false;
+
+    // 2. Live .wasm 8-opcode VM buttons (prog1=42, prog2=184, zero_fuel=OutOfFuel)
+    document.getElementById('pkVmProg1')?.click();
+    if (!(document.getElementById('pkVmStatus')?.textContent || '').includes('42')) return false;
+    document.getElementById('pkVmProg2')?.click();
+    if (!(document.getElementById('pkVmStatus')?.textContent || '').includes('184')) return false;
+    document.getElementById('pkVmZeroFuel')?.click();
+    if (!(document.getElementById('pkVmStatus')?.textContent || '').includes('OutOfFuel')) return false;
+    document.getElementById('pkVmProg1')?.click();
+
+    // 3. Live .wasm Kernel #8 Refuto Vacuity-Cheat Trap (v01, v02, v03, clean)
+    document.getElementById('pkK8V01')?.click();
+    if (!(document.getElementById('pkK8Status')?.textContent || '').includes('refuted_triv_true_pos')) return false;
+    document.getElementById('pkK8V02')?.click();
+    if (!(document.getElementById('pkK8Status')?.textContent || '').includes('refuted_triv_false_neg')) return false;
+    document.getElementById('pkK8V03')?.click();
+    if (!(document.getElementById('pkK8Status')?.textContent || '').includes('refuted_padoa_underconstrained')) return false;
+    document.getElementById('pkK8Clean')?.click();
+    if (!(document.getElementById('pkK8Status')?.textContent || '').includes('PASS_REFUTO_CLEAN')) return false;
+
+    // 4. Live .wasm Offline Portable Mastery Receipt generate + verify + tamper reject
+    document.getElementById('pkRcptGen')?.click();
+    const rcptText = document.getElementById('pkRcptJson')?.textContent || '';
+    if (!rcptText.includes('proofdojo_mastery_receipt.v1')) return false;
+    document.getElementById('pkRcptVerify')?.click();
+    if (!(document.getElementById('pkRcptStatus')?.textContent || '').includes('VALID')) return false;
+    document.getElementById('pkRcptTamper')?.click();
+    if (!(document.getElementById('pkRcptStatus')?.textContent || '').includes('REJECTED')) return false;
+    document.getElementById('pkRcptVerify')?.click();
+    return (document.getElementById('pkRcptStatus')?.textContent || '').includes('VALID');
   })()`);
 
   for (const vp of VIEWPORTS) {
@@ -218,6 +266,13 @@ try {
         labTabCount: document.querySelectorAll('#labTabs button').length,
         theme: document.documentElement.getAttribute('data-theme')
       }))()`);
+      if (screenshotsDir && (vp.name === 'desktop' || vp.name === 'mobile')) {
+        const shot = await send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(
+          path.join(screenshotsDir, `proofdojo_lab14_${vp.name}_${theme}.png`),
+          Buffer.from(shot.data, 'base64')
+        );
+      }
       checks.push({
         viewport: `${vp.width}x${vp.height}`,
         theme,
@@ -243,7 +298,14 @@ try {
 }
 
 const allMatrixPassed = checks.length === 6 && checks.every((c) => c.passed);
-const wasmOk = Boolean(wasmAudit && wasmAudit.wasm_live_verified && wasmAudit.all_passed);
+const wasmOk = Boolean(
+  wasmAudit &&
+  wasmAudit.wasm_live_verified &&
+  wasmAudit.all_passed &&
+  wasmAudit.vm_ok &&
+  wasmAudit.refuto_k8_ok &&
+  wasmAudit.mastery_receipt_ok
+);
 const allPassed =
   allMatrixPassed &&
   consoleErrors.length === 0 &&
@@ -253,7 +315,7 @@ const allPassed =
   wasmOk;
 
 const receipt = {
-  schema: 'proofdojo_chrome_cdp_qa.v2',
+  schema: 'proofdojo_chrome_cdp_qa.v3',
   version: '1.0.0',
   passed: allPassed,
   html_path: 'assets/proofdojo_interactive_lab.html',

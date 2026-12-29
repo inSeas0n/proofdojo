@@ -203,9 +203,10 @@ def _run_c11_mutant(root: Path, case: MutantCase) -> dict[str, Any]:
         cmd = (
             f"set -euo pipefail; "
             f"trap 'rm -f {bin_path}' EXIT; "
-            f"clang -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined "
+            f"clang-18 -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer "
             f"'{wsl_src}' -o '{bin_path}'; "
-            f"ASAN_OPTIONS=detect_leaks=0 '{bin_path}' --self-test"
+            f"ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:halt_on_error=1 "
+            f"UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 '{bin_path}' --self-test"
         )
         res = subprocess.run(
             ["wsl", "-e", "bash", "-lc", cmd],
@@ -214,7 +215,7 @@ def _run_c11_mutant(root: Path, case: MutantCase) -> dict[str, Any]:
             check=False,
             timeout=90,
         )
-        caught = res.returncode != 0
+        caught = (res.returncode != 0) and (case.token in (res.stdout + res.stderr))
         return {
             "case_id": case.case_id,
             "category": case.category,

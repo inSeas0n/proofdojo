@@ -1,6 +1,6 @@
 --- a/c_sandbox/pcek_sandbox.c
 +++ b/c_sandbox/pcek_sandbox.c
-@@ -351,9 +351,9 @@ static SeccompProbeResult run_seccomp_bpf_probe(void) {
+@@ -711,9 +711,9 @@ static LiveTripleJailAudit run_live_triple_jail_vm_audit(void) {
              BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA)),
              /* 3: Load syscall number */
              BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (uint32_t)offsetof(struct seccomp_data, nr)),

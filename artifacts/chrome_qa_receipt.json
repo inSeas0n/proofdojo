@@ -1,10 +1,10 @@
 {
-  "schema": "proofdojo_chrome_cdp_qa.v2",
+  "schema": "proofdojo_chrome_cdp_qa.v3",
   "version": "1.0.0",
   "passed": true,
   "html_path": "assets/proofdojo_interactive_lab.html",
-  "html_sha256": "642137d4cdc71cebbece25602d2fac34131ec620fbc21e0a6ec66a364340ccf4",
-  "html_bytes": 240157,
+  "html_sha256": "0e3c5030b0a5288a52d49838179b6f627e43be60e21f091d007c373fc06d366e",
+  "html_bytes": 270890,
   "external_http_urls": 0,
   "matrix": "6/6",
   "console_errors": 0,
@@ -14,9 +14,9 @@
   "wasm_live_verified": true,
   "wasm_audit": {
     "wasm_live_verified": true,
-    "wasm_bytes": 43539,
-    "wasm_sha256": "f284e822b17d4cae7cc741a95f70c0f15dba4031b7e3539be52ef0cb26efde5f",
-    "exports_count": 17,
+    "wasm_bytes": 58607,
+    "wasm_sha256": "63f84a35b92fda99616d5b5ee14bc40acfdde4146a3a88cfc8aefa40e30337f9",
+    "exports_count": 25,
     "sha256_ok": true,
     "ed25519_ok": true,
     "tlog_ok": true,
@@ -27,6 +27,21 @@
     "fsrs_next_1200_7000_18000": 1849,
     "scenarios_passed": 16,
     "scenarios_total": 16,
+    "vm_ok": true,
+    "vm_prog1_val": 42,
+    "vm_prog1_steps": 10,
+    "vm_prog2_val": 184,
+    "vm_prog2_steps": 8,
+    "vm_zero_fuel_status": "OutOfFuel",
+    "refuto_k8_ok": true,
+    "refuto_k8_verdicts": {
+      "v01": "refuted_triv_true_pos",
+      "v02": "refuted_triv_false_neg",
+      "v03": "refuted_padoa_underconstrained",
+      "clean": "PASS_REFUTO_CLEAN"
+    },
+    "mastery_receipt_ok": true,
+    "mastery_receipt_sample": "{\"schema\":\"proofdojo_mastery_receipt.v1\",\"learner_id\":\"learner-cdp\",\"completed_labs_mask\":16383,\"counterexample_witness_hash\":104729,\"fsrs_stability_bps\":1849,\"wasm_sha256_prefix\":\"63f84a35b92fda99\",\"k8_traps_caught\":7,\"domain_tag_hex\":\"0x03\",\"receipt_sha256\":\"2f0673f81753b13429849d06c523a52f78627a4e78f805b0c2941d9d9544627f\",\"merkle_leaf_sha256\":\"a534ec5e885402b4f859471466e3b80c5f4b8b832dec237fad66739a96f388ed\"}",
     "all_passed": true
   },
   "checks": [

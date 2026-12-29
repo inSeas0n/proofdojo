@@ -1661,6 +1661,316 @@ def canonical_pcek_bundle() -> PcekBundle:
 
 
 # ---------------------------------------------------------------------------
+# 4i. Pillar 53 Wave-94 Extensions: 8-Opcode VM, RFC 6962 Merkle, RFC 8032 Ed25519,
+#     OS Triple-Jail, Palomar 8/8 & Offline Portable Mastery Receipt
+# ---------------------------------------------------------------------------
+
+PCEK_P25519 = (1 << 255) - 19
+PCEK_ED25519_L = (1 << 252) + 27742317777372353535851937790883648493
+PCEK_ED25519_D = 37095705934669439343138083508754565189542113879843219016388785533085940283555
+PCEK_ED25519_BX = 15112221349535400772501151409588531511454012693041857206046113283949847762202
+PCEK_ED25519_BY = 46316835694926478169428394003475163141307993866256225615783033603165251855960
+PCEK_U64_MOD = 1 << 64
+PCEK_VM_MAX_STACK = 64
+
+PCEK_CANONICAL_PROG1: tuple[tuple[str, int], ...] = (
+    ("push", 7),
+    ("push", 6),
+    ("mul", 0),
+    ("push", 11),
+    ("add", 0),
+    ("dup", 0),
+    ("xor", 0),
+    ("push", 42),
+    ("add", 0),
+    ("halt", 0),
+)
+
+PCEK_CANONICAL_PROG2: tuple[tuple[str, int], ...] = (
+    ("push", 100),
+    ("push", 37),
+    ("sub", 0),
+    ("push", 3),
+    ("mul", 0),
+    ("push", 5),
+    ("xor", 0),
+    ("halt", 0),
+)
+
+
+def pcek_on_ed25519_curve(x: int, y: int) -> bool:
+    x2 = (x * x) % PCEK_P25519
+    y2 = (y * y) % PCEK_P25519
+    lhs = (y2 - x2) % PCEK_P25519
+    rhs = (1 + PCEK_ED25519_D * ((x2 * y2) % PCEK_P25519)) % PCEK_P25519
+    return lhs == rhs
+
+
+def pcek_ed25519_strict_admit(y: int, s: int) -> bool:
+    return (0 <= y < PCEK_P25519) and (0 <= s < PCEK_ED25519_L)
+
+
+def pcek_merkle_leaf_hash(payload: bytes) -> bytes:
+    return hashlib.sha256(b"\x00" + payload).digest()
+
+
+def pcek_merkle_node_hash(left: bytes, right: bytes) -> bytes:
+    return hashlib.sha256(b"\x01" + left + right).digest()
+
+
+def pcek_verify_merkle_inclusion(
+    leaf_payload: bytes, proof: list[tuple[bool, bytes]], root: bytes
+) -> bool:
+    cur = pcek_merkle_leaf_hash(leaf_payload)
+    for is_left, sibling in proof:
+        cur = pcek_merkle_node_hash(sibling, cur) if is_left else pcek_merkle_node_hash(cur, sibling)
+    return cur == root
+
+
+def pcek_vm_exec_ops(
+    ops: tuple[tuple[str, int], ...], fuel: int
+) -> tuple[str, int, int]:
+    """Deterministic 8-opcode fuel-bounded stack VM bit-exact with Lean/Rust/WASM/C11."""
+    stack: list[int] = []
+    pc = 0
+    rem = fuel
+    steps = 0
+    while True:
+        if rem <= 0:
+            return ("OutOfFuel", 0, steps)
+        rem -= 1
+        if pc >= len(ops):
+            return ("InvalidPc", 0, steps)
+        op, imm = ops[pc]
+        if op == "push":
+            if len(stack) >= PCEK_VM_MAX_STACK:
+                return ("StackOverflow", 0, steps)
+            stack.append(imm % PCEK_U64_MOD)
+        elif op == "add":
+            if len(stack) < 2:
+                return ("StackUnderflow", 0, steps)
+            b = stack.pop()
+            a = stack.pop()
+            stack.append((a + b) % PCEK_U64_MOD)
+        elif op == "sub":
+            if len(stack) < 2:
+                return ("StackUnderflow", 0, steps)
+            b = stack.pop()
+            a = stack.pop()
+            stack.append((a - b) % PCEK_U64_MOD)
+        elif op == "mul":
+            if len(stack) < 2:
+                return ("StackUnderflow", 0, steps)
+            b = stack.pop()
+            a = stack.pop()
+            stack.append((a * b) % PCEK_U64_MOD)
+        elif op == "xor":
+            if len(stack) < 2:
+                return ("StackUnderflow", 0, steps)
+            b = stack.pop()
+            a = stack.pop()
+            stack.append((a % PCEK_U64_MOD) ^ (b % PCEK_U64_MOD))
+        elif op == "dup":
+            if len(stack) < 1:
+                return ("StackUnderflow", 0, steps)
+            if len(stack) >= PCEK_VM_MAX_STACK:
+                return ("StackOverflow", 0, steps)
+            stack.append(stack[-1])
+        elif op == "swap":
+            if len(stack) < 2:
+                return ("StackUnderflow", 0, steps)
+            stack[-1], stack[-2] = stack[-2], stack[-1]
+        elif op == "halt":
+            if len(stack) < 1:
+                return ("StackUnderflow", 0, steps)
+            return ("Ok", stack[-1], steps + 1)
+        else:
+            return ("InvalidOpcode", 0, steps)
+        pc += 1
+        steps += 1
+
+
+def pcek_os_triple_jail_admit(
+    base: PcekOsSandboxState, landlock_fs_restricted: bool, sealed_code_mmap_read_only: bool
+) -> bool:
+    return (
+        pcek_os_sandbox_admit(base)
+        and bool(landlock_fs_restricted)
+        and bool(sealed_code_mmap_read_only)
+    )
+
+
+def pcek_oss_palomar8_admit(
+    base: PcekOssPalomar7State, k8_refuto_vacuity_count: int
+) -> bool:
+    return pcek_oss_palomar7_admit(base) and (k8_refuto_vacuity_count == 0)
+
+
+MASTERY_RECEIPT_SCHEMA = "proofdojo_mastery_receipt.v1"
+MASTERY_DOMAIN_TAG = b"\x03"
+MASTERY_DOMAIN_PREFIX = b"PCEK_MASTERY_V1\0"
+
+
+def _is_valid_learner_id(learner_id: Any) -> bool:
+    if not isinstance(learner_id, str) or not (1 <= len(learner_id) <= 64):
+        return False
+    return all((0x21 <= ord(ch) <= 0x7E) and ch not in ('|', '"', '\\') for ch in learner_id)
+
+
+def _is_valid_lower_hex(val: Any, length: int) -> bool:
+    return (
+        isinstance(val, str)
+        and len(val) == length
+        and all(ch in "0123456789abcdef" for ch in val)
+    )
+
+
+def _compute_mastery_commitments(
+    learner_id: str,
+    completed_labs_mask: int,
+    counterexample_witness_hash: int,
+    fsrs_stability_bps: int,
+    wasm_sha256_prefix: str,
+    k8_traps_caught: int,
+) -> tuple[str, str]:
+    payload = (
+        f"proofdojo_mastery_v1|{learner_id}|{completed_labs_mask}|"
+        f"{counterexample_witness_hash}|{fsrs_stability_bps}|"
+        f"{wasm_sha256_prefix}|{k8_traps_caught}"
+    ).encode()
+    receipt_digest = hashlib.sha256(MASTERY_DOMAIN_TAG + MASTERY_DOMAIN_PREFIX + payload).digest()
+    merkle_leaf = hashlib.sha256(b"\x00" + receipt_digest).digest()
+    return receipt_digest.hex(), merkle_leaf.hex()
+
+
+def generate_mastery_receipt(
+    learner_id: str,
+    completed_labs_mask: int,
+    counterexample_witness_hash: int,
+    fsrs_stability_bps: int,
+    wasm_sha256_prefix: str,
+    k8_traps_caught: int,
+) -> dict[str, Any]:
+    """Generate a portable mastery receipt bit-exact with `pcek_core::mastery` and `.wasm`."""
+    if not _is_valid_learner_id(learner_id):
+        raise ValueError("Invalid learner_id")
+    if not (1 <= completed_labs_mask <= 0x3FFF):
+        raise ValueError("completed_labs_mask out of 14-bit range [1..0x3FFF]")
+    if counterexample_witness_hash <= 0:
+        raise ValueError("counterexample_witness_hash must be > 0")
+    if not (100 <= fsrs_stability_bps <= 365_000):
+        raise ValueError("fsrs_stability_bps out of range [100..365000]")
+    if not _is_valid_lower_hex(wasm_sha256_prefix, 16):
+        raise ValueError("wasm_sha256_prefix must be 16 lowercase hex chars")
+    if not (0 <= k8_traps_caught <= 7):
+        raise ValueError("k8_traps_caught out of 3-bit range [0..7]")
+
+    receipt_sha256, merkle_leaf_sha256 = _compute_mastery_commitments(
+        learner_id,
+        completed_labs_mask,
+        counterexample_witness_hash,
+        fsrs_stability_bps,
+        wasm_sha256_prefix,
+        k8_traps_caught,
+    )
+    return {
+        "schema": MASTERY_RECEIPT_SCHEMA,
+        "learner_id": learner_id,
+        "completed_labs_mask": completed_labs_mask,
+        "counterexample_witness_hash": counterexample_witness_hash,
+        "fsrs_stability_bps": fsrs_stability_bps,
+        "wasm_sha256_prefix": wasm_sha256_prefix,
+        "k8_traps_caught": k8_traps_caught,
+        "domain_tag_hex": "0x03",
+        "receipt_sha256": receipt_sha256,
+        "merkle_leaf_sha256": merkle_leaf_sha256,
+    }
+
+
+def verify_mastery_receipt(receipt: dict[str, Any]) -> dict[str, Any]:
+    """Verify an offline portable mastery receipt bit-exact with `pcek_core::mastery` and `.wasm`."""
+    expected_keys = {
+        "schema",
+        "learner_id",
+        "completed_labs_mask",
+        "counterexample_witness_hash",
+        "fsrs_stability_bps",
+        "wasm_sha256_prefix",
+        "k8_traps_caught",
+        "domain_tag_hex",
+        "receipt_sha256",
+        "merkle_leaf_sha256",
+    }
+    errors: list[str] = []
+    if not isinstance(receipt, dict):
+        return {"valid": False, "errors": ["Receipt must be a JSON object"]}
+    missing = sorted(expected_keys - set(receipt.keys()))
+    extra = sorted(set(receipt.keys()) - expected_keys)
+    if missing:
+        errors.append(f"Missing fields: {missing}")
+    if extra:
+        errors.append(f"Unexpected fields: {extra}")
+    if errors:
+        return {"valid": False, "errors": errors}
+
+    if receipt["schema"] != MASTERY_RECEIPT_SCHEMA:
+        errors.append(f"Invalid schema: {receipt['schema']!r}")
+    if receipt["domain_tag_hex"] != "0x03":
+        errors.append(f"Invalid domain_tag_hex: {receipt['domain_tag_hex']!r}")
+    if not _is_valid_learner_id(receipt["learner_id"]):
+        errors.append("Invalid learner_id")
+
+    def _check_int(field: str, lo: int, hi: int) -> int | None:
+        v = receipt[field]
+        if isinstance(v, bool) or not isinstance(v, int) or not (lo <= v <= hi):
+            errors.append(f"Invalid {field}: {v!r}")
+            return None
+        return v
+
+    labs_mask = _check_int("completed_labs_mask", 1, 0x3FFF)
+    ce_hash = _check_int("counterexample_witness_hash", 1, 0xFFFF_FFFF)
+    fsrs_bps = _check_int("fsrs_stability_bps", 100, 365_000)
+    k8_traps = _check_int("k8_traps_caught", 0, 7)
+
+    if not _is_valid_lower_hex(receipt["wasm_sha256_prefix"], 16):
+        errors.append("Invalid wasm_sha256_prefix")
+    if not _is_valid_lower_hex(receipt["receipt_sha256"], 64):
+        errors.append("Invalid receipt_sha256 format")
+    if not _is_valid_lower_hex(receipt["merkle_leaf_sha256"], 64):
+        errors.append("Invalid merkle_leaf_sha256 format")
+
+    if errors or labs_mask is None or ce_hash is None or fsrs_bps is None or k8_traps is None:
+        return {"valid": False, "errors": errors}
+
+    exp_rcpt, exp_leaf = _compute_mastery_commitments(
+        str(receipt["learner_id"]),
+        labs_mask,
+        ce_hash,
+        fsrs_bps,
+        str(receipt["wasm_sha256_prefix"]),
+        k8_traps,
+    )
+    if receipt["receipt_sha256"] != exp_rcpt:
+        errors.append("receipt_sha256 mismatch (tampered payload or digest)")
+    if receipt["merkle_leaf_sha256"] != exp_leaf:
+        errors.append("merkle_leaf_sha256 mismatch (tampered RFC 6962 leaf commitment)")
+
+    return {
+        "valid": len(errors) == 0,
+        "schema": receipt["schema"],
+        "learner_id": receipt["learner_id"],
+        "completed_labs_mask": labs_mask,
+        "completed_labs_count": labs_mask.bit_count(),
+        "k8_traps_caught": k8_traps,
+        "fsrs_stability_bps": fsrs_bps,
+        "wasm_sha256_prefix": receipt["wasm_sha256_prefix"],
+        "receipt_sha256": receipt["receipt_sha256"],
+        "merkle_leaf_sha256": receipt["merkle_leaf_sha256"],
+        "errors": errors,
+    }
+
+
+# ---------------------------------------------------------------------------
 # 5. Canonical 6-Pillar Curriculum & Live Exploit Lab Registry
 # ---------------------------------------------------------------------------
 
@@ -2706,6 +3016,68 @@ def evaluate_golden_payload(payload: str) -> bool:
             ),
         )
         return pcek_bundle_admit(bundle)
+    if kind == "pcek_vm":
+        prog = PCEK_CANONICAL_PROG1 if parts[1] == "prog1" else PCEK_CANONICAL_PROG2
+        status, val, steps = pcek_vm_exec_ops(prog, int(parts[2]))
+        return status == "Ok" and val == int(parts[3]) and steps == int(parts[4])
+    if kind == "pcek_merkle":
+        leaf0 = parts[1].encode("utf-8")
+        leaf1 = parts[2].encode("utf-8")
+        idx = int(parts[3])
+        probe = parts[4].encode("utf-8")
+        h0 = pcek_merkle_leaf_hash(leaf0)
+        h1 = pcek_merkle_leaf_hash(leaf1)
+        root = pcek_merkle_node_hash(h0, h1)
+        proof = [(False, h1)] if idx == 0 else [(True, h0)]
+        return pcek_verify_merkle_inclusion(probe, proof, root)
+    if kind == "pcek_ed25519":
+        mode = parts[1]
+        if mode == "basepoint":
+            return pcek_on_ed25519_curve(PCEK_ED25519_BX, PCEK_ED25519_BY) and pcek_ed25519_strict_admit(
+                PCEK_ED25519_BY, int(parts[2])
+            )
+        if mode == "malleable_s":
+            return pcek_ed25519_strict_admit(PCEK_ED25519_BY, PCEK_ED25519_L)
+        if mode == "offcurve":
+            return pcek_on_ed25519_curve(int(parts[2]), int(parts[3]))
+        raise ValueError(f"Unsupported pcek_ed25519 mode: {mode!r}")
+    if kind == "pcek_triplejail":
+        base_os = PcekOsSandboxState(
+            seals=int(parts[1]),
+            parent_cap_mask=int(parts[2]),
+            child_cap_mask=int(parts[3]),
+            requested_cap_mask=int(parts[4]),
+            no_new_privs=_parse_bool(parts[5]),
+            seccomp_enabled=_parse_bool(parts[6]),
+            denied_syscalls_blocked=_parse_bool(parts[7]),
+            sealed_write_denied=_parse_bool(parts[8]),
+        )
+        return pcek_os_triple_jail_admit(base_os, _parse_bool(parts[9]), _parse_bool(parts[10]))
+    if kind == "pcek_palomar8":
+        base_oss = PcekOssPalomar7State(
+            k1_to_5_passed=int(parts[1]),
+            k6_smuggled_count=int(parts[2]),
+            k7_init_hits=int(parts[3]),
+            k7_trust_critical_violations=int(parts[4]),
+            dual_tcb_bps=int(parts[5]),
+            mutants_caught=int(parts[6]),
+            mutants_total=int(parts[7]),
+            external_deps=int(parts[8]),
+        )
+        return pcek_oss_palomar8_admit(base_oss, int(parts[9]))
+    if kind == "pcek_master_vm":
+        prog = PCEK_CANONICAL_PROG1 if parts[1] == "prog1" else PCEK_CANONICAL_PROG2
+        status, val, _steps = pcek_vm_exec_ops(prog, int(parts[2]))
+        canon = canonical_pcek_bundle()
+        return (
+            pcek_bundle_admit(canon)
+            and pcek_os_triple_jail_admit(canon.os, True, True)
+            and pcek_oss_palomar8_admit(canon.oss, 0)
+            and pcek_on_ed25519_curve(PCEK_ED25519_BX, PCEK_ED25519_BY)
+            and pcek_ed25519_strict_admit(PCEK_ED25519_BY, 42)
+            and status == "Ok"
+            and val == int(parts[3])
+        )
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 

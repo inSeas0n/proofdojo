@@ -28,10 +28,12 @@ def test_pcek_pillar53_vendor_pin_and_dual_tcb_under_5pct() -> None:
     pin = json.loads((ROOT / "artifacts" / "constellation_core_pin.json").read_text("utf-8"))
     assert pin["version"] == "4.1.0"
     assert pin["tag"] == "v4.1.0"
-    assert pin["source_commit"] == "7e181410cd5c1fbc7593efaebffc550bdf40d2a5"
+    assert pin["source_commit"] == "0861eced3813b57571c3e260a5342b8484fa847b"
     assert pin["pillars_count"] == 53
-    assert pin["bytes"] == 1862491
-    assert pin["sha256"] == "fb5c407b738ab9291078619e7762ac58ad79c81db5e910fa3162d0876b3927f8"
+    assert pin["theorems_count"] == 1879
+    assert pin["bytes"] == 1961002
+    assert pin["lines"] == 44543
+    assert pin["sha256"] == "40780c45c19c9930c0e72e6e70afbeead9d9e6884c8c8aabda7968a9b0c7f886"
     assert "ConstellationCore.ProofCarryingExecKernel" in pin["pillars_consumed"]
 
     vendor_raw = (ROOT / pin["vendored_path"]).read_bytes()
@@ -92,13 +94,28 @@ def test_pcek_4way_parity_receipt_and_live_check() -> None:
     assert receipt["pearson_r"] == 1.0
     assert receipt["mismatch_count"] == 0
     assert receipt["v1_cases_matched_4way"] == 8
+    assert receipt["four_way_cases_matched"] == 15
     assert receipt["bundle_cases_matched_4runtime"] == 16
-    assert len(receipt["accept_cases"]) == 4
-    assert len(receipt["reject_cases"]) == 4
+    assert len(receipt["accept_cases"]) == 7
+    assert len(receipt["reject_cases"]) == 8
     assert receipt["diffo_check7_mutation_control"]["token"] == "FAIL_PARITY_MISMATCH"
     assert receipt["wsl2_c11_sandbox"]["memfd_seals_0xf_ok"] is True
+    assert receipt["wsl2_c11_sandbox"]["sealed_ftruncate_denied"] is True
+    assert receipt["wsl2_c11_sandbox"]["sealed_add_seals_denied"] is True
+    assert receipt["wsl2_c11_sandbox"]["sealed_mmap_ro_ok"] is True
+    assert receipt["wsl2_c11_sandbox"]["landlock_restricted"] is True
+    assert receipt["wsl2_c11_sandbox"]["landlock_hostname_denied"] is True
     assert receipt["wsl2_c11_sandbox"]["socket_denied_eperm"] is True
-    assert receipt["wasm_runtime"]["bytes"] == 43539
+    assert receipt["wsl2_c11_sandbox"]["ptrace_denied_eperm"] is True
+    assert receipt["wsl2_c11_sandbox"]["os_triple_jail_admit_live"] is True
+    assert receipt["wsl2_c11_sandbox"]["vm_prog1_val"] == 42
+    assert receipt["wsl2_c11_sandbox"]["vm_prog2_val"] == 184
+    assert receipt["wsl2_c11_sandbox"]["vm_zero_fuel_out_of_fuel"] is True
+    assert receipt["wasm_runtime"]["bytes"] == 58607
+    assert receipt["wasm_runtime"]["vm_prog1_val"] == 42
+    assert receipt["wasm_runtime"]["vm_prog2_val"] == 184
+    assert receipt["wasm_runtime"]["refuto_k8_all_verified"] is True
+    assert receipt["wasm_runtime"]["mastery_receipt_wasm_python_parity"] is True
 
     proc = subprocess.run(
         [sys.executable, "-B", str(ROOT / "scripts" / "verify_pcek_4way_parity.py"), "--check"],
@@ -146,6 +163,19 @@ def test_pcek_m13_to_m18_mutants_patches_and_live_check() -> None:
 
 
 def test_embedded_wasm_sync_and_chrome_cdp_live_qa() -> None:
+    wb_chk = subprocess.run(
+        [sys.executable, "-B", str(ROOT / "scripts" / "build_wasm_workbench.py"), "--check"],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert wb_chk.returncode == 0, wb_chk.stdout + wb_chk.stderr
+    wb_meta = json.loads(wb_chk.stdout)
+    assert wb_meta["synced"] is True
+    assert wb_meta["bytes"] == 58607
+    assert wb_meta["exports_count"] == 25
+
     embed_chk = subprocess.run(
         [sys.executable, "-B", str(ROOT / "scripts" / "embed_pcek_wasm.py"), "--check"],
         cwd=str(ROOT),
@@ -156,7 +186,7 @@ def test_embedded_wasm_sync_and_chrome_cdp_live_qa() -> None:
     assert embed_chk.returncode == 0, embed_chk.stdout + embed_chk.stderr
     embed_meta = json.loads(embed_chk.stdout)
     assert embed_meta["synced"] is True
-    assert embed_meta["wasm_bytes"] == 43539
+    assert embed_meta["wasm_bytes"] == 58607
 
     html_txt = (ROOT / "assets" / "proofdojo_interactive_lab.html").read_text("utf-8")
     assert not re.search(r"https?://", html_txt, flags=re.IGNORECASE)
@@ -172,6 +202,42 @@ def test_embedded_wasm_sync_and_chrome_cdp_live_qa() -> None:
     assert qa_receipt["wasm_audit"]["teaching_credit_before_ce"] == 0
     assert qa_receipt["wasm_audit"]["teaching_credit_after_ce"] == 15
     assert qa_receipt["wasm_audit"]["scenarios_passed"] == 16
+    assert qa_receipt["wasm_audit"]["vm_ok"] is True
+    assert qa_receipt["wasm_audit"]["vm_prog1_val"] == 42
+    assert qa_receipt["wasm_audit"]["vm_prog2_val"] == 184
+    assert qa_receipt["wasm_audit"]["vm_zero_fuel_status"] == "OutOfFuel"
+    assert qa_receipt["wasm_audit"]["refuto_k8_ok"] is True
+    assert qa_receipt["wasm_audit"]["mastery_receipt_ok"] is True
+
+    # Cross-check browser .wasm mastery receipt bit-exact with CLI verify-receipt
+    sample_rcpt = qa_receipt["wasm_audit"]["mastery_receipt_sample"]
+    env = {"PYTHONPATH": str(ROOT / "src"), "PYTHONUTF8": "1", "CUDA_VISIBLE_DEVICES": "-1"}
+    ok_cli = subprocess.run(
+        [sys.executable, "-B", "-m", "proofdojo.cli", "verify-receipt", "--json", sample_rcpt],
+        cwd=str(ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert ok_cli.returncode == 0, ok_cli.stdout + ok_cli.stderr
+    bad_cli = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "proofdojo.cli",
+            "verify-receipt",
+            "--json",
+            sample_rcpt.replace("1849", "1850"),
+        ],
+        cwd=str(ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad_cli.returncode == 1
 
     cdp_chk = subprocess.run(
         ["node", str(ROOT / "scripts" / "qa_workbench_cdp.mjs"), "--check"],
@@ -193,6 +259,7 @@ def test_zero_host_path_volatile_or_internal_wave_leaks_in_receipts() -> None:
 
     for rel in (
         "artifacts/constellation_core_pin.json",
+        "artifacts/wasm_kernel_pin.json",
         "artifacts/pcek_4way_parity_receipt.json",
         "artifacts/pcek_mutant_receipt.json",
         "artifacts/chrome_qa_receipt.json",

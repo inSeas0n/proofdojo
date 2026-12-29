@@ -15,6 +15,7 @@ from proofdojo.engine import (
     compute_zpd_frontier,
     run_lab_exploit_demo,
     verify_golden_parity,
+    verify_mastery_receipt,
 )
 
 
@@ -68,6 +69,24 @@ def _cmd_verify_parity(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_verify_receipt(args: argparse.Namespace) -> int:
+    if args.file:
+        raw = Path(args.file).read_text(encoding="utf-8")
+    elif args.json_str is not None:
+        raw = args.json_str
+    else:
+        raw = sys.stdin.read()
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        report = {"valid": False, "errors": [f"Malformed JSON: {exc}"]}
+        print(json.dumps(report, indent=2))
+        return 1
+    report = verify_mastery_receipt(parsed)
+    print(json.dumps(report, indent=2))
+    return 0 if report["valid"] else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="proofdojo",
@@ -88,6 +107,14 @@ def main(argv: list[str] | None = None) -> int:
     p_par = sub.add_parser("verify-parity", help="Run C3/A Diffo parity check vs Lean golden vectors.")
     p_par.add_argument("--golden", default=None, help="Optional path to golden_vectors.json.")
     p_par.set_defaults(func=_cmd_verify_parity)
+
+    p_rcpt = sub.add_parser(
+        "verify-receipt",
+        help="Verify an offline portable cryptographic ProofDojo mastery receipt JSON.",
+    )
+    p_rcpt.add_argument("--file", default=None, help="Path to mastery receipt JSON file.")
+    p_rcpt.add_argument("--json", dest="json_str", default=None, help="Inline mastery receipt JSON string.")
+    p_rcpt.set_defaults(func=_cmd_verify_receipt)
 
     ns = parser.parse_args(argv)
     return int(ns.func(ns))

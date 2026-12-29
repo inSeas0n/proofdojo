@@ -261,7 +261,7 @@ import ProofDojo
 #print axioms ProofDojo.NonVacuity.nonvac_pcek_lab14
 #print axioms ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all
 
--- Lab 14: Proof-Carrying Execution Kernel Pillar 53 (24 theorems)
+-- Lab 14: Proof-Carrying Execution Kernel Pillar 53 (37 theorems)
 #print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_cap_attenuation_non_amplifying_bridge
 #print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_sandbox_admit_sound_bridge
 #print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_sandbox_rejects_unsealed_bridge
@@ -286,6 +286,19 @@ import ProofDojo
 #print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_bundle_pedagogy_mastery_coupled_sound_bridge
 #print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_trusted_release_admit_sound_bridge
 #print axioms ProofDojo.Labs.ProofCarryingExecKernel.nonvac_lab14_pcek_bundle_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_basepoint_on_curve_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_identity_on_curve_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_strict_admit_rejects_malleable_s_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog1_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog2_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_zero_fuel_out_of_fuel_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_triple_jail_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_oss_palomar8_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_six_pillar_master_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_nonvacuous_canonical_bridge
 
 -- BugInjection H13 Disproofs & 6 Non-Separability Pillar Ablations (10 theorems)
 #print axioms ProofDojo.BugInjection.h13_pcek_clean_rejects

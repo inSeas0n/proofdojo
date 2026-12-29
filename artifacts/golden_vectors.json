@@ -184,5 +184,21 @@
 {"id": "pcek-12-reject-teaching-no-ce", "label": "pcek_bundle", "expected": false, "params": "pcek_bundle|15|7|5|5|true|true|true|true|64|32|true|true|true|true|true|true|10|16|12|4|1|3|0|true|true|0|1|true|7|7|8|1200|1849|7000|18000|true|false|104729|1|2|false|1|3|7200|5000|8500|15|20|5|0|0|0|340|20|20|0"},
 {"id": "pcek-13-reject-teaching-proof-leaked", "label": "pcek_bundle", "expected": false, "params": "pcek_bundle|15|7|5|5|true|true|true|true|64|32|true|true|true|true|true|true|10|16|12|4|1|3|0|true|true|0|1|true|7|7|8|1200|1849|7000|18000|true|true|104729|1|2|true|1|3|7200|5000|8500|15|20|5|0|0|0|340|20|20|0"},
 {"id": "pcek-14-reject-oss-k6-smuggle", "label": "pcek_bundle", "expected": false, "params": "pcek_bundle|15|7|5|5|true|true|true|true|64|32|true|true|true|true|true|true|10|16|12|4|1|3|0|true|true|0|1|true|7|7|8|1200|1849|7000|18000|true|true|104729|1|2|false|1|3|7200|5000|8500|15|20|5|1|0|0|340|20|20|0"},
-{"id": "pcek-15-reject-oss-tcb-bloat", "label": "pcek_bundle", "expected": false, "params": "pcek_bundle|15|7|5|5|true|true|true|true|64|32|true|true|true|true|true|true|10|16|12|4|1|3|0|true|true|0|1|true|7|7|8|1200|1849|7000|18000|true|true|104729|1|2|false|1|3|7200|5000|8500|15|20|5|0|0|0|501|20|20|0"}
+{"id": "pcek-15-reject-oss-tcb-bloat", "label": "pcek_bundle", "expected": false, "params": "pcek_bundle|15|7|5|5|true|true|true|true|64|32|true|true|true|true|true|true|10|16|12|4|1|3|0|true|true|0|1|true|7|7|8|1200|1849|7000|18000|true|true|104729|1|2|false|1|3|7200|5000|8500|15|20|5|0|0|0|501|20|20|0"},
+{"id": "pcek-vm-01-accept-prog1-42", "label": "pcek_vm_cases", "expected": true, "params": "pcek_vm|prog1|32|42|10"},
+{"id": "pcek-vm-02-accept-prog2-184", "label": "pcek_vm_cases", "expected": true, "params": "pcek_vm|prog2|32|184|8"},
+{"id": "pcek-vm-03-reject-zero-fuel", "label": "pcek_vm_cases", "expected": false, "params": "pcek_vm|prog1|0|42|10"},
+{"id": "pcek-vm-04-reject-low-fuel-prog2", "label": "pcek_vm_cases", "expected": false, "params": "pcek_vm|prog2|3|184|8"},
+{"id": "pcek-merkle-01-accept-leaf0", "label": "pcek_merkle_ed25519", "expected": true, "params": "pcek_merkle|abc|def|0|abc"},
+{"id": "pcek-merkle-02-accept-leaf1", "label": "pcek_merkle_ed25519", "expected": true, "params": "pcek_merkle|abc|def|1|def"},
+{"id": "pcek-merkle-03-reject-tamper", "label": "pcek_merkle_ed25519", "expected": false, "params": "pcek_merkle|abc|def|0|abd"},
+{"id": "pcek-ed25519-01-accept-basepoint", "label": "pcek_merkle_ed25519", "expected": true, "params": "pcek_ed25519|basepoint|42"},
+{"id": "pcek-ed25519-02-reject-malleable-s", "label": "pcek_merkle_ed25519", "expected": false, "params": "pcek_ed25519|malleable_s|L"},
+{"id": "pcek-ed25519-03-reject-offcurve", "label": "pcek_merkle_ed25519", "expected": false, "params": "pcek_ed25519|offcurve|1|2"},
+{"id": "pcek-tj-01-accept-canonical", "label": "pcek_triplejail_palomar8", "expected": true, "params": "pcek_triplejail|15|7|5|5|true|true|true|true|true|true"},
+{"id": "pcek-tj-02-reject-no-landlock", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_triplejail|15|7|5|5|true|true|true|true|false|true"},
+{"id": "pcek-tj-03-reject-rw-mmap", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_triplejail|15|7|5|5|true|true|true|true|true|false"},
+{"id": "pcek-p8-01-accept-canonical", "label": "pcek_triplejail_palomar8", "expected": true, "params": "pcek_palomar8|5|0|0|0|340|20|20|0|0"},
+{"id": "pcek-p8-02-reject-k8-vacuity", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_palomar8|5|0|0|0|340|20|20|0|1"},
+{"id": "pcek-master-01-reject-vm-zero-fuel", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_master_vm|prog1|0|42"}
 ]

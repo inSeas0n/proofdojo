@@ -261,7 +261,20 @@
     "ProofDojo.BugInjection.h13_pcek_ablation_4_learning_missing_prereq",
     "ProofDojo.BugInjection.h13_pcek_ablation_5_teaching_skip_counterexample",
     "ProofDojo.BugInjection.h13_pcek_ablation_6_oss_k6_smuggle",
-    "ProofDojo.NonVacuity.nonvac_pcek_lab14"
+    "ProofDojo.NonVacuity.nonvac_pcek_lab14",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_basepoint_on_curve_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_identity_on_curve_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_ed25519_strict_admit_rejects_malleable_s_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog1_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_canonical_prog2_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_zero_fuel_out_of_fuel_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_triple_jail_sound_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_oss_palomar8_admit_sound_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_six_pillar_master_sound_bridge",
+    "ProofDojo.Labs.ProofCarryingExecKernel.pcek_nonvacuous_canonical_bridge"
   ],
   "permitted_axioms": [
     "propext"
@@ -272,9 +285,9 @@
   "challenge_file": "lean/Challenge.lean",
   "comparator_hash": "ee76261819e0e4e9a15d2ac853aa6331c81acdf24226779318e488f4072c2579",
   "file_sha256": {
-    "lean/Challenge.lean": "def9e479ca540de78f062756504abb9307c5ec0fdb0531ad4431458cc5091e13",
+    "lean/Challenge.lean": "de5de68f9800e08420f91e636d21c4f509b694038960692d2876fce091106751",
     "lean/EmitGarFyGoldenVectors.lean": "f80593ea705afdab3b8931ccbcc20bbcaf7571ef3f07319b83fb22292d61d9fa",
-    "lean/EmitGoldenVectors.lean": "8ab7b1e9b62039c3cdc27f08dd73f145bbf44395133de57f35a922305827da73",
+    "lean/EmitGoldenVectors.lean": "b9af3c904c706dae9aacfc54074a4fb0888bac7a0fc535d1646bc859b2989e6c",
     "lean/ProofDojo.lean": "0e57897360e29ce93352ce9db6e2b67346fa914670fd599765e9108c12fa8a55",
     "lean/ProofDojo/BugInjection/All.lean": "b3c2f80bb7364e1fb51a030bf181ace8fd86a1709e8dd484d88bcbef4b0d9223",
     "lean/ProofDojo/BugInjection/PcekH13.lean": "55b5726d152c229b345661ca52c03f7eea8067ce6efdadc4854f9d2fecaa1a8e",
@@ -288,7 +301,7 @@
     "lean/ProofDojo/Labs/OsEbpfAlu32Lab.lean": "f086aa7458a3832af3da6e91d7646c95ab3e1c905b5121ececbf709b17ca1fb2",
     "lean/ProofDojo/Labs/OsLandlockLab.lean": "5812e22355270423541ac74c07d0f973ffa3d762cf1f960f48c60b855fc7de5a",
     "lean/ProofDojo/Labs/OsRealmWasiLab.lean": "bf034528c985c4a4f43374bdd408d7ecc186341bf62619b251bb2367de21e576",
-    "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean": "daf6bbb7e77f1c890f868a0379701dbfa92e6abd4ded4518994b6a08880a9c2f",
+    "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean": "042ce99ce87022f2ee340ad7af88ff3f1c00a828c6a856b2e306ea1fa95caa94",
     "lean/ProofDojo/Labs/RealCodeCvePedagogyLab.lean": "1f8fd2cbbaac56e445a2ea847e8755219760fda140862a45155b215fce4bb7cb",
     "lean/ProofDojo/Labs/VeriWorldControlLab.lean": "ad12b35a01d7381d29b321b2d45afdfa72e428c2f567f4d78d3605ca68c0d7ad",
     "lean/ProofDojo/NonVacuity.lean": "75d60939db560604c9d77786ff1a0d3740dd491c6e22e9feaef53688628d316c",
@@ -298,8 +311,8 @@
     "lean/ProofDojo/Spec/HoistedSpec.lean": "587e5a0352527f50e5973c317c24ee5960c17ff28ffc4ae70bf76092f1f42ad4",
     "lean/ProofDojo/Spec/SecuritySpec.lean": "814830bdf886f2563d3df5f1835081c5f66771d5f4049eef3b9522ff17fa5ceb",
     "lean/Vendor.lean": "4ea48e6a110664787da475b9a309d9d1df5efa23be9458bb91bee089c1d9fd12",
-    "lean/Vendor/ConstellationCoreSingle.lean": "fb5c407b738ab9291078619e7762ac58ad79c81db5e910fa3162d0876b3927f8",
-    "lean/VerifyAxioms.lean": "8d2e82df4d2df0e93e6cf68a2d268b8bf635550c831389b99161ccb584e27f42",
+    "lean/Vendor/ConstellationCoreSingle.lean": "40780c45c19c9930c0e72e6e70afbeead9d9e6884c8c8aabda7968a9b0c7f886",
+    "lean/VerifyAxioms.lean": "4003d7cd1ba7f24f4d1c5d3096c8faf8aabbc09eb9bf3787c458f2aac4575f71",
     "lean/lake-manifest.json": "49dd73520a9cb0229e5a418d9112ee2c5b91d891113e30094d1db3f7276f97c7",
     "lean/lakefile.toml": "6854a3942c85d2e73963491d2d7116771ad0f8b6bc599bfb16ab0299c45543ac",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e"
@@ -316,8 +329,8 @@
     "kernels_skipped": [
       "lean4lean:incompatible_olean_header_v4.37.0"
     ],
-    "paranoid_theorems_checked": 259,
-    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound; strictly <= {propext}: 147 zero-axiom [] and 112 [propext] across all 259 Challenge.lean theorems spanning Pedagogy/ZPD, all 14 unified labs including GAR+Reflected FY, Lab 10 VeriWorldControl, Lab 11 DecentCoopProofPool, Lab 12 CertMpcCdt, Lab 13 RealCodeCvePedagogy Pillar 52, and Lab 14 ProofCarryingExecKernel Pillar 53 consuming vendored 53-pillar ConstellationCore v4.1.0 with 0 new Spec LOC, BugInjection H1-H13, and NonVacuity); Palomar 7/7: 5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE (0 smuggled) + Kernel #7 PASS_KERNEL7_QED_LEAF (0 violations).",
+    "paranoid_theorems_checked": 272,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound; strictly <= {propext}: 157 zero-axiom [] and 115 [propext] across all 272 Challenge.lean theorems spanning Pedagogy/ZPD, all 14 unified labs including GAR+Reflected FY, Lab 10 VeriWorldControl, Lab 11 DecentCoopProofPool, Lab 12 CertMpcCdt, Lab 13 RealCodeCvePedagogy Pillar 52, and Lab 14 ProofCarryingExecKernel Pillar 53 with 8-opcode fuel-bounded VM, RFC 6962 Merkle, RFC 8032 Ed25519 curve/malleability, OS Triple-Jail, and Palomar 8/8 consuming vendored 53-pillar ConstellationCore v4.1.0 with 0 new Spec LOC, BugInjection H1-H13, and NonVacuity); Palomar 7/7 + standalone palomar-verify 8/8 (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 PASS_KERNEL7_QED_LEAF 0 violations + Kernel #8 Refuto 0 vacuous).",
     "verify_command": "agy-verify publish-audit --repo proofdojo --site-root \"\" --paranoid --palomar-ready --kernel67 --json"
   }
 }

@@ -264,10 +264,10 @@ def test_constellation_core_pin_matches_vendored_file() -> None:
     assert hashlib.sha256(raw).hexdigest() == pin["sha256"]
 
 
-def test_z3_22_law_receipt_and_dual_tcb_audit() -> None:
+def test_z3_24_law_receipt_and_dual_tcb_audit() -> None:
     z3_receipt = json.loads((ROOT / "artifacts" / "z3_proofdojo_receipts.json").read_text("utf-8"))
     assert z3_receipt["all_passed"] is True
-    assert z3_receipt["summary"]["laws_passed"] == 22
+    assert z3_receipt["summary"]["laws_passed"] == 24
     assert z3_receipt["summary"]["guards_necessary"] == z3_receipt["summary"]["guards_total"]
     assert z3_receipt["summary"]["implies_used"] == 0
 
@@ -282,3 +282,28 @@ def test_z3_22_law_receipt_and_dual_tcb_audit() -> None:
     assert tcb["passed"] is True
     assert tcb["anti_goodhart_vendor_excluded"] is True
     assert 0 < tcb["beta_audit_ex_vendor_pct"] <= 5.0
+
+
+def test_cli_verify_receipt_roundtrip_and_tamper_reject(tmp_path: Path, capsys) -> None:
+    from proofdojo.engine import generate_mastery_receipt
+
+    rcpt = generate_mastery_receipt(
+        learner_id="learner-unit",
+        completed_labs_mask=0x3FFF,
+        counterexample_witness_hash=104_729,
+        fsrs_stability_bps=1849,
+        wasm_sha256_prefix="63f84a35b92fda99",
+        k8_traps_caught=7,
+    )
+    fp = tmp_path / "receipt.json"
+    fp.write_text(json.dumps(rcpt, indent=2) + "\n", encoding="utf-8", newline="\n")
+    assert cli_main(["verify-receipt", "--file", str(fp)]) == 0
+    out_ok = json.loads(capsys.readouterr().out)
+    assert out_ok["valid"] is True
+    assert out_ok["completed_labs_count"] == 14
+
+    rcpt_bad = dict(rcpt)
+    rcpt_bad["k8_traps_caught"] = 6
+    assert cli_main(["verify-receipt", "--json", json.dumps(rcpt_bad)]) == 1
+    out_bad = json.loads(capsys.readouterr().out)
+    assert out_bad["valid"] is False

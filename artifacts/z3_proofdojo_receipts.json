@@ -5,10 +5,10 @@
   "cuda_visible_devices": "-1",
   "all_passed": true,
   "summary": {
-    "laws_passed": 22,
-    "laws_total": 22,
-    "guards_necessary": 85,
-    "guards_total": 85,
+    "laws_passed": 24,
+    "laws_total": 24,
+    "guards_necessary": 99,
+    "guards_total": 99,
     "implies_used": 0
   },
   "laws": [
@@ -695,6 +695,100 @@
         },
         {
           "guard": "wilson_hi_in_zpd",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD23",
+      "pillar": "OS",
+      "description": "Lab 14 PCEK: memfd 0xF + cap attenuation + Landlock + seccomp + RO mmap + canonical Ed25519 s < L + VM steps <= fuel",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 7,
+      "guards_total": 7,
+      "guard_details": [
+        {
+          "guard": "memfd_seals_0xf",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "cap_attenuated",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "landlock_fs_restricted",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "seccomp_bpf_enforced",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "sealed_code_ro_mmap",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "ed25519_s_canonical",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "vm_within_fuel",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD24",
+      "pillar": "OpenSource",
+      "description": "Lab 14 PCEK: Palomar 8/8 (K1-K5=5, K6=0, K7=0, K8 Refuto=0, Dual-TCB <= 500 bps) & Counterexample-Before-Proof zero-leak",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 7,
+      "guards_total": 7,
+      "guard_details": [
+        {
+          "guard": "palomar_k1_to_k5_passed",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "kernel6_zero_smuggled",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "kernel7_zero_violations",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "kernel8_refuto_zero_vacuity",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "dual_tcb_le_5pct",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "counterexample_before_proof",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_solution_leak",
           "drop_check": "sat",
           "necessary": true
         }

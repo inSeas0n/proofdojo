@@ -3,17 +3,20 @@
 
 Verifies bit-exact parity (`pearson_r == 1.0`, `0` mismatches) across 4 independent runtimes
 (plus Python engine cross-check):
-  1. Pure-Init Lean 4.37.0 (`artifacts/golden_vectors.json`: 8 `pcek_v1_cases` + 16 `pcek_bundle`)
+  1. Pure-Init Lean 4.37.0 (`artifacts/golden_vectors.json`: 8 `pcek_v1_cases`, 4 `pcek_vm_cases`,
+     3 `pcek_triplejail`, 16 `pcek_bundle`, plus `pcek_merkle_ed25519` & `pcek_palomar8`)
   2. Zero-crate Rust native (`pcek_cli --release --offline`, `#![forbid(unsafe_code)]`)
   3. Compiled WebAssembly (`pcek_wasm.wasm` executed live via Node.js `WebAssembly.instantiate`)
-  4. WSL2 Linux 6.18.58 C11 ASan+UBSan (`c_sandbox/pcek_sandbox.c` with `ASAN_OPTIONS=detect_leaks=0`)
+  4. WSL2 Linux 6.18.58 C11 ASan+UBSan (`c_sandbox/pcek_sandbox.c` running real sealed `memfd`
+     bytecode inside Landlock + `PR_SET_NO_NEW_PRIVS` + `seccomp-BPF` triple-jailed child)
 
-Includes explicit `accept_cases` and `reject_cases` checks plus an inline Diffo Check #7
-negative-control mutation test proving tampered verdicts fail closed with `FAIL_PARITY_MISMATCH`.
+Includes explicit `accept_cases` and `reject_cases` checks, live `.wasm` Refuto K8 & Portable
+Mastery Receipt cross-verification against Python `verify_mastery_receipt`, plus an inline Diffo
+Check #7 negative-control mutation test proving tampered verdicts fail closed with `FAIL_PARITY_MISMATCH`.
 
 Usage:
-    python scripts/verify_pcek_4way_parity.py          # Verify & write sanitized receipt
-    python scripts/verify_pcek_4way_parity.py --check  # Read-only verification against receipt
+    python -B scripts/verify_pcek_4way_parity.py          # Verify & write sanitized receipt
+    python -B scripts/verify_pcek_4way_parity.py --check  # Read-only verification against receipt
 """
 
 from __future__ import annotations
@@ -30,11 +33,12 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from proofdojo.engine import evaluate_golden_payload
+from proofdojo.engine import evaluate_golden_payload, verify_mastery_receipt
 
 NODE_WASM_RUNNER = r"""
 const fs = require('node:fs');
 const wasmPath = process.argv[1];
+const wasmShaPrefix = process.argv[2];
 const casesJson = fs.readFileSync(0, 'utf8');
 const cases = JSON.parse(casesJson);
 
@@ -74,9 +78,18 @@ function bytesToHex(bytes) {
     if (n !== 32) throw new Error('pcek_domain_sha256 returned ' + n);
     return bytesToHex(readOut(32));
   }
+  function readVmOutcome(status) {
+    const out = readOut(16);
+    const dv = new DataView(out.buffer, out.byteOffset, 16);
+    const val = Number(dv.getBigUint64(0, true));
+    const steps = dv.getUint32(8, true);
+    const st = dv.getUint32(12, true);
+    if (st !== status) throw new Error('VM status mismatch');
+    return { status: st, val, steps };
+  }
 
-  const v1Results = [];
-  for (const row of cases.v1_cases) {
+  const fourWayResults = [];
+  for (const row of cases.four_way_cases) {
     const parts = row.params.split('|');
     let actual = false;
     if (parts[0] === 'pcek_os') {
@@ -101,10 +114,31 @@ function bytesToHex(bytes) {
       const raw = wasmSha256Hex(data);
       const explicit = wasmSha256Hex(Buffer.concat([Buffer.from('PCEK_V1\0', 'utf8'), data]));
       actual = (dom === explicit) && (dom !== raw);
+    } else if (parts[0] === 'pcek_vm') {
+      const progId = parts[1] === 'prog1' ? 1 : 2;
+      const fuel = Number(parts[2]);
+      const st = ex.pcek_vm_exec_canonical(progId, fuel) >>> 0;
+      const res = readVmOutcome(st);
+      actual = (res.status === 0) && (res.val === Number(parts[3])) && (res.steps === Number(parts[4]));
+    } else if (parts[0] === 'pcek_triplejail') {
+      const flags =
+        (parts[5] === 'true' ? 1 : 0) |
+        (parts[6] === 'true' ? 2 : 0) |
+        (parts[7] === 'true' ? 4 : 0) |
+        (parts[8] === 'true' ? 8 : 0) |
+        (parts[9] === 'true' ? 16 : 0) |
+        (parts[10] === 'true' ? 32 : 0);
+      actual = (ex.pcek_os_triple_jail_admit(
+        Number(parts[1]),
+        Number(parts[2]),
+        Number(parts[3]),
+        Number(parts[4]),
+        flags
+      ) >>> 0) === 1;
     } else {
-      throw new Error('Unknown v1 case kind: ' + parts[0]);
+      throw new Error('Unknown 4-way case kind: ' + parts[0]);
     }
-    v1Results.push({ id: row.id, actual });
+    fourWayResults.push({ id: row.id, actual });
   }
 
   const bundleResults = [];
@@ -114,7 +148,7 @@ function bytesToHex(bytes) {
     bundleResults.push({ id: cases.bundle_ids[i], actual: r === 1 });
   }
 
-  // RFC 8032 Ed25519 live WASM check (TV1 + malleable reject + torsion reject)
+  // RFC 8032 Ed25519 live WASM check (TV1 + malleable reject)
   const tv1Pk = hexToBytes('d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a');
   const tv1Sig = hexToBytes('e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b');
   writeIn(new Uint8Array([...tv1Pk, ...tv1Sig]));
@@ -136,16 +170,46 @@ function bytesToHex(bytes) {
   writeIn(new Uint8Array([...tv1Pk, ...malSig]));
   const malMask = ex.pcek_ed25519_verify(0) >>> 0;
 
+  // Live 8-opcode VM checks
+  const vm1 = readVmOutcome(ex.pcek_vm_exec_canonical(1, 32) >>> 0);
+  const vm2 = readVmOutcome(ex.pcek_vm_exec_canonical(2, 32) >>> 0);
+  const vm0 = readVmOutcome(ex.pcek_vm_exec_canonical(1, 0) >>> 0);
+
+  // Live Refuto K8 checks
+  const k8V01 = ex.pcek_refuto_k8_status(0) >>> 0;
+  const k8V02 = ex.pcek_refuto_k8_status(1) >>> 0;
+  const k8V03 = ex.pcek_refuto_k8_status(2) >>> 0;
+  const k8Clean = ex.pcek_refuto_k8_status(3) >>> 0;
+
+  // Live Offline Portable Mastery Receipt generation & verify + tamper reject
+  const learnerBytes = Buffer.from('learner-parity', 'utf8');
+  const prefixBytes = Buffer.from(wasmShaPrefix, 'utf8');
+  writeIn(Buffer.concat([learnerBytes, prefixBytes]));
+  const rcptLen = ex.pcek_mastery_receipt_generate(learnerBytes.length, 0x3fff, 104729, 1849, 7) >>> 0;
+  const rcptJson = Buffer.from(readOut(rcptLen)).toString('utf8');
+  writeIn(Buffer.from(rcptJson, 'utf8'));
+  const rcptValid = (ex.pcek_mastery_receipt_verify(Buffer.byteLength(rcptJson, 'utf8')) >>> 0) === 1;
+  const tamperedJson = rcptJson.replace('1849', '1850');
+  writeIn(Buffer.from(tamperedJson, 'utf8'));
+  const rcptTamperRejected = (ex.pcek_mastery_receipt_verify(Buffer.byteLength(tamperedJson, 'utf8')) >>> 0) === 0;
+
   const fsrsNext = ex.pcek_fsrs_next_stability(1200, 7000, 18000) >>> 0;
   const ceBefore = ex.pcek_teaching_credit(0, 104729, 1, 2, 0, 1, 3, 7200, 5000, 8500, 15, 20) >>> 0;
   const ceAfter = ex.pcek_teaching_credit(1, 104729, 1, 2, 0, 1, 3, 7200, 5000, 8500, 15, 20) >>> 0;
 
   console.log(JSON.stringify({
     exports_count: Object.keys(ex).filter((k) => typeof ex[k] === 'function').length,
-    v1_results: v1Results,
+    four_way_results: fourWayResults,
     bundle_results: bundleResults,
     ed25519_tv1_verified: (tv1Mask & 1) === 1,
     ed25519_malleable_rejected: (malMask & 1) === 0 && (malMask & 2) === 0,
+    vm_prog1: vm1,
+    vm_prog2: vm2,
+    vm_zero_fuel_status: vm0.status,
+    refuto_k8_codes: { v01: k8V01, v02: k8V02, v03: k8V03, clean: k8Clean },
+    mastery_receipt_json: rcptJson,
+    mastery_receipt_valid: rcptValid,
+    mastery_receipt_tamper_rejected: rcptTamperRejected,
     fsrs_next_1200_7000_18000: fsrsNext,
     teaching_credit_before_ce: ceBefore,
     teaching_credit_after_ce: (ceAfter & 0x80000000) !== 0 ? (ceAfter & 0x7fffffff) : 0,
@@ -191,12 +255,12 @@ def _compare_verdicts(
     return mismatches
 
 
-def _run_diffo_check7_mutation_control(lean_v1_expected: dict[str, bool]) -> dict[str, Any]:
+def _run_diffo_check7_mutation_control(lean_expected: dict[str, bool]) -> dict[str, Any]:
     """Inline Diffo Check #7: flip one expected verdict and verify fail-closed detection."""
-    tampered = dict(lean_v1_expected)
+    tampered = dict(lean_expected)
     first_id = next(iter(tampered))
     tampered[first_id] = not tampered[first_id]
-    mismatches = _compare_verdicts(tampered, lean_v1_expected, "diffo_mutation_control")
+    mismatches = _compare_verdicts(tampered, lean_expected, "diffo_mutation_control")
     detected = (len(mismatches) == 1) and (mismatches[0]["id"] == first_id)
     token = "FAIL_PARITY_MISMATCH" if detected else "FAIL_SILENT_PASS_MIRAGE"
     if not detected:
@@ -210,7 +274,7 @@ def _run_diffo_check7_mutation_control(lean_v1_expected: dict[str, bool]) -> dic
 
 
 def _run_rust_native(
-    root: Path, v1_rows: list[dict[str, Any]]
+    root: Path, four_way_rows: list[dict[str, Any]]
 ) -> tuple[dict[str, bool], dict[str, bool], dict[str, Any]]:
     env = _base_env()
     kernel_dir = root / "rust_kernel"
@@ -240,16 +304,26 @@ def _run_rust_native(
         raise RuntimeError(f"pcek_cli selftest failed:\n{st_res.stdout}\n{st_res.stderr}")
     selftest = json.loads(st_res.stdout)
 
-    # Evaluate OS cases via stdin pipe to pcek_cli parity-check --stdin
-    os_rows = [r for r in v1_rows if str(r["params"]).startswith("pcek_os|")]
-    stdin_lines = "\n".join(
-        "os|" + str(r["params"]).split("|", 1)[1] for r in os_rows
-    ) + "\n"
+    # Evaluate OS, VM, and Triple-Jail cases via stdin pipe to pcek_cli parity-check --stdin
+    pipe_rows: list[dict[str, Any]] = []
+    pipe_lines: list[str] = []
+    for r in four_way_rows:
+        p = str(r["params"])
+        if p.startswith("pcek_os|"):
+            pipe_rows.append(r)
+            pipe_lines.append("os|" + p.split("|", 1)[1])
+        elif p.startswith("pcek_vm|"):
+            pipe_rows.append(r)
+            pipe_lines.append("vm|" + p.split("|", 1)[1])
+        elif p.startswith("pcek_triplejail|"):
+            pipe_rows.append(r)
+            pipe_lines.append("triplejail|" + p.split("|", 1)[1])
+
     pipe_res = subprocess.run(
         [str(cli_bin), "parity-check", "--stdin"],
         cwd=str(kernel_dir),
         env=env,
-        input=stdin_lines,
+        input="\n".join(pipe_lines) + "\n",
         capture_output=True,
         text=True,
         check=False,
@@ -257,11 +331,11 @@ def _run_rust_native(
     if pipe_res.returncode != 0:
         raise RuntimeError(f"pcek_cli parity-check --stdin failed:\n{pipe_res.stdout}\n{pipe_res.stderr}")
     pipe_data = json.loads(pipe_res.stdout)
-    v1_map: dict[str, bool] = {}
-    for row, got in zip(os_rows, pipe_data["results"], strict=True):
-        v1_map[row["id"]] = bool(got["actual"])
-    v1_map["pcek-sha-07-fips180-4-abc"] = bool(selftest["sha256_fips180_4"])
-    v1_map["pcek-sha-08-domain-pcek-v1-abc"] = bool(selftest["sha256_fips180_4"])
+    four_way_map: dict[str, bool] = {}
+    for row, got in zip(pipe_rows, pipe_data["results"], strict=True):
+        four_way_map[row["id"]] = bool(got["actual"])
+    four_way_map["pcek-sha-07-fips180-4-abc"] = bool(selftest["sha256_fips180_4"])
+    four_way_map["pcek-sha-08-domain-pcek-v1-abc"] = bool(selftest["sha256_fips180_4"])
 
     # Canonical 16-scenario bundle parity
     canon_res = subprocess.run(
@@ -276,11 +350,11 @@ def _run_rust_native(
         raise RuntimeError(f"pcek_cli parity-check failed:\n{canon_res.stdout}\n{canon_res.stderr}")
     canon_data = json.loads(canon_res.stdout)
     bundle_map = {item["id"]: bool(item["actual"]) for item in canon_data["scenarios"]}
-    return v1_map, bundle_map, selftest
+    return four_way_map, bundle_map, selftest
 
 
 def _run_wasm_node(
-    root: Path, v1_rows: list[dict[str, Any]], bundle_rows: list[dict[str, Any]]
+    root: Path, four_way_rows: list[dict[str, Any]], bundle_rows: list[dict[str, Any]]
 ) -> tuple[dict[str, bool], dict[str, bool], dict[str, Any]]:
     env = _base_env()
     build_script = root / "rust_kernel" / "build_wasm.py"
@@ -297,12 +371,13 @@ def _run_wasm_node(
     meta = json.loads(bres.stdout)
 
     wasm_path = root / "rust_kernel" / "target" / "wasm32-unknown-unknown" / "release" / "pcek_wasm.wasm"
+    wasm_sha = str(meta["sha256"])
     payload = {
-        "v1_cases": [{"id": r["id"], "params": r["params"]} for r in v1_rows],
+        "four_way_cases": [{"id": r["id"], "params": r["params"]} for r in four_way_rows],
         "bundle_ids": [r["id"] for r in bundle_rows],
     }
     nres = subprocess.run(
-        ["node", "-e", NODE_WASM_RUNNER, str(wasm_path)],
+        ["node", "-e", NODE_WASM_RUNNER, str(wasm_path), wasm_sha[:16]],
         cwd=str(root),
         env=env,
         input=json.dumps(payload),
@@ -313,19 +388,39 @@ def _run_wasm_node(
     if nres.returncode != 0:
         raise RuntimeError(f"Node WASM runner failed:\n{nres.stdout}\n{nres.stderr}")
     ndata = json.loads(nres.stdout)
-    v1_map = {r["id"]: bool(r["actual"]) for r in ndata["v1_results"]}
+    four_way_map = {r["id"]: bool(r["actual"]) for r in ndata["four_way_results"]}
     bundle_map = {r["id"]: bool(r["actual"]) for r in ndata["bundle_results"]}
+
+    # Cross-verify the .wasm-generated Mastery Receipt JSON bit-exact in Python!
+    py_rcpt_check = verify_mastery_receipt(json.loads(ndata["mastery_receipt_json"]))
+    py_tamper_check = verify_mastery_receipt(
+        json.loads(ndata["mastery_receipt_json"].replace("1849", "1850"))
+    )
+
     wasm_summary = {
         "bytes": int(meta["bytes"]),
-        "sha256": str(meta["sha256"]),
+        "sha256": wasm_sha,
         "exports_count": int(ndata["exports_count"]),
         "ed25519_tv1_verified": bool(ndata["ed25519_tv1_verified"]),
         "ed25519_malleable_rejected": bool(ndata["ed25519_malleable_rejected"]),
+        "vm_prog1_val": int(ndata["vm_prog1"]["val"]),
+        "vm_prog1_steps": int(ndata["vm_prog1"]["steps"]),
+        "vm_prog2_val": int(ndata["vm_prog2"]["val"]),
+        "vm_prog2_steps": int(ndata["vm_prog2"]["steps"]),
+        "vm_zero_fuel_out_of_fuel": int(ndata["vm_zero_fuel_status"]) == 1,
+        "refuto_k8_all_verified": ndata["refuto_k8_codes"]
+        == {"v01": 1, "v02": 2, "v03": 3, "clean": 0},
+        "mastery_receipt_wasm_python_parity": (
+            bool(ndata["mastery_receipt_valid"])
+            and bool(ndata["mastery_receipt_tamper_rejected"])
+            and bool(py_rcpt_check["valid"])
+            and not bool(py_tamper_check["valid"])
+        ),
         "fsrs_next_1200_7000_18000": int(ndata["fsrs_next_1200_7000_18000"]),
         "teaching_credit_before_ce": int(ndata["teaching_credit_before_ce"]),
         "teaching_credit_after_ce": int(ndata["teaching_credit_after_ce"]),
     }
-    return v1_map, bundle_map, wasm_summary
+    return four_way_map, bundle_map, wasm_summary
 
 
 def _run_wsl2_c11(root: Path) -> tuple[dict[str, bool], dict[str, Any]]:
@@ -335,10 +430,12 @@ def _run_wsl2_c11(root: Path) -> tuple[dict[str, bool], dict[str, Any]]:
     cmd = (
         f"set -euo pipefail; "
         f"trap 'rm -f {bin_path}' EXIT; "
-        f"clang -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined "
+        f"clang-18 -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer "
         f"'{wsl_src}' -o '{bin_path}'; "
-        f"ASAN_OPTIONS=detect_leaks=0 '{bin_path}' --self-test; "
-        f"ASAN_OPTIONS=detect_leaks=0 '{bin_path}' --eval-vectors"
+        f"ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:halt_on_error=1 "
+        f"UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 '{bin_path}' --self-test; "
+        f"ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:halt_on_error=1 "
+        f"UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 '{bin_path}' --eval-vectors"
     )
     res = subprocess.run(
         ["wsl", "-e", "bash", "-lc", cmd],
@@ -356,94 +453,131 @@ def _run_wsl2_c11(root: Path) -> tuple[dict[str, bool], dict[str, Any]]:
     eval_vec = json.loads(lines[-1])
     if not selftest.get("passed") or not eval_vec.get("passed"):
         raise RuntimeError(f"WSL2 C11 sandbox reported failure: {selftest} / {eval_vec}")
-    v1_map = {v["id"]: bool(v["actual"]) for v in eval_vec["vectors"]}
+    four_way_map = {v["id"]: bool(v["actual"]) for v in eval_vec["vectors"]}
     c11_summary = {
-        "compiler": "clang -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined",
+        "compiler": "clang-18 -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer",
         "asan_ubsan_clean": True,
+        "landlock_abi_version": int(selftest["landlock_abi_version"]),
         "memfd_seals_hex": selftest["memfd_seals_hex"],
         "memfd_seals_0xf_ok": bool(selftest["memfd_seals_0xf_ok"]),
         "sealed_write_denied": bool(selftest["sealed_write_denied"]),
+        "sealed_ftruncate_denied": bool(selftest["sealed_ftruncate_denied"]),
+        "sealed_add_seals_denied": bool(selftest["sealed_add_seals_denied"]),
+        "sealed_mmap_ro_ok": bool(selftest["sealed_mmap_ro_ok"]),
         "no_new_privs": bool(selftest["no_new_privs"]),
+        "landlock_restricted": bool(selftest["landlock_restricted"]),
+        "landlock_hostname_denied": bool(selftest["landlock_hostname_denied"]),
         "seccomp_enabled": bool(selftest["seccomp_enabled"]),
         "socket_denied_eperm": bool(selftest["socket_denied_eperm"]),
         "execve_denied_eperm": bool(selftest["execve_denied_eperm"]),
+        "ptrace_denied_eperm": bool(selftest["ptrace_denied_eperm"]),
         "os_sandbox_admit_live": bool(selftest["os_sandbox_admit_live"]),
+        "os_triple_jail_admit_live": bool(selftest["os_triple_jail_admit_live"]),
+        "vm_prog1_val": int(selftest["vm_prog1_val"]),
+        "vm_prog1_steps": int(selftest["vm_prog1_steps"]),
+        "vm_prog2_val": int(selftest["vm_prog2_val"]),
+        "vm_prog2_steps": int(selftest["vm_prog2_steps"]),
+        "vm_zero_fuel_out_of_fuel": bool(selftest["vm_zero_fuel_out_of_fuel"]),
         "sha256_nist_fips180_4": bool(selftest["sha256_nist_fips180_4"]),
         "payload_sha256": selftest["payload_sha256"],
         "payload_domain_sha256": selftest["payload_domain_sha256"],
     }
-    return v1_map, c11_summary
+    return four_way_map, c11_summary
 
 
 def build_parity_receipt(root: Path) -> dict[str, Any]:
     golden_path = root / "artifacts" / "golden_vectors.json"
     rows = json.loads(golden_path.read_text(encoding="utf-8"))
     v1_rows = [r for r in rows if r.get("label") == "pcek_v1_cases"]
+    vm_rows = [r for r in rows if r.get("label") == "pcek_vm_cases"]
+    tj_rows = [r for r in rows if str(r.get("params", "")).startswith("pcek_triplejail|")]
     bundle_rows = [r for r in rows if r.get("label") == "pcek_bundle"]
     if len(v1_rows) != 8:
         raise RuntimeError(f"Expected 8 pcek_v1_cases in golden_vectors.json, got {len(v1_rows)}")
+    if len(vm_rows) != 4:
+        raise RuntimeError(f"Expected 4 pcek_vm_cases in golden_vectors.json, got {len(vm_rows)}")
+    if len(tj_rows) != 3:
+        raise RuntimeError(f"Expected 3 pcek_triplejail rows in golden_vectors.json, got {len(tj_rows)}")
     if len(bundle_rows) != 16:
         raise RuntimeError(f"Expected 16 pcek_bundle rows in golden_vectors.json, got {len(bundle_rows)}")
 
-    lean_v1 = {r["id"]: bool(r["expected"]) for r in v1_rows}
+    four_way_rows = v1_rows + vm_rows + tj_rows
+    lean_four_way = {r["id"]: bool(r["expected"]) for r in four_way_rows}
     lean_bundle = {r["id"]: bool(r["expected"]) for r in bundle_rows}
 
-    accept_cases = [r["id"] for r in v1_rows if bool(r["expected"])]
-    reject_cases = [r["id"] for r in v1_rows if not bool(r["expected"])]
+    accept_cases = [r["id"] for r in four_way_rows if bool(r["expected"])]
+    reject_cases = [r["id"] for r in four_way_rows if not bool(r["expected"])]
     if not accept_cases or not reject_cases:
         raise RuntimeError("Both accept_cases and reject_cases must be non-empty")
 
     # Python engine evaluation
-    py_v1 = {r["id"]: evaluate_golden_payload(str(r["params"])) for r in v1_rows}
+    py_four_way = {r["id"]: evaluate_golden_payload(str(r["params"])) for r in four_way_rows}
     py_bundle = {r["id"]: evaluate_golden_payload(str(r["params"])) for r in bundle_rows}
 
     # Rust native, compiled .wasm (Node.js), and WSL2 C11 ASan+UBSan
-    rust_v1, rust_bundle, rust_selftest = _run_rust_native(root, v1_rows)
-    wasm_v1, wasm_bundle, wasm_summary = _run_wasm_node(root, v1_rows, bundle_rows)
-    c11_v1, c11_summary = _run_wsl2_c11(root)
+    rust_four_way, rust_bundle, rust_selftest = _run_rust_native(root, four_way_rows)
+    wasm_four_way, wasm_bundle, wasm_summary = _run_wasm_node(root, four_way_rows, bundle_rows)
+    c11_four_way, c11_summary = _run_wsl2_c11(root)
 
     mismatches: list[dict[str, Any]] = []
-    mismatches.extend(_compare_verdicts(lean_v1, py_v1, "python_v1"))
-    mismatches.extend(_compare_verdicts(lean_v1, rust_v1, "rust_native_v1"))
-    mismatches.extend(_compare_verdicts(lean_v1, wasm_v1, "wasm_node_v1"))
-    mismatches.extend(_compare_verdicts(lean_v1, c11_v1, "wsl2_c11_v1"))
+    mismatches.extend(_compare_verdicts(lean_four_way, py_four_way, "python_4way"))
+    mismatches.extend(_compare_verdicts(lean_four_way, rust_four_way, "rust_native_4way"))
+    mismatches.extend(_compare_verdicts(lean_four_way, wasm_four_way, "wasm_node_4way"))
+    mismatches.extend(_compare_verdicts(lean_four_way, c11_four_way, "wsl2_c11_4way"))
     mismatches.extend(_compare_verdicts(lean_bundle, py_bundle, "python_bundle"))
     mismatches.extend(_compare_verdicts(lean_bundle, rust_bundle, "rust_native_bundle"))
     mismatches.extend(_compare_verdicts(lean_bundle, wasm_bundle, "wasm_node_bundle"))
 
-    diffo_check7 = _run_diffo_check7_mutation_control(lean_v1)
+    diffo_check7 = _run_diffo_check7_mutation_control(lean_four_way)
 
-    total_v1 = len(v1_rows)
+    total_4way = len(four_way_rows)
     total_bundle = len(bundle_rows)
     all_ok = (
         len(mismatches) == 0
         and bool(rust_selftest["passed"])
         and wasm_summary["ed25519_tv1_verified"]
         and wasm_summary["ed25519_malleable_rejected"]
+        and wasm_summary["vm_prog1_val"] == 42
+        and wasm_summary["vm_prog1_steps"] == 10
+        and wasm_summary["vm_prog2_val"] == 184
+        and wasm_summary["vm_prog2_steps"] == 8
+        and wasm_summary["vm_zero_fuel_out_of_fuel"]
+        and wasm_summary["refuto_k8_all_verified"]
+        and wasm_summary["mastery_receipt_wasm_python_parity"]
         and wasm_summary["fsrs_next_1200_7000_18000"] == 1849
         and wasm_summary["teaching_credit_before_ce"] == 0
         and wasm_summary["teaching_credit_after_ce"] == 15
         and c11_summary["os_sandbox_admit_live"]
+        and c11_summary["os_triple_jail_admit_live"]
+        and c11_summary["vm_prog1_val"] == 42
+        and c11_summary["vm_prog1_steps"] == 10
+        and c11_summary["vm_prog2_val"] == 184
+        and c11_summary["vm_prog2_steps"] == 8
+        and c11_summary["vm_zero_fuel_out_of_fuel"]
         and diffo_check7["mismatch_detected"]
     )
 
     golden_sha = hashlib.sha256(golden_path.read_bytes()).hexdigest()
 
     return {
-        "schema": "proofdojo_pcek_4way_parity.v1",
+        "schema": "proofdojo_pcek_4way_parity.v2",
         "version": "1.0.0",
         "pillar": "ConstellationCore.ProofCarryingExecKernel",
         "runtimes": [
             "lean-4.37.0-pure-init",
             "rust-native-pcek-cli-zero-crate",
             "wasm32-pcek-wasm-node",
-            "wsl2-linux-c11-asan-ubsan",
+            "wsl2-linux-c11-triple-jail-asan-ubsan",
         ],
         "python_crosscheck_included": True,
         "golden_vectors_path": "artifacts/golden_vectors.json",
         "golden_vectors_sha256": golden_sha,
-        "v1_cases_total": total_v1,
-        "v1_cases_matched_4way": total_v1 if len(mismatches) == 0 else 0,
+        "v1_cases_total": len(v1_rows),
+        "vm_cases_total": len(vm_rows),
+        "triple_jail_cases_total": len(tj_rows),
+        "four_way_cases_total": total_4way,
+        "four_way_cases_matched": total_4way if len(mismatches) == 0 else 0,
+        "v1_cases_matched_4way": len(v1_rows) if len(mismatches) == 0 else 0,
         "bundle_cases_total": total_bundle,
         "bundle_cases_matched_4runtime": total_bundle if len(mismatches) == 0 else 0,
         "accept_cases": accept_cases,
@@ -461,6 +595,11 @@ def build_parity_receipt(root: Path) -> dict[str, Any]:
             "ed25519_neg_controls": bool(rust_selftest["ed25519_neg_controls"]),
             "tlog_c2sp_quorum": bool(rust_selftest["tlog_c2sp_quorum"]),
             "bundle_16_scenarios": bool(rust_selftest["bundle_16_scenarios"]),
+            "vm_8opcode": bool(rust_selftest["vm_8opcode"]),
+            "os_triple_jail": bool(rust_selftest["os_triple_jail"]),
+            "oss_palomar8": bool(rust_selftest["oss_palomar8"]),
+            "refuto_k8": bool(rust_selftest["refuto_k8"]),
+            "mastery_receipt": bool(rust_selftest["mastery_receipt"]),
             "passed": bool(rust_selftest["passed"]),
         },
         "wasm_runtime": wasm_summary,

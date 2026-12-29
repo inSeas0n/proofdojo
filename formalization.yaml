@@ -20,19 +20,22 @@ project:
     (11) DecentCoopProofPool Reciprocity & Sybil Invariance (H10, Pillar 49), (12) CertKernelMPC
     seL4 CDT + memfd 0xF + F_{M_61} SPDZ + FormalEcon VCG Escrow (H11, Pillar 48),
     (13) RealCodeCvePedagogy Anti-Peek + Outer-Fringe + Split-Conformal + Wilson ZPD + 5 Pillars
-    (H12, Pillar 52), and (14) ProofCarryingExecKernel memfd_seal 0xF + seccomp-BPF + domain
-    SHA-256 + RFC 8032 Ed25519 + C2SP TLog 3f+1/2f+1 + exact integer FSRS + Counterexample-Before-Proof
-    + Palomar 7/7 (H13, Pillar 53, 0 new Spec LOC).
-    Audits all 259 project-owned public theorems (147 zero-axiom [], 112 [propext]) in
-    `lean/VerifyAxioms.lean` and `lean/Challenge.lean`, enforces Palomar 7/7 (5/5 independent
-    Lean 4 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 QED_LEAF 0 violations),
+    (H12, Pillar 52), and (14) ProofCarryingExecKernel memfd_seal 0xF + Landlock + seccomp-BPF
+    triple-jail + 8-opcode fuel-bounded bytecode VM + domain SHA-256 + RFC 8032 Ed25519
+    curve/malleability + RFC 6962 Merkle + C2SP TLog 3f+1/2f+1 + exact integer FSRS +
+    Counterexample-Before-Proof + Refuto K8 vacuity trap + Offline Portable Mastery Receipts +
+    Palomar 8/8 (H13, Pillar 53, 0 new Spec LOC).
+    Audits all 272 project-owned public theorems (157 zero-axiom [], 115 [propext]) in
+    `lean/VerifyAxioms.lean` and `lean/Challenge.lean`, enforces Palomar 7/7 + standalone 8/8
+    (5/5 independent Lean 4 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7
+    QED_LEAF 0 violations + Kernel #8 Refuto 0 vacuous),
     proves 16 concrete non-vacuity inhabitants (`lean/ProofDojo/NonVacuity.lean`), refutes 26/26
-    failing kernel negative controls (`lean/neg/neg_*.lean`), verifies 22/22 Z3 laws (`PD01-PD22`,
-    85/85 necessary guards, 0 Implies), verifies 250/250 Lean-emitted golden vectors bit-for-bit
-    (186 in `golden_vectors.json` + 64 in `gar_fy_golden_vectors.json`, `r = 1.0`, 0 mismatches),
+    failing kernel negative controls (`lean/neg/neg_*.lean`), verifies 24/24 Z3 laws (`PD01-PD24`,
+    99/99 necessary guards, 0 Implies), verifies 266/266 Lean-emitted golden vectors bit-for-bit
+    (202 in `golden_vectors.json` + 64 in `gar_fy_golden_vectors.json`, `r = 1.0`, 0 mismatches),
     enforces 4-way bit-exact parity across Lean 4.37.0, zero-crate Rust native, compiled `.wasm`,
-    and WSL2 Linux 6.18.58 C11 ASan+UBSan, catches 18/18 isolated TemporaryDirectory() patch
-    mutants (`m01..m18`, `PASS_BUG_CAUGHT`, `live_repo_unchanged = true`), and ships a standalone
+    and triple-jailed WSL2 Linux 6.18.58 C11 ASan+UBSan, catches 18/18 isolated TemporaryDirectory()
+    patch mutants (`m01..m18`, `PASS_BUG_CAUGHT`, `live_repo_unchanged = true`), and ships a standalone
     zero-CDN 14-lab live-`.wasm` Socratic Proof Playground (`assets/proofdojo_interactive_lab.html`,
     Chrome CDP 6/6 QA 0 px overflow).
   authors:
@@ -63,7 +66,7 @@ sources:
     relationship: "builds-on"
     license: "MIT"
     author_endorsement: "none"
-    note: "Verbatim vendored 53-pillar shared canon (1,862,491 B, 34,989 stripped LOC, commit 7e181410cd5c1fbc7593efaebffc550bdf40d2a5, LF SHA-256 fb5c407b738ab9291078619e7762ac58ad79c81db5e910fa3162d0876b3927f8), excluded from the project-owned Tier-1 TCB denominator."
+    note: "Verbatim vendored 53-pillar shared canon (1,961,002 B, 44,543 lines, 36,288 stripped LOC, 1,879 theorems, commit 0861eced3813b57571c3e260a5342b8484fa847b, LF SHA-256 40780c45c19c9930c0e72e6e70afbeead9d9e6884c8c8aabda7968a9b0c7f886), excluded from the project-owned Tier-1 TCB denominator."
 
 related_formalizations:
   - id: "https://doi.org/10.5281/zenodo.25448872"
@@ -83,12 +86,13 @@ automation:
       framework: "Antigravity"
       tool_setup: >-
         Pure-Init Lean 4.37.0 Lake build (`lake_dir = "lean"`), `#guard_msgs` exact axiom
-        pinning across all 259 audited theorems, Kernel #6 `#trusted_closure` (`0` smuggled),
-        Kernel #7 `QED_LEAF` (`0` violations), 26/26 failing kernel negative controls, 22-law Z3
-        verifier (`PD01-PD22`, 85/85 necessary guards), 250-vector C3/A Diffo parity suite
-        (`r = 1.0`, Lean/Rust/WASM/C11/Python), 18/18 isolated TempDir patch mutants (`m01..m18`),
-        Anti-Goodhart Dual-TCB auditor (`2.7545% <= 5.0%` ex-vendor), Chrome CDP 6/6 live-`.wasm`
-        QA, and `agy-verify` 5-kernel replay
+        pinning across all 272 audited theorems, Kernel #6 `#trusted_closure` (`0` smuggled),
+        Kernel #7 `QED_LEAF` (`0` violations), Kernel #8 Refuto (`0` vacuous), 26/26 failing
+        kernel negative controls, 24-law Z3 verifier (`PD01-PD24`, 99/99 necessary guards),
+        266-vector C3/A Diffo parity suite (`r = 1.0`, Lean/Rust/WASM/C11/Python), 18/18 isolated
+        TempDir patch mutants (`m01..m18`), Anti-Goodhart Dual-TCB auditor (`2.5314% <= 5.0%`
+        ex-vendor), Chrome CDP 6/6 live-`.wasm` QA (VM + K8 Refuto + Mastery Receipt), and
+        `agy-verify` / `palomar-verify` 8-kernel replay
       cost:
         hardware: "CPU-only Lean 4.37.0 + Z3 + Rust/WASM + WSL2 C11 + Python 3 verification (0 B GPU)"
   notes: >-
@@ -104,12 +108,12 @@ status:
     Covers all 28 positive Pure-Init Lean 4.37.0 files under `lean/` (including `Challenge.lean`,
     `VerifyAxioms.lean`, `EmitGoldenVectors.lean`, `EmitGarFyGoldenVectors.lean`,
     `ProofDojo/NonVacuity.lean`, Pedagogy/ZPD, all 14 unified labs, and BugInjection H1-H13),
-    26 failing negative controls under `lean/neg/`, 22/22 Z3 laws, 250/250 C3/A Diffo golden
+    26 failing negative controls under `lean/neg/`, 24/24 Z3 laws, 266/266 C3/A Diffo golden
     vectors (4-way Lean/Rust/WASM/C11 + Python), 18/18 isolated TempDir patch mutants (`m01..m18`),
-    and standalone zero-CDN 14-lab live-`.wasm` HTML playground. All 259 project-owned public
-    theorems satisfy axiom ceiling strictly <= {propext} (147 zero-axiom [], 112 [propext],
-    0 Classical.choice, 0 Quot.sound, 0 sorryAx) and Palomar 7/7 (5/5 kernels + Kernel #6
-    PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 PASS_KERNEL7_QED_LEAF).
+    and standalone zero-CDN 14-lab live-`.wasm` HTML playground. All 272 project-owned public
+    theorems satisfy axiom ceiling strictly <= {propext} (157 zero-axiom [], 115 [propext],
+    0 Classical.choice, 0 Quot.sound, 0 sorryAx) and Palomar 7/7 + standalone 8/8 (5/5 kernels +
+    Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 PASS_KERNEL7_QED_LEAF + Kernel #8 Refuto 0 vacuous).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -194,6 +198,18 @@ status:
       file: "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean"
       sorry_count: 0
     - declaration: "ProofDojo.Labs.ProofCarryingExecKernel.pcek_trusted_release_admit_sound_bridge"
+      file: "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel_bridge"
+      file: "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_triple_jail_sound_bridge"
+      file: "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.ProofCarryingExecKernel.pcek_oss_palomar8_admit_sound_bridge"
+      file: "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean"
+      sorry_count: 0
+    - declaration: "ProofDojo.Labs.ProofCarryingExecKernel.pcek_six_pillar_master_sound_bridge"
       file: "lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean"
       sorry_count: 0
     - declaration: "ProofDojo.BugInjection.h13_pcek_disproof"
