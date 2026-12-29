@@ -1,0 +1,11 @@
+--- a/src/proofdojo/engine.py
++++ b/src/proofdojo/engine.py
+@@ -1014,7 +1014,7 @@
+ def coop_sybil_split_credit(reward_pool: int, denom: int, weights: tuple[int, ...] | list[int]) -> int:
+     if denom == 0:
+         return 0
+-    return sum((reward_pool * w) // denom for w in weights)
++    return sum((reward_pool * w + denom - 1) // denom for w in weights)
+ 
+ 
+ def buggy_coop_sybil_split_credit(

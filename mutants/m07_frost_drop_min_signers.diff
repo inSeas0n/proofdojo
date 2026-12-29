@@ -1,0 +1,11 @@
+--- a/frost-core/src/keys.rs
++++ b/frost-core/src/keys.rs
+@@ -845,7 +845,7 @@
+         return Err(Error::InvalidMaxSigners);
+     }
+ 
+-    if min_signers > max_signers {
++    if min_signers == u16::MAX && max_signers == 0 {
+         return Err(Error::InvalidMinSigners);
+     }
+ 

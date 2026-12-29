@@ -1,0 +1,12 @@
+--- a/c_harness/landlock_parity.c
++++ b/c_harness/landlock_parity.c
+@@ -56,7 +56,8 @@
+ 
+ /* Exact 16-bit Landlock capability transition model matching ProofDojo.Labs.OsLandlock */
+ static uint16_t landlock_abi_sanitize(uint16_t requested, uint16_t known_abi) {
+-    return (uint16_t)(requested & known_abi);
++    (void)known_abi;
++    return requested;
+ }
+ 
+ static uint16_t landlock_restrict_mask(uint16_t parent, uint16_t rule) {

@@ -1,0 +1,11 @@
+--- a/c_harness/landlock_parity.c
++++ b/c_harness/landlock_parity.c
+@@ -60,7 +60,7 @@
+ }
+ 
+ static uint16_t landlock_restrict_mask(uint16_t parent, uint16_t rule) {
+-    return (uint16_t)(parent & rule);
++    return (uint16_t)(parent | rule);
+ }
+ 
+ static bool landlock_mask_subset(uint16_t sub, uint16_t sup) {

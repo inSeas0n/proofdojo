@@ -1,0 +1,263 @@
+{
+  "schema_version": "1.0.0",
+  "project": "ProofDojo",
+  "project_version": "0.4.0",
+  "patch_cwd": ".",
+  "verifier_cwd": ".",
+  "timeout_sec": 300,
+  "copy_ignore": [
+    ".git",
+    ".lake",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pycache__",
+    "target",
+    "book",
+    "compat_tests",
+    "sqlx_storage",
+    "openmls_async_tests"
+  ],
+  "cases": [
+    {
+      "case_id": "M01",
+      "category": "C11_GAR_FY",
+      "mode": "fail_detect",
+      "patch": "mutants/m01_gar_fy_sorry_credit.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "fb25b3ed242fbf1a3944f7b4c36bcb41946054c001d4ba2aafef79a552d0447a",
+      "expected_tokens": [
+        "WITNESS_M01_GAR_SORRY_CREDIT"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M01",
+        "--token",
+        "WITNESS_M01_GAR_SORRY_CREDIT"
+      ]
+    },
+    {
+      "case_id": "M02",
+      "category": "C11_GAR_FY",
+      "mode": "fail_detect",
+      "patch": "mutants/m02_gar_fy_drop_reward_clamp.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "b9acd2e79d2fe036a8e25dc6d5717e464dbc6ca7b88d00c5ab655b575730029d",
+      "expected_tokens": [
+        "WITNESS_M02_GAR_DROP_CLAMP"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M02",
+        "--token",
+        "WITNESS_M02_GAR_DROP_CLAMP"
+      ]
+    },
+    {
+      "case_id": "M03",
+      "category": "C11_GAR_FY",
+      "mode": "fail_detect",
+      "patch": "mutants/m03_gar_fy_drop_reflection_term.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "c667ad1f4562cf949b5c60925f7c59e11893cde237d3acd32afc4dd1d8f62a2e",
+      "expected_tokens": [
+        "WITNESS_M03_FY_DROP_REFLECTION"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M03",
+        "--token",
+        "WITNESS_M03_FY_DROP_REFLECTION"
+      ]
+    },
+    {
+      "case_id": "M04",
+      "category": "C11_GAR_FY",
+      "mode": "fail_detect",
+      "patch": "mutants/m04_gar_fy_weaken_conformal_denom.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "8cdd380a44637249066397e8a8426d08ea894e00d05d6a971a372381cd7c65cf",
+      "expected_tokens": [
+        "WITNESS_M04_CONFORMAL_WEAK_DENOM"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M04",
+        "--token",
+        "WITNESS_M04_CONFORMAL_WEAK_DENOM"
+      ]
+    },
+    {
+      "case_id": "M05",
+      "category": "C11_LANDLOCK",
+      "mode": "fail_detect",
+      "patch": "mutants/m05_landlock_or_escalation.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "7fc93357f4499f028c3413b4bf919d755b4f6920c7429d146845a564594ac8c5",
+      "expected_tokens": [
+        "WITNESS_M05_LANDLOCK_OR_ESCALATION"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M05",
+        "--token",
+        "WITNESS_M05_LANDLOCK_OR_ESCALATION"
+      ]
+    },
+    {
+      "case_id": "M06",
+      "category": "C11_LANDLOCK",
+      "mode": "fail_detect",
+      "patch": "mutants/m06_landlock_skip_abi_sanitize.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "1a5c491f7df8269c45b2ccefd99191ec03bb8dfed87c17d22b2c55b029dd5ce0",
+      "expected_tokens": [
+        "WITNESS_M06_LANDLOCK_SKIP_ABI"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M06",
+        "--token",
+        "WITNESS_M06_LANDLOCK_SKIP_ABI"
+      ]
+    },
+    {
+      "case_id": "M07",
+      "category": "RUST_FROST",
+      "mode": "fail_detect",
+      "patch": "mutants/m07_frost_drop_min_signers.diff",
+      "patch_cwd": "third_party/frost",
+      "patch_sha256": "5f9a55a05eac7dfd250680fe152b2590ec09eae11f06b7d80a834fcb3f803cb7",
+      "expected_tokens": [
+        "WITNESS_M07_FROST_DROP_MIN_SIGNERS"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M07",
+        "--token",
+        "WITNESS_M07_FROST_DROP_MIN_SIGNERS"
+      ]
+    },
+    {
+      "case_id": "M08",
+      "category": "RUST_OPENMLS",
+      "mode": "fail_detect",
+      "patch": "mutants/m08_openmls_skip_epoch_check.diff",
+      "patch_cwd": "third_party/openmls",
+      "patch_sha256": "2c3670178aa1a9c01d0c7e8252c38244a5a180e8d20ee763bbb8766f5755d823",
+      "expected_tokens": [
+        "WITNESS_M08_OPENMLS_SKIP_EPOCH_CHECK"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M08",
+        "--token",
+        "WITNESS_M08_OPENMLS_SKIP_EPOCH_CHECK"
+      ]
+    },
+    {
+      "case_id": "M09",
+      "category": "PYTHON_SEED1",
+      "mode": "fail_detect",
+      "patch": "mutants/m09_coop_sybil_amplify.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "468d337e0ba5a4cbdb0be9b031d8ed0e33f3933fa15a01aaffe3d69faa75da0f",
+      "expected_tokens": [
+        "WITNESS_M9_COOP_SYBIL_AMPLIFY"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M09",
+        "--token",
+        "WITNESS_M9_COOP_SYBIL_AMPLIFY"
+      ]
+    },
+    {
+      "case_id": "M10",
+      "category": "PYTHON_SEED1",
+      "mode": "fail_detect",
+      "patch": "mutants/m10_coop_unverified_receipt.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "f55509fe1a1b3468a1e7793d453b54e7e4c59d1b5117d08e8579fac534ebd57d",
+      "expected_tokens": [
+        "WITNESS_M10_COOP_UNVERIFIED_RECEIPT"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M10",
+        "--token",
+        "WITNESS_M10_COOP_UNVERIFIED_RECEIPT"
+      ]
+    },
+    {
+      "case_id": "M11",
+      "category": "PYTHON_PEDAGOGY",
+      "mode": "fail_detect",
+      "patch": "mutants/m11_pedagogy_bypass_bug_gate.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "5cb19ef48866f29705e5353a6819a5eb4fc0719192e46b61efdde831ceeafa54",
+      "expected_tokens": [
+        "WITNESS_M11_PEDAGOGY_BYPASS_BUG"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M11",
+        "--token",
+        "WITNESS_M11_PEDAGOGY_BYPASS_BUG"
+      ]
+    },
+    {
+      "case_id": "M12",
+      "category": "PYTHON_RLVR",
+      "mode": "fail_detect",
+      "patch": "mutants/m12_rlvr_unkilled_mutant_credit.diff",
+      "patch_cwd": ".",
+      "patch_sha256": "51693591f87e4652db1f067fc33450f87645cc7148c0907029dafa83e89bb5a0",
+      "expected_tokens": [
+        "WITNESS_M12_RLVR_UNKILLED_MUTANT"
+      ],
+      "verifier_cwd": ".",
+      "verifier_cmd": [
+        "python",
+        "scripts/verify_mutant_case.py",
+        "--case",
+        "M12",
+        "--token",
+        "WITNESS_M12_RLVR_UNKILLED_MUTANT"
+      ]
+    }
+  ]
+}

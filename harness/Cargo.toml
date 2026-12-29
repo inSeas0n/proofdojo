@@ -1,0 +1,62 @@
+[workspace]
+
+[package]
+name = "proofdojo_realcode_harness"
+version = "0.4.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Safe #![forbid(unsafe_code)] Phase-2 real-code parity harness linking ZcashFoundation/frost (RFC 9591) and openmls/openmls (RFC 9420)."
+
+[dependencies]
+frost-core = { path = "../third_party/frost/frost-core", features = ["internals", "serialization"] }
+frost-ed25519 = { path = "../third_party/frost/frost-ed25519", features = ["serialization"] }
+openmls = { path = "../third_party/openmls/openmls" }
+openmls_rust_crypto = { path = "../third_party/openmls/openmls_rust_crypto" }
+openmls_memory_storage = { path = "../third_party/openmls/memory_storage" }
+openmls_basic_credential = { path = "../third_party/openmls/basic_credential", features = ["clonable"] }
+openmls_traits = { path = "../third_party/openmls/traits" }
+tls_codec = { version = "0.5", features = ["derive", "serde", "mls"] }
+rand_chacha = "0.3.1"
+rand_core = "0.6.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[patch.crates-io]
+frost-core = { path = "../third_party/frost/frost-core" }
+frost-ed25519 = { path = "../third_party/frost/frost-ed25519" }
+frost-rerandomized = { path = "../third_party/frost/frost-rerandomized" }
+openmls = { path = "../third_party/openmls/openmls" }
+openmls_traits = { path = "../third_party/openmls/traits" }
+openmls_rust_crypto = { path = "../third_party/openmls/openmls_rust_crypto" }
+openmls_memory_storage = { path = "../third_party/openmls/memory_storage" }
+openmls_basic_credential = { path = "../third_party/openmls/basic_credential" }
+openmls_serialization_helpers = { path = "../third_party/openmls/serialization_helpers" }
+
+[profile.test.package."*"]
+opt-level = 3
+
+[profile.test.package.frost-core]
+opt-level = 0
+debug = 0
+[profile.test.package.frost-ed25519]
+opt-level = 0
+debug = 0
+[profile.test.package.openmls]
+opt-level = 0
+debug = 0
+[profile.test.package.openmls_traits]
+opt-level = 0
+debug = 0
+[profile.test.package.openmls_rust_crypto]
+opt-level = 0
+debug = 0
+[profile.test.package.openmls_memory_storage]
+opt-level = 0
+debug = 0
+[profile.test.package.openmls_basic_credential]
+opt-level = 0
+debug = 0
+[profile.test.package.openmls_serialization_helpers]
+opt-level = 0
+debug = 0

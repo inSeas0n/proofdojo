@@ -4,6 +4,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 lean/.lake/
+/third_party/
 third_party/
+/harness/target/
+/c_harness/landlock_parity
 dist/
 *.egg-info/

@@ -1,0 +1,11 @@
+--- a/src/proofdojo/engine.py
++++ b/src/proofdojo/engine.py
+@@ -2073,7 +2073,7 @@
+             mutant_repaired=_parse_bool(parts[14]),
+             answer_not_leaked=_parse_bool(parts[15]),
+         )
+-        return rlvr_zpd_mastery_admit(l_state, t_state)
++        return buggy_rlvr_zpd_admit(l_state, t_state)
+     if kind == "vwc":
+         bundle = VeriWorldBundle(
+             os=VwcOsCapState(

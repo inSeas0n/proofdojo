@@ -1,0 +1,11 @@
+--- a/openmls/src/group/public_group/validation.rs
++++ b/openmls/src/group/public_group/validation.rs
+@@ -75,7 +75,7 @@
+                         message.epoch(),
+                         self.group_context().epoch()
+                     );
+-                    return Err(ValidationError::WrongEpoch);
++                    let _ = ValidationError::WrongEpoch;
+                 }
+             }
+         }

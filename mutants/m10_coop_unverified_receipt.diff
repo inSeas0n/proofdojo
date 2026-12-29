@@ -1,0 +1,11 @@
+--- a/src/proofdojo/engine.py
++++ b/src/proofdojo/engine.py
+@@ -2190,7 +2190,7 @@
+                 advisor_confidence=int(parts[42]),
+             ),
+         )
+-        return coop_super_convergence_admit(coop_bundle)
++        return buggy_coop_super_convergence_admit(coop_bundle)
+     if kind == "certmpc":
+         raw_nodes = parts[9]
+         cdt_nodes = (

@@ -1,0 +1,11 @@
+--- a/src/proofdojo/engine.py
++++ b/src/proofdojo/engine.py
+@@ -1976,7 +1976,7 @@
+     kind = parts[0]
+     if kind == "ped":
+         return award_mastery(
+-            _parse_bool(parts[1]), _parse_bool(parts[2]), int(parts[3]), int(parts[4])
++            _parse_bool(parts[1]), True, int(parts[3]), int(parts[4])
+         )
+     if kind == "zpd":
+         state = LearnerState(
