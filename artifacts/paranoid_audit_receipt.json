@@ -4,6 +4,7 @@
   "paranoid": true,
   "palomar_ready": true,
   "kernel67": true,
+  "check_git_hygiene": true,
   "check_ux": true,
   "kernels_passed": [
     "con-leche",
@@ -17,11 +18,9 @@
   "kernels_skipped": [
     "lean4lean:incompatible_olean_header_v4.37.0"
   ],
-  "repos_root": ".",
   "site_root": "",
   "include_staging": false,
   "online": false,
-  "duration_ms": 10495,
   "total_repos": 1,
   "failed_repos": 0,
   "repos": [
@@ -32,18 +31,20 @@
       "doi_synced": true,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 87,
+      "sha256_count": 145,
+      "git_hygiene_checked": true,
+      "git_hygiene_clean": true,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 9293,
-      "readme_max_para_words": 41,
-      "llms_txt_bytes": 2493,
+      "readme_bytes": 9234,
+      "readme_max_para_words": 38,
+      "llms_txt_bytes": 2303,
       "lean_lexical_clean": true,
-      "lean_total_files": 48,
-      "lean_pos_files": 26,
-      "lean_neg_files": 22,
-      "lean_pos_theorems": 2901,
-      "comparator_hash": "57e364769ba83e413c9a4c87348b76a8b2d8b9b671b876655d422a88bbec4393",
+      "lean_total_files": 54,
+      "lean_pos_files": 28,
+      "lean_neg_files": 26,
+      "lean_pos_theorems": 2995,
+      "comparator_hash": "ee76261819e0e4e9a15d2ac853aa6331c81acdf24226779318e488f4072c2579",
       "kernels_passed": [
         "con-leche",
         "con-ron",
@@ -57,11 +58,11 @@
         "lean4lean:incompatible_olean_header_v4.37.0"
       ],
       "paranoid_checked_files": 1,
-      "paranoid_theorems_checked": 224,
+      "paranoid_theorems_checked": 259,
       "palomar_ready": true,
       "kernel6_trusted_closure": {
         "status": "PASS_TRUSTED_CLOSURE",
-        "checked_targets": 224,
+        "checked_targets": 259,
         "smuggled_count": 0,
         "zero_writes": true
       },
@@ -71,9 +72,9 @@
         "advisor_non_interference": true,
         "phase1_pre_import_passed": true,
         "phase2_compiled_scanned": true,
-        "modules_scanned": 20,
-        "decls_scanned": 968,
-        "theorems_scanned": 322
+        "modules_scanned": 25,
+        "decls_scanned": 1036,
+        "theorems_scanned": 357
       },
       "palomar_7kernel_passed": true,
       "trust_profile": {
@@ -83,7 +84,7 @@
       },
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "0.4.0",
+      "version": "1.0.0",
       "violations": []
     }
   ],
