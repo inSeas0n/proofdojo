@@ -258,7 +258,12 @@ try {
       mobile: vp.width < 500,
     });
     for (const theme of THEMES) {
-      await evalJs(`document.documentElement.setAttribute('data-theme', '${theme}')`);
+      await evalJs(`(() => {
+        document.documentElement.setAttribute('data-theme', '${theme}');
+        const btn = document.getElementById('themeToggle');
+        if (btn) btn.textContent = '${theme}' === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+      })()`);
+      await evalJs('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))', true);
       const metrics = await evalJs(`(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,

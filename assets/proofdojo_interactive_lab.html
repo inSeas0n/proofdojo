@@ -112,7 +112,7 @@ button, select, input[type="number"] {
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 600;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  transition: border-color 0.15s, transform 0.1s;
 }
 .btn:hover { border-color: var(--accent); }
 .btn:active { transform: translateY(1px); }
@@ -146,7 +146,7 @@ button, select, input[type="number"] {
   cursor: pointer;
   min-width: 0;
   overflow-wrap: anywhere;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s;
 }
 .tab:hover { border-color: var(--accent); }
 .tab.active {
@@ -469,9 +469,9 @@ pre.trace {
         <span class="pill">v1.0.0</span>
         <span class="pill">Lean 4.37.0 Pure-Init</span>
         <span class="pill">Zero-Crate Rust .wasm</span>
-        <span class="pill">Palomar 7/7 · Kernel #6/#7</span>
+        <span class="pill">Palomar 8/8 · Kernel #6/#7/#8</span>
       </h1>
-      <p>Unified 14-Lab Socratic &amp; Live WebAssembly Proof Playground across all 6 Core Mission Pillars (Labs 1–14: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl, CoopProofPool, CertKernelMPC, RealCodeCve Pillar 52, and Live .wasm Proof-Carrying Exec Kernel Pillar 53) — bit-exact mirror of 259 Lean theorems, BugInjection H1–H13, and 250 Diffo golden vectors.</p>
+      <p>Unified 14-Lab Socratic &amp; Live WebAssembly Proof Playground across all 6 Core Mission Pillars (Labs 1–14: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl, CoopProofPool, CertKernelMPC, RealCodeCve Pillar 52, and Live .wasm Proof-Carrying Exec Kernel Pillar 53) — bit-exact mirror of 272 Lean theorems, BugInjection H1–H13, and 266 Diffo golden vectors.</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn" id="themeToggle" aria-label="Toggle light or dark theme">Switch to Light Theme</button>
@@ -487,7 +487,7 @@ pre.trace {
 
   <footer class="footer-meta">
     <span><strong>Zero-CDN Standalone Artifact:</strong> 0 external scripts, 0 external stylesheets, 0 network calls, live embedded zero-crate Rust .wasm kernel.</span>
-    <span><strong>Verification Seal:</strong> Palomar 7/7 (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE + Kernel #7 QED_LEAF) · 22/22 Z3 PD01–PD22 · 26/26 Neg Controls · 4-Way Parity (Lean/Rust/WASM/C11) · ConstellationCore v4.1.0 (53 Pillars).</span>
+    <span><strong>Verification Seal:</strong> Palomar 8/8 (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE + Kernel #7 QED_LEAF + Kernel #8 Refuto) · 24/24 Z3 PD01–PD24 · 26/26 Neg Controls · 4-Way Parity (Lean/Rust/WASM/C11) · ConstellationCore v4.1.0 (53 Pillars).</span>
   </footer>
 </div>
 
@@ -3808,7 +3808,7 @@ function renderAll() {
 Neg Control: ${escHtml(lab.negFile)} (rc != 0)
 Axioms:      strictly &lt;= {propext}
 Kernels:     lean-kernel-challenge, leanchecker-paranoid,
-             nanoda_bin, con-leche, con-ron (5/5)</pre>
+             nanoda_bin, con-leche, con-ron, K6, K7, Refuto K8 (8/8)</pre>
   `;
   document.getElementById("nextHintBtn").onclick = () => {
     state.hintLevel = state.hintLevel < lab.hints.length ? state.hintLevel + 1 : 0;
