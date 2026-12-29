@@ -1,13 +1,14 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 120 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5 & 7-10.
-  (Lab 6 GAR + Reflected FY emits 64 additional 4-way vectors in `EmitGarFyGoldenVectors.lean` -> 184 total.)
+  Emits 162 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-13.
+  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 226 total.)
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
 
 open ConstellationCore.WireJson
 open ConstellationCore.WireJson.Golden
+open ConstellationCore.VeriWorldControl
 open ProofDojo.Pedagogy
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
@@ -17,7 +18,7 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
-open ProofDojo.Labs.CertMpcCdt
+open ProofDojo.Labs.VeriWorldControl
 
 def mkPedRow (id : String) (p b : Bool) (r m : Nat) : GoldenVector :=
   let exp := awardMastery p b r m
@@ -75,11 +76,86 @@ def mkRlvrZpdRow (id : String) (l : RlvrEProcessState) (t : TeachingZpdState) : 
   let payload := jStr s!"rlvrzpd|{l.verifierBacked}|{l.mutantKilled}|{l.kernel6Clean}|{l.scale}|{l.invAlpha}|{l.wealthPrev}|{l.rawEValue}|{t.dagAcyclic}|{t.prereqMask}|{t.masteredMask}|{t.learnerTheta}|{t.itemDifficulty}|{t.zpdHalfWidth}|{t.mutantRepaired}|{t.answerNotLeaked}"
   mkRow id "learning_rlvr_zpd" exp payload
 
-def mkCertMpcRow (id : String) (s : CertMpcCdtState) : GoldenVector :=
-  let exp := certMpcCdtAdmit s
-  let nStr := String.intercalate "," (s.cdtNodes.map (fun n => s!"{n.id}:{n.parentId}:{n.rights}:{n.alive}"))
-  let payload := jStr s!"certmpc|{s.allowSeal}|{s.sealMask}|{s.payloadLen}|{s.maxLen}|{s.parentRights}|{s.mintMask}|{s.claimedChildRights}|{s.revokeTarget}|{nStr}|{s.a}|{s.b}|{s.c}|{s.x}|{s.y}|{s.alpha}|{s.openedVal}|{s.openedMac}|{s.trueVal}|{s.altBid}|{s.wOtherOut}|{s.wOtherIn}"
+def mkVwcRow (id : String) (b : VeriWorldBundle) : GoldenVector :=
+  let exp := veriWorldControlAdmit b
+  let o := b.os
+  let c := b.crypto
+  let d := b.decent
+  let l := b.learning
+  let t := b.teaching
+  let s := b.oss
+  let payload := jStr s!"vwc|{o.capMask}|{o.maxRetries}|{o.denials}|{o.halted}|{o.cleanRoot}|{o.liveRoot}|{o.dirtyCaps}|{b.allowMask}|{b.reqMask}|{c.epoch}|{c.chunksReceived}|{c.chunksTotal}|{c.freshKemEntropy}|{c.oldSlotZeroized}|{c.dhCompromisedByQuantum}|{c.priorStateStolen}|{c.macTagOk}|{c.advKnowsKey}|{b.msgEpoch}|{d.pqcSigBytes}|{d.leafDigestBytes}|{d.maxLeafBytes}|{d.oldTreeSize}|{d.newTreeSize}|{d.prefixConsistent}|{d.validatorCount}|{d.maxByzantine}|{d.witnessCount}|{d.duplicateWitnesses}|{l.wakeFixes}|{l.wakeRegressions}|{l.anchorBefore}|{l.anchorAfter}|{l.mdlBefore}|{l.penaltyBefore}|{l.mdlAfter}|{l.penaltyAfter}|{t.errorMeasureBefore}|{t.errorMeasureAfter}|{t.stepsRemaining}|{t.hintLevel}|{t.fullProofLevel}|{t.answerLeaked}|{s.buildHashA}|{s.buildHashB}|{s.sorryCount}|{s.customAxiomCount}|{s.nativeDecideCount}|{s.comparatorPinned}"
+  mkRow id "veriworld_control" exp payload
+
+def mkCoopRow (id : String) (b : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle) : GoldenVector :=
+  let exp := ConstellationCore.CoopPoolReciprocity.v400SuperConvergenceAdmit b
+  let ws := String.intercalate "," (b.sybilWeights.map toString)
+  let r := b.rcpt
+  let k6 := b.k6Inputs
+  let k7 := b.k7State
+  let payload := jStr s!"coop|{b.memUsed}|{b.memCap}|{b.hostWrites}|{b.landlockRo}|{r.taskDigest}|{r.verifiedDigest}|{r.kernelVerified}|{r.axiomsClean}|{r.baseCredit}|{r.advisorScore}|{r.advisorHint}|{b.workers}|{b.work}|{b.overhead}|{b.rewardPool}|{b.poolDenom}|{ws}|{b.oldMastery}|{b.newMastery}|{b.cltIntrinsic}|{b.cltExtraneous}|{b.cltGermane}|{b.cltCap}|{b.peekCount}|{k6.targetThms}|{k6.checkedThms}|{k6.missingThms}|{k6.axiomStubs}|{k6.incompleteCount}|{k6.forbiddenAxioms}|{k6.smuggledCount}|{k6.betaKernelNum}|{k6.betaKernelDen}|{k6.betaCapNum}|{k6.betaCapDen}|{k7.phase1PreImportPassed}|{k7.phase2CompiledScanned}|{k7.trustCriticalViolations}|{k7.forbiddenAxioms}|{k7.missingTargets}|{k7.advisorVerdict}|{k7.advisorConfidence}"
+  mkRow id "decent_coop_pool" exp payload
+
+def mkCertMpcRow (id : String)
+    (osInp : ConstellationCore.CertKernelMPC.OsCaseInput)
+    (crInp : ConstellationCore.CertKernelMPC.CryptoSpdzInput)
+    (dcInp : ConstellationCore.CertKernelMPC.DecentEconInput) : GoldenVector :=
+  let exp :=
+    ConstellationCore.CertKernelMPC.osCaseAdmit osInp &&
+    ConstellationCore.CertKernelMPC.cryptoSpdzAdmit crInp &&
+    ConstellationCore.CertKernelMPC.decentEconAdmit dcInp
+  let nodesStr := String.intercalate ","
+    (osInp.cdtNodes.map (fun n => s!"{n.id}:{n.parentId}:{n.rights}:{n.alive}"))
+  let payload := jStr s!"certmpc|{osInp.mfdAllowSealing}|{osInp.sealMask}|{osInp.payloadLen}|{osInp.maxLen}|{osInp.parentRights}|{osInp.mintMask}|{osInp.claimedChildRights}|{osInp.revokeTarget}|{nodesStr}|{osInp.parentFrame.base}:{osInp.parentFrame.size}|{osInp.childFrameA.base}:{osInp.childFrameA.size}|{osInp.childFrameB.base}:{osInp.childFrameB.size}|{crInp.a}|{crInp.b}|{crInp.c}|{crInp.x}|{crInp.y}|{crInp.alpha}|{crInp.openedVal}|{crInp.openedMac}|{crInp.pqValid}|{crInp.classicalValid}|{crInp.domainBound}|{crInp.pqTranscriptHash}|{crInp.classicalTranscriptHash}|{dcInp.trueVal}|{dcInp.altBid}|{dcInp.wOtherOut}|{dcInp.wOtherIn}|{dcInp.bond}|{dcInp.bribe}|{dcInp.pNum}|{dcInp.pDen}"
   mkRow id "cert_mpc_cdt" exp payload
+
+def mkCveSessRow (id : String)
+    (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt)
+    (s : ConstellationCore.RealCodeCvePedagogy.OuterFringeSchedule) : GoldenVector :=
+  let exp := ConstellationCore.RealCodeCvePedagogy.realCodeCveSessionAdmit a s
+  let cr := a.commitReveal
+  let payload := jStr s!"cvesess|{cr.commitRound}|{cr.revealRound}|{cr.attemptCommitDigest}|{cr.expectedCommitDigest}|{cr.preCommitHintPeeks}|{cr.mutantKilled}|{cr.rawMasteryDelta}|{cr.maxMasteryDelta}|{cr.cltLoad}|{cr.cltBudget}|{a.sorryCount}|{a.bugClassCode}|{a.expectedBugClassCode}|{a.pillarPatchOk}|{s.prereqMask}|{s.masteredMask}|{s.targetSkillBit}|{s.calN}|{s.alphaNum}|{s.alphaDen}|{s.pHatBps}|{s.pLoBps}|{s.pHiBps}|{s.zpdMinBps}|{s.zpdMaxBps}"
+  mkRow id "real_code_cve_session" exp payload
+
+def mkCveIoUringRow (id : String) (ring head tail capLen capTag : Nat) : GoldenVector :=
+  let exp := ConstellationCore.RealCodeCvePedagogy.ioUringCheriOk ring head tail capLen capTag
+  mkRow id "real_code_cve_pillars" exp (jStr s!"cve_iouring|{ring}|{head}|{tail}|{capLen}|{capTag}")
+
+def mkCveOpenMlsRow (id : String) (ph rat : Bool) (zom e0 e1 : Nat) : GoldenVector :=
+  let exp := ConstellationCore.RealCodeCvePedagogy.openMlsTreeKemOk ph rat zom e0 e1
+  mkRow id "real_code_cve_pillars" exp (jStr s!"cve_openmls|{ph}|{rat}|{zom}|{e0}|{e1}")
+
+def mkCveCometBftRow (id : String) (n f q1 q2 lt it : Nat) : GoldenVector :=
+  let exp := ConstellationCore.RealCodeCvePedagogy.cometBftQuorumMerkleOk n f q1 q2 lt it
+  mkRow id "real_code_cve_pillars" exp (jStr s!"cve_cometbft|{n}|{f}|{q1}|{q2}|{lt}|{it}")
+
+def mkCveFsrsRow (id : String) (t1 t2 r1 r2 stab lo hi : Nat) : GoldenVector :=
+  let exp := ConstellationCore.RealCodeCvePedagogy.fsrsRetrievabilityOk t1 t2 r1 r2 stab lo hi
+  mkRow id "real_code_cve_pillars" exp (jStr s!"cve_fsrs|{t1}|{t2}|{r1}|{r2}|{stab}|{lo}|{hi}")
+
+def mkCveTufRow (id : String) (pVer nVer expTs nowTs : Nat) (pin : Bool) : GoldenVector :=
+  let exp := ConstellationCore.RealCodeCvePedagogy.tufSnapshotPinOk pVer nVer expTs nowTs pin
+  mkRow id "real_code_cve_pillars" exp (jStr s!"cve_tuf|{pVer}|{nVer}|{expTs}|{nowTs}|{pin}")
+
+def baseCoopBundle : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle :=
+  ⟨256, 512, 0, true, ⟨0xA1B2, 0xA1B2, true, true, 120, 0, false⟩,
+   4, 100, 20, 1000, 100, [30, 30, 40],
+   70, 85, 3, 1, 2, 10, 0,
+   ⟨52, 52, 0, 0, 0, 0, 0, 1, 10, 1, 1⟩,
+   ⟨true, true, 0, 0, 0, false, 0⟩⟩
+
+def baseCertOs : ConstellationCore.CertKernelMPC.OsCaseInput :=
+  ⟨true, 15, 4096, 65536, 15, 5, 5, 2,
+   [⟨1, 1, 15, true⟩, ⟨2, 1, 7, true⟩, ⟨3, 2, 5, true⟩],
+   ⟨0, 4096⟩, ⟨0, 2048⟩, ⟨2048, 2048⟩⟩
+
+def baseCertCrypto : ConstellationCore.CertKernelMPC.CryptoSpdzInput :=
+  ⟨7, 11, 77, 13, 19, 1234567, 247,
+   (1234567 * 247) % ConstellationCore.CertKernelMPC.M61,
+   true, true, true, 9001, 9001⟩
+
+def baseCertDecent : ConstellationCore.CertKernelMPC.DecentEconInput :=
+  ⟨100, 120, 80, 20, 500, 50, 1, 4⟩
 
 def allGoldenVectors : List GoldenVector := [
   -- 12 Pedagogy & ZPD vectors (accept, reject, boundary)
@@ -220,34 +296,128 @@ def allGoldenVectors : List GoldenVector := [
   mkRlvrZpdRow "rlvrzpd-12-reject-answer-leak"
     ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, false⟩,
 
-  -- 12 Lab 10 CertKernelMPC vectors (OS seL4 CDT + memfd_seal 0xF, Crypto F_{M_61} SPDZ, Decent VCG)
-  mkCertMpcRow "certmpc-01-accept-canonical" validCertMpcCdtState,
-  mkCertMpcRow "certmpc-02-accept-large-m61-wrap"
-    { validCertMpcCdtState with
-      a := 1000000007, b := 2000000011, c := (1000000007 * 2000000011) % M61,
-      x := 3000000019, y := 4000000007,
-      alpha := 987654321012345, openedVal := 123456789012345,
-      openedMac := (987654321012345 * 123456789012345) % M61 },
-  mkCertMpcRow "certmpc-03-accept-high-seal-superset"
-    { validCertMpcCdtState with sealMask := 31, payloadLen := 1, maxLen := 1 },
-  mkCertMpcRow "certmpc-04-accept-vcg-loser-zero-util"
-    { validCertMpcCdtState with trueVal := 30, altBid := 100, wOtherOut := 80, wOtherIn := 20 },
-  mkCertMpcRow "certmpc-05-accept-vcg-tie-boundary"
-    { validCertMpcCdtState with trueVal := 60, altBid := 0, wOtherOut := 80, wOtherIn := 20 },
-  mkCertMpcRow "certmpc-06-accept-zero-mint-rights"
-    { validCertMpcCdtState with parentRights := 255, mintMask := 0, claimedChildRights := 0 },
-  mkCertMpcRow "certmpc-07-reject-h9-unsealed-memfd"
-    { validCertMpcCdtState with sealMask := 7 },
-  mkCertMpcRow "certmpc-08-reject-allow-seal-false"
-    { validCertMpcCdtState with allowSeal := false },
-  mkCertMpcRow "certmpc-09-reject-cdt-rights-amplify"
-    { validCertMpcCdtState with parentRights := 5, mintMask := 7, claimedChildRights := 7 },
-  mkCertMpcRow "certmpc-10-reject-h10-forged-spdz-mac"
-    { validCertMpcCdtState with openedMac := (validCertMpcCdtState.openedMac + 1) % M61 },
-  mkCertMpcRow "certmpc-11-reject-bad-beaver-triple"
-    { validCertMpcCdtState with c := 78 },
-  mkCertMpcRow "certmpc-12-reject-vcg-inverted-ext"
-    { validCertMpcCdtState with wOtherOut := 10, wOtherIn := 50 }
+  -- 12 All-6-Pillars VeriWorldControl vectors (Lab 10: 6 accept + 6 reject across OS/Crypto/Decent/Learning/Teaching/OSS)
+  mkVwcRow "vwc-01-accept-canonical" canonicalBundle,
+  mkVwcRow "vwc-02-accept-tight-os-cap"
+    { canonicalBundle with allowMask := 5, reqMask := 5, os := { canonicalBundle.os with denials := 2, maxRetries := 3 } },
+  mkVwcRow "vwc-03-accept-higher-epoch-kem"
+    { canonicalBundle with crypto := { canonicalBundle.crypto with epoch := 41, chunksReceived := 8, chunksTotal := 8 }, msgEpoch := 42 },
+  mkVwcRow "vwc-04-accept-f1-n4-tlog"
+    { canonicalBundle with decent := { canonicalBundle.decent with pqcSigBytes := 2420, validatorCount := 4, maxByzantine := 1, witnessCount := 3 } },
+  mkVwcRow "vwc-05-accept-tight-mdl-zpd"
+    { canonicalBundle with
+      learning := { canonicalBundle.learning with wakeFixes := 2, wakeRegressions := 1, anchorBefore := 10, anchorAfter := 10, mdlBefore := 100, penaltyBefore := 10, mdlAfter := 99, penaltyAfter := 10 },
+      teaching := { canonicalBundle.teaching with errorMeasureBefore := 2, errorMeasureAfter := 1, stepsRemaining := 1, hintLevel := 1, fullProofLevel := 2 } },
+  mkVwcRow "vwc-06-accept-exact-leaf-max"
+    { canonicalBundle with decent := { canonicalBundle.decent with maxLeafBytes := 32, oldTreeSize := 1, newTreeSize := 1 }, oss := { canonicalBundle.oss with buildHashA := 1, buildHashB := 1 } },
+  mkVwcRow "vwc-07-reject-os-dirty-caps"
+    { canonicalBundle with os := { canonicalBundle.os with dirtyCaps := 1 } },
+  mkVwcRow "vwc-08-reject-h9-incomplete-chunks"
+    { canonicalBundle with crypto := { canonicalBundle.crypto with chunksReceived := 2, chunksTotal := 4 } },
+  mkVwcRow "vwc-09-reject-decent-dup-witness"
+    { canonicalBundle with decent := { canonicalBundle.decent with duplicateWitnesses := 1 } },
+  mkVwcRow "vwc-10-reject-learning-anchor-drop"
+    { canonicalBundle with learning := { canonicalBundle.learning with anchorAfter := 42 } },
+  mkVwcRow "vwc-11-reject-teaching-proof-leak"
+    { canonicalBundle with teaching := { canonicalBundle.teaching with answerLeaked := true } },
+  mkVwcRow "vwc-12-reject-oss-nonzero-sorry"
+    { canonicalBundle with oss := { canonicalBundle.oss with sorryCount := 1 } },
+
+  -- 12 Decentralized Cooperative Proof-Pool vectors (Lab 11: 6 accept + 6 reject)
+  mkCoopRow "coop-01-accept-canonical" baseCoopBundle,
+  mkCoopRow "coop-02-accept-advisor-noise"
+    { baseCoopBundle with
+      rcpt := { baseCoopBundle.rcpt with advisorScore := 999, advisorHint := true },
+      k7State := { baseCoopBundle.k7State with advisorVerdict := true, advisorConfidence := 100 } },
+  mkCoopRow "coop-03-accept-breakeven-minus1"
+    { baseCoopBundle with workers := 4, work := 100, overhead := 74 },
+  mkCoopRow "coop-04-accept-two-workers"
+    { baseCoopBundle with workers := 2, work := 50, overhead := 24, sybilWeights := [50, 50] },
+  mkCoopRow "coop-05-accept-tight-mem-clt"
+    { baseCoopBundle with memUsed := 512, memCap := 512, cltIntrinsic := 5, cltExtraneous := 2, cltGermane := 3, cltCap := 10 },
+  mkCoopRow "coop-06-accept-zero-weights"
+    { baseCoopBundle with sybilWeights := [] },
+  mkCoopRow "coop-07-reject-exact-breakeven"
+    { baseCoopBundle with workers := 4, work := 100, overhead := 75 },
+  mkCoopRow "coop-08-reject-single-worker"
+    { baseCoopBundle with workers := 1, work := 100, overhead := 0 },
+  mkCoopRow "coop-09-reject-unverified-advisor-override"
+    { baseCoopBundle with rcpt := { baseCoopBundle.rcpt with kernelVerified := false, advisorHint := true } },
+  mkCoopRow "coop-10-reject-os-host-write"
+    { baseCoopBundle with hostWrites := 1 },
+  mkCoopRow "coop-11-reject-k6-smuggle"
+    { baseCoopBundle with k6Inputs := { baseCoopBundle.k6Inputs with smuggledCount := 1 } },
+  mkCoopRow "coop-12-reject-k7-phase1-breach"
+    { baseCoopBundle with k7State := { baseCoopBundle.k7State with phase1PreImportPassed := false, advisorVerdict := true } },
+
+  -- 12 CertKernelMPC OS x Crypto x Decentralized vectors (Lab 12: 6 accept + 6 reject)
+  mkCertMpcRow "certmpc-01-accept-canonical" baseCertOs baseCertCrypto baseCertDecent,
+  mkCertMpcRow "certmpc-02-accept-full-mask"
+    { baseCertOs with mintMask := 15, claimedChildRights := 15 } baseCertCrypto baseCertDecent,
+  mkCertMpcRow "certmpc-03-accept-zero-child"
+    { baseCertOs with mintMask := 0, claimedChildRights := 0 } baseCertCrypto baseCertDecent,
+  mkCertMpcRow "certmpc-04-accept-larger-spdz"
+    baseCertOs
+    ⟨101, 203, 20503, 307, 409, 9876543, 125563,
+     (9876543 * 125563) % ConstellationCore.CertKernelMPC.M61, true, true, true, 42, 42⟩
+    baseCertDecent,
+  mkCertMpcRow "certmpc-05-accept-vcg-underbid"
+    baseCertOs baseCertCrypto { baseCertDecent with altBid := 10 },
+  mkCertMpcRow "certmpc-06-accept-tight-escrow"
+    baseCertOs baseCertCrypto { baseCertDecent with bond := 201, bribe := 50, pNum := 1, pDen := 4 },
+  mkCertMpcRow "certmpc-07-reject-h11-unsealed-memfd"
+    { baseCertOs with sealMask := 7 } baseCertCrypto baseCertDecent,
+  mkCertMpcRow "certmpc-08-reject-cdt-rights-amplify"
+    { baseCertOs with claimedChildRights := 15 } baseCertCrypto baseCertDecent,
+  mkCertMpcRow "certmpc-09-reject-frame-overlap"
+    { baseCertOs with childFrameB := ⟨1024, 2048⟩ } baseCertCrypto baseCertDecent,
+  mkCertMpcRow "certmpc-10-reject-forged-spdz-mac"
+    baseCertOs
+    { baseCertCrypto with openedMac := (baseCertCrypto.openedMac + 1) % ConstellationCore.CertKernelMPC.M61 }
+    baseCertDecent,
+  mkCertMpcRow "certmpc-11-reject-hybrid-pq-false"
+    baseCertOs { baseCertCrypto with pqValid := false } baseCertDecent,
+  mkCertMpcRow "certmpc-12-reject-underfunded-escrow"
+    baseCertOs baseCertCrypto { baseCertDecent with bond := 100, bribe := 50, pNum := 1, pDen := 4 },
+
+  -- 18 Real-Code CVE Pedagogy vectors (Lab 13 Pillar 52: 8 session + 10 5-pillar checks)
+  mkCveSessRow "cve-01-accept-canonical"
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule,
+  mkCveSessRow "cve-02-accept-tight-clt"
+    { ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt with
+      commitReveal := { ConstellationCore.RealCodeCvePedagogy.canonicalLab10CommitReveal with cltLoad := 7, cltBudget := 7 } }
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule,
+  mkCveSessRow "cve-03-accept-zpd-edges"
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+    { ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule with pLoBps := 5000, pHatBps := 6500, pHiBps := 8500 },
+  mkCveSessRow "cve-04-accept-higher-caln"
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+    { ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule with calN := 99, alphaNum := 1, alphaDen := 20 },
+  mkCveSessRow "cve-05-reject-h12-precommit-peek"
+    { ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt with
+      commitReveal := { ConstellationCore.RealCodeCvePedagogy.canonicalLab10CommitReveal with preCommitHintPeeks := 1 } }
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule,
+  mkCveSessRow "cve-06-reject-nonzero-sorry"
+    { ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt with sorryCount := 1 }
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule,
+  mkCveSessRow "cve-07-reject-missing-prereq"
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+    { ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule with masteredMask := 3 },
+  mkCveSessRow "cve-08-reject-unkilled-mutant"
+    { ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt with
+      commitReveal := { ConstellationCore.RealCodeCvePedagogy.canonicalLab10CommitReveal with mutantKilled := false } }
+    ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule,
+  mkCveIoUringRow "cve-09-accept-iouring" 64 2 5 32 1,
+  mkCveIoUringRow "cve-10-reject-iouring-badtag" 64 2 5 32 0,
+  mkCveOpenMlsRow "cve-11-accept-openmls" true true 0 7 8,
+  mkCveOpenMlsRow "cve-12-reject-openmls-zombie" true true 1 7 8,
+  mkCveCometBftRow "cve-13-accept-cometbft" 7 2 5 5 0 1,
+  mkCveCometBftRow "cve-14-reject-cometbft-merkle" 7 2 5 5 0 0,
+  mkCveFsrsRow "cve-15-accept-fsrs" 3 7 8800 7900 1400 100 36500,
+  mkCveFsrsRow "cve-16-reject-fsrs-nonmono" 3 7 7900 8800 1400 100 36500,
+  mkCveTufRow "cve-17-accept-tuf" 11 12 2000 1500 true,
+  mkCveTufRow "cve-18-reject-tuf-rollback" 12 11 2000 1500 true
 ]
 
 def main : IO Unit := do

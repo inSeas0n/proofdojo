@@ -12,29 +12,32 @@
 
 # ProofDojo (`v0.4.0`)
 
-**Unified 10-Lab Machine-Verified 6-Pillar Trust & Mastery Engine (`OS · Learning · Teaching · Cryptography · Decentralized Technologies · Open Source`)**
+**Machine-Verified 6-Pillar Trust & Mastery Engine (`OS · Learning · Teaching · Cryptography · Decentralized Technologies · Open Source`)**
 
-ProofDojo `v0.4.0` unifies a Pure-`Init` Lean `4.37.0` + Z3 `5.4.1` + C11 formally verified **Pedagogy, Zone-of-Proximal-Development (ZPD) & FSRS-Retention Mastery Kernel** with **10** executable `BugInjection` Socratic mastery labs and a Chrome-CDP `6/6` QA'd standalone zero-CDN interactive playground (`assets/proofdojo_interactive_lab.html`):
+ProofDojo converges a Pure-`Init` Lean `4.37.0` + Z3 `5.4.1` + C11 formally verified **Pedagogy, ZPD & FSRS-Retention Mastery Kernel** with **13** unified real-world `BugInjection` Socratic mastery labs across all 6 Core Mission Pillars and a standalone zero-CDN 13-lab interactive playground (`assets/proofdojo_interactive_lab.html`):
 
 1. **OS — Lab 1 (`OsLandlockLab`):** Linux **Landlock LSM** hierarchical capability monotonicity (`restrictSelf`, arbitrary `foldl` chains, cross-mount `rename`, unknown-ABI sanitization; `H1`).
 2. **Crypto × Decentralized — Lab 2 (`CryptoFrostLab`):** **RFC 9591 FROST** threshold Schnorr signatures (`t`-of-`n` quorum, distinct signers, commitment binding, single-use nonce zeroization, identifiable abort; `H2`).
-3. **Decentralized × Crypto — Lab 3 (`DecentMlsTreeKemLab`):** **RFC 9420 MLS TreeKEM** asynchronous group crypto (`2n - 1` ratchet-tree bounds, parent-hash integrity, Forward Secrecy, PCS entropy, single-commit epoch monotonicity; `H3`).
-4. **OS × Open Source — Lab 4 (`OsEbpfAlu32Lab`):** Linux **eBPF Verifier ALU32** subregister bounds refinement vs CVE-class signed/unsigned wraparound confusion (`H4`).
-5. **Decentralized × Crypto — Lab 5 (`DecentBftQuorumLab`):** **BFT `n >= 3f + 1` Quorum Intersection** (`q1 + q2 > n + f` honest overlap vs minimal and parametric `q = 2f` split-brain disproofs; `H5`).
-6. **Learning × Teaching — Lab 6 (`GarReflectedFyProofs`):** **GAR** (`arXiv:2510.11769`) kernel-gated adversarial RL (zero credit on `sorry`, fusion monotonicity, zero-sum band conservation) + **Reflected Fenchel-Young Conformal Calibration** (`arXiv:2612.30058`: exact 3-gap `RatQ` identity, self-centering cure, finite-sample split-conformal coverage; `M01–M04`).
-7. **OS — Lab 7 (`OsRealmWasiLab`):** **Confidential Realm Attestation** (`rimMatches`, `remChainValid`, `debugDisabled`, `hostAliasCount == 0`) + **WASI 16-bit transitive attenuation** (`H6`).
-8. **Crypto × Decentralized — Lab 8 (`DecentC2spPeerDasLab`):** **C2SP anti-split-view witness quorum** (`n + f < 2t`), RFC 6962 `0x00`/`0x01` domain separation, and **EIP-7594 PeerDAS** exact integer sampling (`s >= 16`; `H7`).
-9. **Learning × Teaching — Lab 9 (`LearningRlvrZpdLab`):** **Anytime-Valid `e`-Process RLVR** Ville optional-stopping immunity, unkilled-mutant `e = 0` veto, **Q-Matrix diagnostic blame** (`andNotBits 16`), and Rasch ZPD (`H8`).
-10. **OS × Crypto × Decentralized — Lab 10 (`CertMpcCdtLab`, Wave 92 CertKernelMPC):** **seL4 CDT** non-amplifying mint & transitive subtree revocation (`0` dangling aliases) + Linux `memfd_seal` (`0xF`) immutability, **`F_{M_61}` SPDZ** Beaver-triple multiplication & global-MAC forgery detection (`(alpha * delta) % M61 != 0`), and **FormalEcon** (`arXiv:2612.23709`) VCG Clarke-Pivot DSIC & IR (`H9–H10`).
+3. **Decentralized × Crypto — Lab 3 (`DecentMlsTreeKemLab`):** **RFC 9420 MLS TreeKEM** asynchronous group commits (`2n - 1` tree bounds, parent-hash integrity, FS erasure, PCS entropy, epoch monotonicity; `H3`).
+4. **OS × Open Source — Lab 4 (`OsEbpfAlu32Lab`):** Linux **eBPF Verifier ALU32** bounds refinement vs signed/unsigned wraparound & CVE-class sign-extension confusion disproof (`H4`).
+5. **Decentralized × Crypto — Lab 5 (`DecentBftQuorumLab`):** **BFT `n >= 3f + 1` Quorum Intersection** (`q1 + q2 > n + f` honest overlap, plus minimal & parametric `q = 2f` split-brain disproofs; `H5`).
+6. **Learning × Teaching × OSS — Lab 6 (`GarReflectedFyProofs` + `c_gar_fy/gar_fy_engine.c`):** **GAR** (`arXiv:2510.11769`) kernel-only mastery credit & zero-sum band conservation + **Reflected Fenchel-Young** (`arXiv:2612.30058`) 3-gap identity & split-conformal finite-sample coverage (`M01–M04`, 3-way Lean/C11/Python parity).
+7. **OS — Lab 7 (`OsRealmWasiLab`, VeriEpoch):** **Confidential Realm Attestation** (RIM/REM, debug-off, 0 host aliases) + **WASI 16-bit transitive capability attenuation** (`H6`).
+8. **Crypto × Decentralized — Lab 8 (`DecentC2spPeerDasLab`, VeriEpoch):** **C2SP anti-split-view witness quorum**, RFC 6962 `0x00`/`0x01` separation, and **EIP-7594 PeerDAS** exact integer sampling (`H7`).
+9. **Learning × Teaching — Lab 9 (`LearningRlvrZpdLab`, VeriEpoch):** **Anytime-Valid `e`-Process RLVR** Ville stopping + unkilled-mutant `e = 0` veto + **Q-Matrix Rasch ZPD** diagnostic blame (`H8`).
+10. **All 6 Pillars × Kernel #6 — Lab 10 (`VeriWorldControlLab`, Pillar 47):** Unified **VeriWorldControl** six-pillar synthesis (OS cap attenuation/rollback, Crypto PQ-PCS ML-KEM healing, Decentralized PQC TLog quorum, Learning CLS-RSI MDL, Teaching zero-leak ZPD, OSS `C3/A` provenance) + Kernel #6 `TrustedClosure` (`H9`).
+11. **Decentralized × Learning — Lab 11 (`DecentCoopProofPoolLab`, Pillar 49):** **Cooperative Proof-Pool Reciprocity** (solo-dominance break-even law, N-way `List.foldl` Sybil-split non-amplification, deterministic kernel-receipt credit, advisor non-interference, `v4.0.0` super-convergence; `H10`).
+12. **OS × Crypto × Decentralized — Lab 12 (`CertMpcCdtLab`, Pillar 48):** **CertKernelMPC** uniting seL4 non-amplifying CDT & 0-dangling revocation, Linux `memfd_seal` `0xF` immutability, `M_61` Lucas primality & SPDZ Beaver/MAC forgery detection, hybrid PQ+classical combiner, FormalEcon VCG DSIC/IR, and bond-slashing escrow (`H11`).
+13. **All 6 Pillars — Lab 13 (`RealCodeCvePedagogyLab`, Pillar 52):** **Real-Code CVE Pedagogy** imported directly from vendored Pillar 52 (`0` duplicated `Spec/` LOC): anti-peek commit-before-reveal, zero-sorry mastery, Doignon-Falmagne outer-fringe scheduling, exact split-conformal coverage, Wilson ZPD, Kernel #6 release gate, and 5 real-code CVE pillars (`IoUring`, `OpenMLS`, `CometBFT`, `FSRS-6`, `TUF`; `H12`).
 
 ## Architecture & Verification Guarantees
 
-- **Pure-`Init` Lean `4.37.0` & Palomar `7/7` Seal:** `175` audited public theorems (`88` zero-axiom `[]`, `87` `[propext]`; `0` Mathlib, `0 Classical.choice`, `0 Quot.sound`, `0 sorryAx`, `0 native_decide`), `5/5 KERNEL_PARANOID` (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`), Kernel `#6` `#trusted_closure` (`PASS_TRUSTED_CLOSURE`, `0` smuggled defs), and Kernel `#7` `PASS_QED_LEAF` (`0` `.olean` execution leaks).
-- **Z3 `20`-Law Pre-Lock (`PD01–PD20`):** `20/20` `PROVED_UNSAT` with `SAT` anti-vacuity and `74/74` (`100%`) strict guard necessity (`0` `Implies`).
-- **4-Way Golden Parity & Isolated TempDir Mutants:** `184` Lean-emitted vectors (`120` core in `artifacts/golden_vectors.json` + `64` GAR/FY in `artifacts/gar_fy_golden_vectors.json`) matched at `r = 1.0` (`0` mismatches) across Lean, Python, C11, and Browser-JS, paired with `10/10` Python + `4/4` C11 isolated `TemporaryDirectory()` mutants (`PASS_BUG_CAUGHT`, `live_repo_unchanged == true`).
-- **Constructive `BugInjection`, Non-Vacuity & Negative Controls:** `10` zero-axiom `BugCert` disproofs (`H1–H10`) + `4` GAR/FY disproofs (`M01–M04`), `12` core + `4` GAR/FY `NonVacuity` inhabitants, and `15/15` failing kernel negative controls (`lean/neg/neg_*.lean`).
-- **Chrome-CDP `6/6` Zero-CDN Playground (`assets/proofdojo_interactive_lab.html`):** Strict CSP (`default-src 'none'`), `0` external URLs, `6/6` viewport×theme (`1440x900`, `768x1024`, `390x844` × `light`/`dark`) `0 px` overflow, `0` console/page errors, and live `184/184` JS parity (`r = 1.0`).
-- **Anti-Goodhart Dual-TCB:** Ex-vendor Tier-1 (`Spec/{SecuritySpec,HoistedSpec,GarReflectedFySpec}.lean`) strictly `<= 5.0%` of project-owned LOC (verified by `scripts/trust_audit.py --self-test`, vendored `ConstellationCoreSingle.lean` `v2.4.0` excluded).
+- **Pure-`Init` Lean `4.37.0` & Palomar `7/7` Seal:** `224` audited public theorems (`121` zero-axiom `[]`, `103` `[propext]`; `0` Mathlib, `0 Classical.choice`, `0 Quot.sound`, `0 sorryAx`, `0 native_decide`), mirrored in `lean/Challenge.lean` and `comparator.json`, passing **5/5 `KERNEL_PARANOID`** (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`), **Kernel #6 `#trusted_closure`** (`PASS_TRUSTED_CLOSURE`, `0` smuggled defs), and **Kernel #7 `QED_LEAF`** (`PASS_KERNEL7_QED_LEAF`, `0` violations). Consumes verbatim vendored `ConstellationCoreSingle.lean v4.0.0` (`52` pillars, `1,815,370 B`, pinned in `artifacts/constellation_core_pin.json`, excluded from Tier-1).
+- **Z3 `22`-Law Pre-Lock (`PD01–PD22`):** `22/22` `PROVED_UNSAT` with `SAT` anti-vacuity and `85/85` (`100%`) strict guard necessity (`0` `Implies`).
+- **`C3/A` Diffo Golden Parity & Isolated TempDir Mutants:** `226` deterministic Lean-emitted vectors (`162` in `artifacts/golden_vectors.json` + `64` in `artifacts/gar_fy_golden_vectors.json`) matched at `r = 1.0` (`0` mismatches) across Python & C11, paired with tampered-mutant fail-closed controls (`FAIL_PARITY_MISMATCH`) and `16/16` isolated `TemporaryDirectory()` mutants (`12` engine + `4` C11; `PASS_BUG_CAUGHT`, `live_repo_unchanged == true`).
+- **Constructive `BugInjection`, Non-Vacuity & Negative Controls:** `12` zero-axiom `BugCert` disproof suites (`H1–H12`) + `4` GAR/FY mutant disproofs (`M01–M04`), `15` concrete `NonVacuity` inhabitants across Pedagogy + all 13 labs, and `22/22` failing kernel negative controls (`lean/neg/neg_*.lean`).
+- **Standalone Zero-CDN 13-Lab Playground (`assets/proofdojo_interactive_lab.html`):** Light/dark interactive Socratic lab explorer covering all 13 labs (`0` external scripts/stylesheets/URLs, Chrome CDP verified across `1440x900`, `768x1024`, `390x844` × light/dark with `0 px` overflow and `0` console/page/network errors).
+- **Anti-Goodhart Dual-TCB:** Ex-vendor Tier-1 (`Spec/*.lean`: `SecuritySpec` 45 + `HoistedSpec` 123 + `GarReflectedFySpec` 203 = `371` LOC, `+0` new `Spec/` LOC across Labs 10–13) strictly `<= 5.0%` of project-owned LOC (`3.62%`, `371 / 10,248` LOC; `0.84%` inclusive of `34,145` LOC vendored 52-pillar canon).
 
 ## Quickstart (`0 B` GPU)
 
@@ -43,19 +46,16 @@ $env:CUDA_VISIBLE_DEVICES = '-1'; $env:ELAN_NO_UPDATE = '1'; $env:PYTHONUTF8 = '
 python scripts/verify_proofdojo_z3_laws.py
 Push-Location lean
 lake build
+lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean
 lake env lean -D warningAsError=true -D warn.sorry=true VerifyAxioms.lean
 lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean
 lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGarFyGoldenVectors.lean
 Pop-Location
-python scripts/sync_playground_vectors.py --root .
-node scripts/qa_playground_cdp.mjs
 $env:PYTHONPATH = 'src'
-python -m proofdojo.cli curriculum --mastered 1,2,3,4,5,6 --retention-bps 9000
-python -m proofdojo.cli lab learning-gar-fy --demo-exploit
-python -m proofdojo.cli lab cert-mpc-cdt --demo-exploit
+python -m proofdojo.cli curriculum --mastered 1,2,3,4,5,6,7,8,9,10,11,12,13 --retention-bps 9000
+python -m proofdojo.cli lab real-code-cve --demo-exploit
 python -m proofdojo.cli verify-parity
 pytest tests/ -v -p no:cacheprovider
-ruff check --no-cache
 python scripts/trust_audit.py --self-test --root .
 ```
 

@@ -1,12 +1,14 @@
 """ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v0.4.0).
 
 Bit-exact pure-Python executable mirror of the Pure-Init Lean 4.37.0 ProofDojo
-kernel (Pedagogy/ZPD/Mastery + OS Landlock + RFC 9591 FROST + RFC 9420 MLS TreeKEM
-+ Linux eBPF ALU32 + BFT 3f+1 Quorum + GAR & Reflected Fenchel-Young Calibration
-+ VeriEpoch Confidential Realm/WASI + C2SP/PeerDAS + Anytime-Valid e-Process
-RLVR/Q-Matrix ZPD + Wave 92 CertKernelMPC seL4 CDT/memfd_seal/SPDZ-M61/VCG),
-verified under C3/A Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted
-`artifacts/golden_vectors.json` and `artifacts/gar_fy_golden_vectors.json`.
+kernel (Pedagogy/ZPD/Mastery + 13 Unified Interactive Labs across all 6 Core Mission
+Pillars: OS Landlock, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32,
+BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young, VeriEpoch Confidential Realm/WASI,
+C2SP/PeerDAS, Anytime-Valid e-Process RLVR/Q-Matrix ZPD, VeriWorldControl Six-Pillar
+Synthesis, DecentCoopProofPool Reciprocity, CertKernelMPC seL4 CDT/SPDZ/VCG, and
+RealCodeCvePedagogy Pillar 52), verified under C3/A Diffo parity (`r = 1.0`,
+0 mismatches) against Lean-emitted `artifacts/golden_vectors.json` (162 vectors)
+and `artifacts/gar_fy_golden_vectors.json` (64 vectors) -> 226 total vectors.
 """
 
 from __future__ import annotations
@@ -146,8 +148,174 @@ class TeachingZpdState:
 
 
 @dataclass(frozen=True)
+class VwcOsCapState:
+    """Lab 10 (OS): Rewrite-resistant capability state with runtime rollback."""
+
+    cap_mask: int
+    max_retries: int
+    denials: int
+    halted: bool
+    clean_root: int
+    live_root: int
+    dirty_caps: int
+
+
+@dataclass(frozen=True)
+class VwcPqPcsState:
+    """Lab 10 (Cryptography): Post-Quantum Post-Compromise Security chunked ML-KEM ratchet."""
+
+    epoch: int
+    chunks_received: int
+    chunks_total: int
+    fresh_kem_entropy: bool
+    old_slot_zeroized: bool
+    dh_compromised_by_quantum: bool
+    prior_state_stolen: bool
+    mac_tag_ok: bool
+    adv_knows_key: bool
+
+
+@dataclass(frozen=True)
+class VwcPqcTLogState:
+    """Lab 10 (Decentralized): PQC C2SP transparency log & 2f+1 witness quorum state."""
+
+    pqc_sig_bytes: int
+    leaf_digest_bytes: int
+    max_leaf_bytes: int
+    old_tree_size: int
+    new_tree_size: int
+    prefix_consistent: bool
+    validator_count: int
+    max_byzantine: int
+    witness_count: int
+    duplicate_witnesses: int
+
+
+@dataclass(frozen=True)
+class VwcClsRsiState:
+    """Lab 10 (Learning): CLS-RSI fast-wake non-regression & slow-sleep MDL contraction state."""
+
+    wake_fixes: int
+    wake_regressions: int
+    anchor_before: int
+    anchor_after: int
+    mdl_before: int
+    penalty_before: int
+    mdl_after: int
+    penalty_after: int
+
+
+@dataclass(frozen=True)
+class VwcTutorState:
+    """Lab 10 (Teaching): Lean world-model error diagnosis & zero-leakage ZPD tutor state."""
+
+    error_measure_before: int
+    error_measure_after: int
+    steps_remaining: int
+    hint_level: int
+    full_proof_level: int
+    answer_leaked: bool
+
+
+@dataclass(frozen=True)
+class VwcOssC3AArtifact:
+    """Lab 10 (Open Source): Reproducible C3/A artifact provenance state."""
+
+    build_hash_a: int
+    build_hash_b: int
+    sorry_count: int
+    custom_axiom_count: int
+    native_decide_count: int
+    comparator_pinned: bool
+
+
+@dataclass(frozen=True)
+class VeriWorldBundle:
+    """Lab 10 (All 6 Core Mission Pillars): Compositional VeriWorldControl bundle."""
+
+    os: VwcOsCapState
+    allow_mask: int
+    req_mask: int
+    crypto: VwcPqPcsState
+    msg_epoch: int
+    decent: VwcPqcTLogState
+    learning: VwcClsRsiState
+    teaching: VwcTutorState
+    oss: VwcOssC3AArtifact
+
+
+@dataclass(frozen=True)
+class CoopProofReceipt:
+    """Lab 11 (CoopPoolReciprocity): Kernel-verified proof receipt with untrusted advisor fields."""
+
+    task_digest: int
+    verified_digest: int
+    kernel_verified: bool
+    axioms_clean: bool
+    base_credit: int
+    advisor_score: int
+    advisor_hint: bool
+
+
+@dataclass(frozen=True)
+class CoopK6Inputs:
+    """Lab 11 (TrustedClosure): Kernel #6 QED_LEAF gate inputs."""
+
+    target_thms: int
+    checked_thms: int
+    missing_thms: int
+    axiom_stubs: int
+    incomplete_count: int
+    forbidden_axioms: int
+    smuggled_count: int
+    beta_kernel_num: int
+    beta_kernel_den: int
+    beta_cap_num: int
+    beta_cap_den: int
+
+
+@dataclass(frozen=True)
+class CoopK7State:
+    """Lab 11 (CoopPoolReciprocity): Kernel #7 QED_LEAF audit state with untrusted advisor fields."""
+
+    phase1_pre_import_passed: bool
+    phase2_compiled_scanned: bool
+    trust_critical_violations: int
+    forbidden_axioms: int
+    missing_targets: int
+    advisor_verdict: bool
+    advisor_confidence: int
+
+
+@dataclass(frozen=True)
+class CoopSuperConvergenceBundle:
+    """Lab 11 (Decentralized x Learning): V400SuperConvergenceBundle mirror."""
+
+    mem_used: int
+    mem_cap: int
+    host_writes: int
+    landlock_ro: bool
+    rcpt: CoopProofReceipt
+    workers: int
+    work: int
+    overhead: int
+    reward_pool: int
+    pool_denom: int
+    sybil_weights: tuple[int, ...]
+    old_mastery: int
+    new_mastery: int
+    clt_intrinsic: int
+    clt_extraneous: int
+    clt_germane: int
+    clt_cap: int
+    peek_count: int
+    k6_inputs: CoopK6Inputs
+    k7_state: CoopK7State
+
+
+@dataclass(frozen=True)
 class CdtNode:
-    """Lab 10 (OS): Flat seL4 Capability Derivation Tree node (`parent_id == id` marks root)."""
+    """Lab 12 (CertKernelMPC): seL4 Capability Derivation Tree node."""
 
     id: int
     parent_id: int
@@ -156,10 +324,18 @@ class CdtNode:
 
 
 @dataclass(frozen=True)
-class CertMpcCdtState:
-    """Lab 10 (Wave 92 CertKernelMPC): OS seL4 CDT + memfd_seal + F_{M_61} SPDZ + FormalEcon VCG."""
+class FrameRange:
+    """Lab 12 (CertKernelMPC): Physical memory frame range [base, base + size)."""
 
-    allow_seal: bool
+    base: int
+    size: int
+
+
+@dataclass(frozen=True)
+class CertMpcOsInput:
+    """Lab 12 (OS): memfd_seal 0xF + seL4 CDT + FrameRange retype input."""
+
+    mfd_allow_sealing: bool
     seal_mask: int
     payload_len: int
     max_len: int
@@ -168,6 +344,15 @@ class CertMpcCdtState:
     claimed_child_rights: int
     revoke_target: int
     cdt_nodes: tuple[CdtNode, ...]
+    parent_frame: FrameRange
+    child_frame_a: FrameRange
+    child_frame_b: FrameRange
+
+
+@dataclass(frozen=True)
+class CertMpcCryptoInput:
+    """Lab 12 (Crypto): F_{M_61} SPDZ Beaver triple + global MAC + hybrid PQ combiner."""
+
     a: int
     b: int
     c: int
@@ -176,10 +361,69 @@ class CertMpcCdtState:
     alpha: int
     opened_val: int
     opened_mac: int
+    pq_valid: bool
+    classical_valid: bool
+    domain_bound: bool
+    pq_transcript_hash: int
+    classical_transcript_hash: int
+
+
+@dataclass(frozen=True)
+class CertMpcDecentInput:
+    """Lab 12 (Decentralized): FormalEcon VCG Clarke-Pivot + bond-slashing escrow."""
+
     true_val: int
     alt_bid: int
     w_other_out: int
     w_other_in: int
+    bond: int
+    bribe: int
+    p_num: int
+    p_den: int
+
+
+@dataclass(frozen=True)
+class CveCommitReveal:
+    """Lab 13 (RealCodeCvePedagogy Pillar 52): Anti-peek commit-before-reveal envelope."""
+
+    commit_round: int
+    reveal_round: int
+    attempt_commit_digest: int
+    expected_commit_digest: int
+    pre_commit_hint_peeks: int
+    mutant_killed: bool
+    raw_mastery_delta: int
+    max_mastery_delta: int
+    clt_load: int
+    clt_budget: int
+
+
+@dataclass(frozen=True)
+class CveDrillAttempt:
+    """Lab 13 (RealCodeCvePedagogy Pillar 52): CVE diagnosis and patch attempt."""
+
+    commit_reveal: CveCommitReveal
+    sorry_count: int
+    bug_class_code: int
+    expected_bug_class_code: int
+    pillar_patch_ok: bool
+
+
+@dataclass(frozen=True)
+class OuterFringeSchedule:
+    """Lab 13 (RealCodeCvePedagogy Pillar 52): Doignon-Falmagne outer-fringe + conformal + Wilson ZPD."""
+
+    prereq_mask: int
+    mastered_mask: int
+    target_skill_bit: int
+    cal_n: int
+    alpha_num: int
+    alpha_den: int
+    p_hat_bps: int
+    p_lo_bps: int
+    p_hi_bps: int
+    zpd_min_bps: int
+    zpd_max_bps: int
 
 
 @dataclass(frozen=True)
@@ -600,86 +844,348 @@ def buggy_rlvr_zpd_admit(l_state: RlvrEProcessState, t: TeachingZpdState) -> boo
 
 
 # ---------------------------------------------------------------------------
-# 4g. OS x Crypto x Decentralized (Lab 10) — Wave 92 CertKernelMPC
+# 4f. All 6 Core Mission Pillars — VeriWorldControl (Lab 10, ConstellationCore v4.0.0)
 # ---------------------------------------------------------------------------
 
-M61 = 2305843009213693951
-F_SEAL_IMMUTABLE_ALL = 15
+
+def vwc_bit_and16(a: int, b: int) -> int:
+    return (a & b) & 0xFFFF
 
 
-def cdt_find_node(nodes: tuple[CdtNode, ...], cid: int) -> CdtNode | None:
-    for node in nodes:
-        if node.id == cid:
-            return node
-    return None
+def vwc_os_safe_admit(st: VwcOsCapState, allow_mask: int, req_mask: int) -> bool:
+    eff = vwc_bit_and16(st.cap_mask, allow_mask)
+    return (
+        (not st.halted)
+        and (0 < st.max_retries)
+        and (st.denials < st.max_retries)
+        and (0 < st.clean_root)
+        and (st.live_root == st.clean_root)
+        and (st.dirty_caps == 0)
+        and (vwc_bit_and16(req_mask, eff) == req_mask)
+    )
 
 
-def cdt_is_ancestor(fuel: int, nodes: tuple[CdtNode, ...], anc: int, cur: int) -> bool:
-    c = cur
-    for _ in range(fuel):
-        if anc == c:
-            return True
-        node = cdt_find_node(nodes, c)
-        if node is None or node.parent_id == node.id:
-            return False
-        c = node.parent_id
-    return anc == c
+def vwc_pq_pcs_transition_admit(st: VwcPqPcsState, msg_epoch: int) -> bool:
+    return (
+        (0 < st.chunks_total)
+        and (st.chunks_received == st.chunks_total)
+        and (msg_epoch == st.epoch + 1)
+        and bool(st.fresh_kem_entropy)
+        and bool(st.old_slot_zeroized)
+        and bool(st.mac_tag_ok)
+    )
 
 
-def cdt_rights_subset(child: int, parent: int) -> bool:
-    return and_bits(16, child, parent) == child
+def vwc_buggy_pq_pcs_incomplete(st: VwcPqPcsState, msg_epoch: int) -> bool:
+    """H9 BugInjection mutant (M03): admits incomplete ML-KEM chunks (0 < received < total)."""
+    return (
+        (0 < st.chunks_total)
+        and (0 < st.chunks_received)
+        and (msg_epoch == st.epoch + 1)
+        and bool(st.fresh_kem_entropy)
+        and bool(st.old_slot_zeroized)
+        and bool(st.mac_tag_ok)
+    )
+
+
+def vwc_advance_chunked_kem_ratchet(st: VwcPqPcsState, msg_epoch: int) -> VwcPqPcsState:
+    if vwc_pq_pcs_transition_admit(st, msg_epoch):
+        return VwcPqPcsState(
+            epoch=msg_epoch,
+            chunks_received=st.chunks_received,
+            chunks_total=st.chunks_total,
+            fresh_kem_entropy=st.fresh_kem_entropy,
+            old_slot_zeroized=st.old_slot_zeroized,
+            dh_compromised_by_quantum=st.dh_compromised_by_quantum,
+            prior_state_stolen=False,
+            mac_tag_ok=st.mac_tag_ok,
+            adv_knows_key=False,
+        )
+    return st
+
+
+def vwc_honest_quorum_overlap(n: int, f: int, q1: int, q2: int) -> int:
+    return max(0, (q1 + q2) - n - f)
+
+
+def vwc_pqc_tlog_admit(st: VwcPqcTLogState) -> bool:
+    return (
+        (2420 <= st.pqc_sig_bytes)
+        and (st.leaf_digest_bytes == 32)
+        and (st.leaf_digest_bytes <= st.max_leaf_bytes)
+        and (0 < st.old_tree_size)
+        and (st.old_tree_size <= st.new_tree_size)
+        and bool(st.prefix_consistent)
+        and (st.validator_count == 3 * st.max_byzantine + 1)
+        and (st.duplicate_witnesses == 0)
+        and (2 * st.max_byzantine + 1 <= st.witness_count)
+        and (st.witness_count <= st.validator_count)
+    )
+
+
+def vwc_cls_rsi_fast_wake_admit(st: VwcClsRsiState) -> bool:
+    return (
+        (st.wake_regressions < st.wake_fixes)
+        and (0 < st.anchor_before)
+        and (st.anchor_before <= st.anchor_after)
+    )
+
+
+def vwc_cls_rsi_slow_sleep_admit(st: VwcClsRsiState) -> bool:
+    return (
+        ((st.mdl_after + st.penalty_after) < (st.mdl_before + st.penalty_before))
+        and (0 < st.anchor_before)
+        and (st.anchor_before <= st.anchor_after)
+    )
+
+
+def vwc_cls_rsi_dual_admit(st: VwcClsRsiState) -> bool:
+    return vwc_cls_rsi_fast_wake_admit(st) and vwc_cls_rsi_slow_sleep_admit(st)
+
+
+def vwc_world_model_tutor_admit(st: VwcTutorState) -> bool:
+    return (
+        (0 < st.steps_remaining)
+        and (st.error_measure_after < st.error_measure_before)
+        and (0 < st.hint_level)
+        and (st.hint_level < st.full_proof_level)
+        and (not st.answer_leaked)
+    )
+
+
+def vwc_oss_c3a_admit(art: VwcOssC3AArtifact) -> bool:
+    return (
+        (0 < art.build_hash_a)
+        and (art.build_hash_a == art.build_hash_b)
+        and (art.sorry_count == 0)
+        and (art.custom_axiom_count == 0)
+        and (art.native_decide_count == 0)
+        and bool(art.comparator_pinned)
+    )
+
+
+def veriworld_control_admit(b: VeriWorldBundle) -> bool:
+    return (
+        vwc_os_safe_admit(b.os, b.allow_mask, b.req_mask)
+        and vwc_pq_pcs_transition_admit(b.crypto, b.msg_epoch)
+        and vwc_pqc_tlog_admit(b.decent)
+        and vwc_cls_rsi_dual_admit(b.learning)
+        and vwc_world_model_tutor_admit(b.teaching)
+        and vwc_oss_c3a_admit(b.oss)
+    )
+
+
+def buggy_veriworld_control_admit(b: VeriWorldBundle) -> bool:
+    """H9 BugInjection mutant: swaps strict PQ-PCS chunk equality for incomplete-chunk mutant."""
+    return (
+        vwc_os_safe_admit(b.os, b.allow_mask, b.req_mask)
+        and vwc_buggy_pq_pcs_incomplete(b.crypto, b.msg_epoch)
+        and vwc_pqc_tlog_admit(b.decent)
+        and vwc_cls_rsi_dual_admit(b.learning)
+        and vwc_world_model_tutor_admit(b.teaching)
+        and vwc_oss_c3a_admit(b.oss)
+    )
+
+
+def canonical_veriworld_bundle() -> VeriWorldBundle:
+    """Canonical compliant witness matching ConstellationCore.VeriWorldControl.canonicalBundle."""
+    return VeriWorldBundle(
+        os=VwcOsCapState(15, 3, 1, False, 9001, 9001, 0),
+        allow_mask=7,
+        req_mask=5,
+        crypto=VwcPqPcsState(7, 4, 4, True, True, True, True, True, True),
+        msg_epoch=8,
+        decent=VwcPqcTLogState(3309, 32, 64, 128, 132, True, 7, 2, 5, 0),
+        learning=VwcClsRsiState(6, 1, 50, 52, 1200, 80, 950, 40),
+        teaching=VwcTutorState(5, 2, 4, 2, 5, False),
+        oss=VwcOssC3AArtifact(777123, 777123, 0, 0, 0, True),
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4g. Lab 11 — Decentralized Cooperative Proof-Pool (ConstellationCore.CoopPoolReciprocity)
+# ---------------------------------------------------------------------------
+
+
+def coop_pool_beats_solo(k: int, work: int, overhead: int) -> bool:
+    return (k >= 1) and (k * overhead < (k - 1) * work)
+
+
+def coop_sybil_split_credit(reward_pool: int, denom: int, weights: tuple[int, ...] | list[int]) -> int:
+    if denom == 0:
+        return 0
+    return sum((reward_pool * w) // denom for w in weights)
+
+
+def buggy_coop_sybil_split_credit(
+    reward_pool: int, denom: int, weights: tuple[int, ...] | list[int]
+) -> int:
+    """H10 BugInjection mutant: ceiling division lets Sybil splits amplify pro-rata credit."""
+    if denom == 0:
+        return 0
+    return sum((reward_pool * w + denom - 1) // denom for w in weights)
+
+
+def coop_receipt_admitted(rcpt: CoopProofReceipt) -> bool:
+    return (
+        bool(rcpt.kernel_verified)
+        and bool(rcpt.axioms_clean)
+        and (rcpt.task_digest == rcpt.verified_digest)
+        and (0 < rcpt.base_credit)
+    )
+
+
+def coop_k6_eval_qed_leaf_gate(inp: CoopK6Inputs) -> bool:
+    return (
+        (1 <= inp.target_thms)
+        and (inp.checked_thms == inp.target_thms)
+        and (inp.missing_thms == 0)
+        and (inp.axiom_stubs == 0)
+        and (inp.incomplete_count == 0)
+        and (inp.forbidden_axioms == 0)
+        and (inp.smuggled_count == 0)
+        and (1 <= inp.beta_kernel_den)
+        and (1 <= inp.beta_cap_den)
+        and (inp.beta_kernel_num * inp.beta_cap_den <= inp.beta_cap_num * inp.beta_kernel_den)
+    )
+
+
+def coop_decide_qed_leaf_passed(st: CoopK7State) -> bool:
+    return (
+        bool(st.phase1_pre_import_passed)
+        and bool(st.phase2_compiled_scanned)
+        and (st.trust_critical_violations == 0)
+        and (st.forbidden_axioms == 0)
+        and (st.missing_targets == 0)
+    )
+
+
+def coop_super_convergence_admit(b: CoopSuperConvergenceBundle) -> bool:
+    return (
+        (b.mem_used <= b.mem_cap)
+        and (b.host_writes == 0)
+        and bool(b.landlock_ro)
+        and coop_receipt_admitted(b.rcpt)
+        and coop_pool_beats_solo(b.workers, b.work, b.overhead)
+        and (0 < b.pool_denom)
+        and (sum(b.sybil_weights) <= b.pool_denom)
+        and (b.old_mastery <= b.new_mastery)
+        and ((b.clt_intrinsic + b.clt_extraneous + b.clt_germane) <= b.clt_cap)
+        and (b.peek_count == 0)
+        and coop_k6_eval_qed_leaf_gate(b.k6_inputs)
+        and coop_decide_qed_leaf_passed(b.k7_state)
+    )
+
+
+def buggy_coop_super_convergence_admit(b: CoopSuperConvergenceBundle) -> bool:
+    """H10/M10 BugInjection mutant: trusts untrusted advisor_hint to bypass unverified receipt."""
+    buggy_rcpt = (
+        (bool(b.rcpt.kernel_verified) or bool(b.rcpt.advisor_hint))
+        and bool(b.rcpt.axioms_clean)
+        and (b.rcpt.task_digest == b.rcpt.verified_digest)
+        and (0 < b.rcpt.base_credit)
+    )
+    return (
+        (b.mem_used <= b.mem_cap)
+        and (b.host_writes == 0)
+        and bool(b.landlock_ro)
+        and buggy_rcpt
+        and coop_pool_beats_solo(b.workers, b.work, b.overhead)
+        and (0 < b.pool_denom)
+        and (sum(b.sybil_weights) <= b.pool_denom)
+        and (b.old_mastery <= b.new_mastery)
+        and ((b.clt_intrinsic + b.clt_extraneous + b.clt_germane) <= b.clt_cap)
+        and (b.peek_count == 0)
+        and coop_k6_eval_qed_leaf_gate(b.k6_inputs)
+        and coop_decide_qed_leaf_passed(b.k7_state)
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4h. Lab 12 — CertKernelMPC OS seL4 CDT + F_{M_61} SPDZ + VCG (ConstellationCore.CertKernelMPC)
+# ---------------------------------------------------------------------------
+
+CERT_MPC_M61 = 2305843009213693951
 
 
 def cdt_mint_rights(parent_rights: int, mask: int) -> int:
     return and_bits(16, parent_rights, mask)
 
 
+def cdt_rights_subset(child: int, parent: int) -> bool:
+    return and_bits(16, child, parent) == child
+
+
+def _cdt_find_node(nodes: tuple[CdtNode, ...], cid: int) -> CdtNode | None:
+    for node in nodes:
+        if node.id == cid:
+            return node
+    return None
+
+
+def _cdt_is_ancestor(fuel: int, nodes: tuple[CdtNode, ...], anc: int, cur: int) -> bool:
+    if anc == cur:
+        return True
+    if fuel == 0:
+        return False
+    node = _cdt_find_node(nodes, cur)
+    if node is None or node.parent_id == node.id:
+        return False
+    return _cdt_is_ancestor(fuel - 1, nodes, anc, node.parent_id)
+
+
 def cdt_revoke(nodes: tuple[CdtNode, ...], target_id: int) -> tuple[CdtNode, ...]:
-    fuel = len(nodes)
+    n_len = len(nodes)
     return tuple(
         CdtNode(n.id, n.parent_id, n.rights, False)
-        if cdt_is_ancestor(fuel, nodes, target_id, n.id)
+        if _cdt_is_ancestor(n_len, nodes, target_id, n.id)
         else n
         for n in nodes
     )
 
 
 def cdt_no_dangling_aliases(nodes: tuple[CdtNode, ...], target_id: int) -> bool:
-    fuel = len(nodes)
-    return all((not cdt_is_ancestor(fuel, nodes, target_id, n.id)) or (not n.alive) for n in nodes)
-
-
-def memfd_seals_complete(mask: int) -> bool:
-    return and_bits(16, mask, F_SEAL_IMMUTABLE_ALL) == F_SEAL_IMMUTABLE_ALL
-
-
-def memfd_write_permitted(mask: int) -> bool:
-    return and_bits(16, mask, 8) == 0
-
-
-def memfd_resize_permitted(mask: int) -> bool:
-    return (and_bits(16, mask, 2) == 0) and (and_bits(16, mask, 4) == 0)
-
-
-def memfd_reseal_permitted(mask: int) -> bool:
-    return and_bits(16, mask, 1) == 0
-
-
-def memfd_code_page_admit(allow_seal: bool, seal_mask: int, payload_len: int, max_len: int) -> bool:
-    return (
-        bool(allow_seal)
-        and memfd_seals_complete(seal_mask)
-        and (1 <= payload_len <= max_len)
+    n_len = len(nodes)
+    return all(
+        (not n.alive) or (not _cdt_is_ancestor(n_len, nodes, target_id, n.id)) for n in nodes
     )
 
 
-def mod_sub(p: int, a: int, b: int) -> int:
-    return (a + (p - (b % p))) % p
+def memfd_code_page_admit(allow_sealing: bool, seal_mask: int, payload_len: int, max_len: int) -> bool:
+    return (
+        bool(allow_sealing)
+        and (and_bits(16, seal_mask, 15) == 15)
+        and (0 < payload_len)
+        and (payload_len <= max_len)
+    )
+
+
+def buggy_memfd_code_page_admit(
+    allow_sealing: bool, _seal_mask: int, payload_len: int, max_len: int
+) -> bool:
+    """H11 BugInjection mutant: skips 0xF memfd_seal check, permitting writable code pages."""
+    return bool(allow_sealing) and (0 < payload_len) and (payload_len <= max_len)
+
+
+def cert_mpc_os_admit(inp: CertMpcOsInput) -> bool:
+    memfd_ok = memfd_code_page_admit(
+        inp.mfd_allow_sealing, inp.seal_mask, inp.payload_len, inp.max_len
+    )
+    mint_ok = (inp.claimed_child_rights == cdt_mint_rights(inp.parent_rights, inp.mint_mask)) and (
+        cdt_rights_subset(inp.claimed_child_rights, inp.parent_rights)
+    )
+    revoked = cdt_revoke(inp.cdt_nodes, inp.revoke_target)
+    cdt_ok = cdt_no_dangling_aliases(revoked, inp.revoke_target)
+    p, a, b = inp.parent_frame, inp.child_frame_a, inp.child_frame_b
+    a_within = (p.base <= a.base) and (a.base + a.size <= p.base + p.size)
+    b_within = (p.base <= b.base) and (b.base + b.size <= p.base + p.size)
+    disjoint = (a.base + a.size <= b.base) or (b.base + b.size <= a.base)
+    return memfd_ok and mint_ok and cdt_ok and a_within and b_within and disjoint
 
 
 def beaver_eval_mod(p: int, a: int, b: int, c: int, x: int, y: int) -> int:
-    d = mod_sub(p, x, a)
-    e = mod_sub(p, y, b)
+    d = (x + (p - (a % p))) % p
+    e = (y + (p - (b % p))) % p
     return (c + d * b + e * a + d * e) % p
 
 
@@ -687,99 +1193,211 @@ def spdz_mac_check(p: int, alpha: int, opened_val: int, opened_mac: int) -> bool
     return ((alpha * opened_val) % p) == (opened_mac % p)
 
 
-def vcg_externality(w_other_out: int, w_other_in: int) -> int:
-    return max(0, w_other_out - w_other_in)
-
-
-def vcg_wins(bid: int, w_other_out: int, w_other_in: int) -> bool:
-    return w_other_out <= (bid + w_other_in)
-
-
-def vcg_payment(bid: int, w_other_out: int, w_other_in: int) -> int:
-    return vcg_externality(w_other_out, w_other_in) if vcg_wins(bid, w_other_out, w_other_in) else 0
+def cert_mpc_crypto_admit(inp: CertMpcCryptoInput) -> bool:
+    triple_ok = (inp.c % CERT_MPC_M61) == ((inp.a * inp.b) % CERT_MPC_M61)
+    beaver_ok = beaver_eval_mod(CERT_MPC_M61, inp.a, inp.b, inp.c, inp.x, inp.y) == (
+        (inp.x * inp.y) % CERT_MPC_M61
+    )
+    mac_ok = spdz_mac_check(CERT_MPC_M61, inp.alpha, inp.opened_val, inp.opened_mac)
+    hybrid_ok = (
+        bool(inp.pq_valid)
+        and bool(inp.classical_valid)
+        and bool(inp.domain_bound)
+        and (inp.pq_transcript_hash == inp.classical_transcript_hash)
+    )
+    return triple_ok and beaver_ok and mac_ok and hybrid_ok
 
 
 def vcg_utility_int(true_val: int, bid: int, w_other_out: int, w_other_in: int) -> int:
-    if vcg_wins(bid, w_other_out, w_other_in):
-        return true_val - vcg_externality(w_other_out, w_other_in)
+    ext = max(0, w_other_out - w_other_in)
+    if w_other_out <= bid + w_other_in:
+        return true_val - ext
     return 0
 
 
-def cert_mpc_os_admit(s: CertMpcCdtState) -> bool:
-    revoked = cdt_revoke(s.cdt_nodes, s.revoke_target)
+def cert_mpc_decent_admit(inp: CertMpcDecentInput) -> bool:
+    ext_valid = inp.w_other_in <= inp.w_other_out
+    u_true = vcg_utility_int(inp.true_val, inp.true_val, inp.w_other_out, inp.w_other_in)
+    u_alt = vcg_utility_int(inp.true_val, inp.alt_bid, inp.w_other_out, inp.w_other_in)
+    vcg_ok = ext_valid and (u_alt <= u_true) and (0 <= u_true)
+    escrow_ok = (
+        (0 < inp.p_den)
+        and (0 < inp.p_num)
+        and (inp.p_num <= inp.p_den)
+        and (inp.bribe * inp.p_den < inp.bond * inp.p_num)
+    )
+    return vcg_ok and escrow_ok
+
+
+def cert_mpc_cdt_admit(
+    os_inp: CertMpcOsInput, cr_inp: CertMpcCryptoInput, dc_inp: CertMpcDecentInput
+) -> bool:
+    return cert_mpc_os_admit(os_inp) and cert_mpc_crypto_admit(cr_inp) and cert_mpc_decent_admit(dc_inp)
+
+
+def buggy_cert_mpc_cdt_admit(
+    os_inp: CertMpcOsInput, cr_inp: CertMpcCryptoInput, dc_inp: CertMpcDecentInput
+) -> bool:
+    """H11/M11 BugInjection mutant: bypasses memfd 0xF immutability seal check."""
+    memfd_bug = buggy_memfd_code_page_admit(
+        os_inp.mfd_allow_sealing, os_inp.seal_mask, os_inp.payload_len, os_inp.max_len
+    )
+    mint_ok = (
+        os_inp.claimed_child_rights == cdt_mint_rights(os_inp.parent_rights, os_inp.mint_mask)
+    ) and cdt_rights_subset(os_inp.claimed_child_rights, os_inp.parent_rights)
+    revoked = cdt_revoke(os_inp.cdt_nodes, os_inp.revoke_target)
+    cdt_ok = cdt_no_dangling_aliases(revoked, os_inp.revoke_target)
+    p, a, b = os_inp.parent_frame, os_inp.child_frame_a, os_inp.child_frame_b
+    retype_ok = (
+        (p.base <= a.base)
+        and (a.base + a.size <= p.base + p.size)
+        and (p.base <= b.base)
+        and (b.base + b.size <= p.base + p.size)
+        and ((a.base + a.size <= b.base) or (b.base + b.size <= a.base))
+    )
     return (
-        memfd_code_page_admit(s.allow_seal, s.seal_mask, s.payload_len, s.max_len)
-        and (s.claimed_child_rights == cdt_mint_rights(s.parent_rights, s.mint_mask))
-        and cdt_rights_subset(s.claimed_child_rights, s.parent_rights)
-        and cdt_no_dangling_aliases(revoked, s.revoke_target)
+        memfd_bug
+        and mint_ok
+        and cdt_ok
+        and retype_ok
+        and cert_mpc_crypto_admit(cr_inp)
+        and cert_mpc_decent_admit(dc_inp)
     )
 
 
-def cert_mpc_crypto_admit(s: CertMpcCdtState) -> bool:
+# ---------------------------------------------------------------------------
+# 4i. Lab 13 — Real-Code CVE Pedagogy (ConstellationCore.RealCodeCvePedagogy Pillar 52)
+# ---------------------------------------------------------------------------
+
+
+def cve_anti_peek_ok(a: CveDrillAttempt) -> bool:
+    cr = a.commit_reveal
     return (
-        ((s.c % M61) == ((s.a * s.b) % M61))
-        and (beaver_eval_mod(M61, s.a, s.b, s.c, s.x, s.y) == ((s.x * s.y) % M61))
-        and spdz_mac_check(M61, s.alpha, s.opened_val, s.opened_mac)
+        (cr.commit_round < cr.reveal_round)
+        and (cr.attempt_commit_digest == cr.expected_commit_digest)
+        and (cr.pre_commit_hint_peeks == 0)
+        and (cr.clt_load <= cr.clt_budget)
+        and (a.sorry_count == 0)
+        and (a.bug_class_code == a.expected_bug_class_code)
+        and bool(a.pillar_patch_ok)
     )
 
 
-def cert_mpc_vcg_admit(s: CertMpcCdtState) -> bool:
-    u_true = vcg_utility_int(s.true_val, s.true_val, s.w_other_out, s.w_other_in)
-    u_alt = vcg_utility_int(s.true_val, s.alt_bid, s.w_other_out, s.w_other_in)
-    return (s.w_other_in <= s.w_other_out) and (u_alt <= u_true) and (0 <= u_true)
-
-
-def cert_mpc_cdt_admit(s: CertMpcCdtState) -> bool:
-    return cert_mpc_os_admit(s) and cert_mpc_crypto_admit(s) and cert_mpc_vcg_admit(s)
-
-
-def buggy_cert_mpc_os_admit(s: CertMpcCdtState) -> bool:
-    """H9 BugInjection mutant: skips memfd_seal 0xF immutability check (admits writable code-page!)."""
-    revoked = cdt_revoke(s.cdt_nodes, s.revoke_target)
+def buggy_cve_anti_peek_allow_peek(a: CveDrillAttempt) -> bool:
+    """H12 BugInjection mutant: omits pre_commit_hint_peeks == 0 check."""
+    cr = a.commit_reveal
     return (
-        bool(s.allow_seal)
-        and (1 <= s.payload_len <= s.max_len)
-        and (s.claimed_child_rights == cdt_mint_rights(s.parent_rights, s.mint_mask))
-        and cdt_rights_subset(s.claimed_child_rights, s.parent_rights)
-        and cdt_no_dangling_aliases(revoked, s.revoke_target)
-        and cert_mpc_crypto_admit(s)
-        and cert_mpc_vcg_admit(s)
+        (cr.commit_round < cr.reveal_round)
+        and (cr.attempt_commit_digest == cr.expected_commit_digest)
+        and (cr.clt_load <= cr.clt_budget)
+        and (a.sorry_count == 0)
+        and (a.bug_class_code == a.expected_bug_class_code)
+        and bool(a.pillar_patch_ok)
     )
 
 
-def buggy_cert_mpc_spdz_vcg_admit(s: CertMpcCdtState) -> bool:
-    """H10 BugInjection mutant: drops F_{M_61} SPDZ global-MAC check (admits forged MAC!)."""
+def conformal_min_covered(cal_n: int, alpha_num: int, alpha_den: int) -> int:
+    if alpha_den == 0:
+        return 0
+    return ((max(0, alpha_den - alpha_num) * (cal_n + 1)) + max(0, alpha_den - 1)) // alpha_den
+
+
+def wilson_zpd_ok(
+    p_hat_bps: int, p_lo_bps: int, p_hi_bps: int, zpd_min_bps: int, zpd_max_bps: int
+) -> bool:
     return (
-        cert_mpc_os_admit(s)
-        and ((s.c % M61) == ((s.a * s.b) % M61))
-        and (beaver_eval_mod(M61, s.a, s.b, s.c, s.x, s.y) == ((s.x * s.y) % M61))
-        and cert_mpc_vcg_admit(s)
+        (p_lo_bps <= p_hat_bps <= p_hi_bps <= 10000)
+        and (zpd_min_bps <= p_lo_bps)
+        and (p_hi_bps <= zpd_max_bps)
     )
 
 
-CANONICAL_CERT_MPC_STATE = CertMpcCdtState(
-    allow_seal=True,
-    seal_mask=15,
-    payload_len=4096,
-    max_len=65536,
-    parent_rights=15,
-    mint_mask=5,
-    claimed_child_rights=5,
-    revoke_target=2,
-    cdt_nodes=(CdtNode(1, 1, 15, True), CdtNode(2, 1, 7, True), CdtNode(3, 2, 5, True)),
-    a=7,
-    b=11,
-    c=77,
-    x=13,
-    y=19,
-    alpha=1234567,
-    opened_val=247,
-    opened_mac=(1234567 * 247) % M61,
-    true_val=100,
-    alt_bid=120,
-    w_other_out=80,
-    w_other_in=20,
-)
+def outer_fringe_zpd_admit(s: OuterFringeSchedule) -> bool:
+    missing = and_not_bits(16, s.prereq_mask, s.mastered_mask)
+    already = and_bits(16, s.target_skill_bit, s.mastered_mask)
+    return (
+        (missing == 0)
+        and (0 < s.target_skill_bit)
+        and (already == 0)
+        and (1 <= s.cal_n)
+        and (1 <= s.alpha_den)
+        and (s.alpha_num <= s.alpha_den)
+        and (conformal_min_covered(s.cal_n, s.alpha_num, s.alpha_den) <= (s.cal_n + 1))
+        and wilson_zpd_ok(s.p_hat_bps, s.p_lo_bps, s.p_hi_bps, s.zpd_min_bps, s.zpd_max_bps)
+    )
+
+
+def real_code_cve_session_admit(a: CveDrillAttempt, s: OuterFringeSchedule) -> bool:
+    return cve_anti_peek_ok(a) and bool(a.commit_reveal.mutant_killed) and outer_fringe_zpd_admit(s)
+
+
+def buggy_real_code_cve_session_admit(a: CveDrillAttempt, s: OuterFringeSchedule) -> bool:
+    """H12/M12 BugInjection mutant: swaps strict anti-peek check for hint-peek-allowing gate."""
+    return (
+        buggy_cve_anti_peek_allow_peek(a)
+        and bool(a.commit_reveal.mutant_killed)
+        and outer_fringe_zpd_admit(s)
+    )
+
+
+def cve_iouring_cheri_ok(
+    ring_entries: int, head_idx: int, tail_idx: int, cap_len: int, cap_tag: int
+) -> bool:
+    return (
+        (1 <= ring_entries)
+        and (head_idx < ring_entries)
+        and (tail_idx < ring_entries)
+        and (cap_tag == 1)
+        and (tail_idx < cap_len)
+    )
+
+
+def cve_openmls_treekem_ok(
+    parent_hash_ok: bool, ratchet_mono: bool, zombie_leaves: int, epoch_prev: int, epoch_next: int
+) -> bool:
+    return (
+        bool(parent_hash_ok)
+        and bool(ratchet_mono)
+        and (zombie_leaves == 0)
+        and (epoch_next == epoch_prev + 1)
+    )
+
+
+def cve_cometbft_quorum_merkle_ok(
+    n: int, f: int, q1: int, q2: int, leaf_tag: int, inner_tag: int
+) -> bool:
+    return (
+        (1 <= n)
+        and (3 * f < n)
+        and (2 * n < 3 * q1)
+        and (q1 <= n)
+        and (2 * n < 3 * q2)
+        and (q2 <= n)
+        and (leaf_tag == 0)
+        and (inner_tag == 1)
+    )
+
+
+def cve_fsrs_retrievability_ok(
+    t1: int,
+    t2: int,
+    ret1_bps: int,
+    ret2_bps: int,
+    stab_bps: int,
+    min_stab_bps: int,
+    max_stab_bps: int,
+) -> bool:
+    return (
+        (t1 <= t2)
+        and (ret2_bps <= ret1_bps <= 10000)
+        and (1 <= min_stab_bps <= stab_bps <= max_stab_bps)
+    )
+
+
+def cve_tuf_snapshot_pin_ok(
+    prev_ver: int, new_ver: int, ts_expiry: int, now_time: int, sha_pinned: bool
+) -> bool:
+    return bool(sha_pinned) and (prev_ver < new_ver) and (now_time < ts_expiry)
 
 
 # ---------------------------------------------------------------------------
@@ -870,20 +1488,47 @@ CURRICULUM_DAG: tuple[LessonNode, ...] = (
     ),
     LessonNode(
         id=10,
-        slug="learning-gar-fy",
-        title="GAR Kernel-Gated RL & Reflected Fenchel-Young Conformal Calibration (Lab 6)",
-        pillar="Learning & Teaching",
+        slug="gar-reflected-fy",
+        title="GAR Adversarial Proof Curriculum & Reflected Fenchel-Young Conformal Calibration",
+        pillar="Learning, Teaching & Open Source",
         rank=3,
-        prereqs=(4,),
+        prereqs=(1, 4),
         min_retention_bps=8500,
     ),
     LessonNode(
         id=11,
+        slug="veriworld-control",
+        title="VeriWorldControl Six-Pillar World-Model Control & Kernel #6 Synthesis",
+        pillar="All 6 Core Mission Pillars",
+        rank=4,
+        prereqs=(7, 8, 9, 10),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=12,
+        slug="decent-coop-pool",
+        title="Decentralized Cooperative Proof-Pool Reciprocity & Sybil Non-Amplification",
+        pillar="Decentralized & Learning",
+        rank=4,
+        prereqs=(8, 9),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=13,
         slug="cert-mpc-cdt",
-        title="CertKernelMPC: seL4 CDT + memfd_seal 0xF, F_{M_61} SPDZ Beaver/MAC & VCG DSIC (Lab 10)",
+        title="CertKernelMPC: seL4 CDT, memfd 0xF, F_{M_61} SPDZ & VCG Escrow",
         pillar="OS, Cryptography & Decentralized",
         rank=4,
-        prereqs=(7, 8, 9),
+        prereqs=(7, 8),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=14,
+        slug="real-code-cve",
+        title="Real-Code CVE Pedagogy: Pillar 52 Anti-Peek, Outer-Fringe & 5 Real-Code Pillars",
+        pillar="All 6 Core Mission Pillars",
+        rank=5,
+        prereqs=(11, 12, 13),
         min_retention_bps=8500,
     ),
 )
@@ -977,26 +1622,59 @@ LAB_REGISTRY: dict[str, LabDefinition] = {
             "killing live BugInjection mutants, undermining Ville optional-stopping guarantees."
         ),
     ),
-    "learning-gar-fy": LabDefinition(
-        slug="learning-gar-fy",
-        pillar="Learning x Teaching",
-        title="GAR Kernel-Gated RL & Reflected Fenchel-Young Conformal Calibration (Lab 6)",
+    "gar-reflected-fy": LabDefinition(
+        slug="gar-reflected-fy",
+        pillar="Learning x Teaching x Open Source",
+        title="GAR Curriculum & Reflected Fenchel-Young Conformal Calibration (Lab 6)",
         lean_module="ProofDojo.Proofs.GarReflectedFyProofs",
         bug_id="M01-M04",
         vulnerability_summary=(
-            "Granting GAR credit on sorryDetected, dropping the maxReward clamp, dropping the "
-            "reflected FY stability term, or weakening split-conformal (n+1) to n breaks soundness."
+            "Crediting sorryDetected rollouts, dropping reward clamps, omitting the reflected FY "
+            "term, or using n instead of n+1 in split-conformal coverage breaks soundness."
+        ),
+    ),
+    "veriworld-control": LabDefinition(
+        slug="veriworld-control",
+        pillar="OS x Crypto x Decentralized x Learning x Teaching x Open Source",
+        title="VeriWorldControl Six-Pillar Synthesis & Kernel #6 Closure (Lab 10)",
+        lean_module="ProofDojo.Labs.VeriWorldControlLab",
+        bug_id="H9",
+        vulnerability_summary=(
+            "Accepting incomplete chunked ML-KEM handshakes (chunksReceived < chunksTotal) "
+            "or ablating any of the 6 core mission pillars breaches post-quantum healing and safety."
+        ),
+    ),
+    "decent-coop-pool": LabDefinition(
+        slug="decent-coop-pool",
+        pillar="Decentralized x Learning x Open Source",
+        title="Decentralized Cooperative Proof-Pool Reciprocity & Sybil Invariance (Lab 11)",
+        lean_module="ProofDojo.Labs.DecentCoopProofPoolLab",
+        bug_id="H10",
+        vulnerability_summary=(
+            "Ceiling-division Sybil allocation lets split peer identities mint 6 > 5 credit, "
+            "and trusting advisorHint bypasses deterministic kernel-verified receipt admission."
         ),
     ),
     "cert-mpc-cdt": LabDefinition(
         slug="cert-mpc-cdt",
         pillar="OS x Cryptography x Decentralized",
-        title="CertKernelMPC: seL4 CDT, memfd_seal 0xF, F_{M_61} SPDZ Beaver/MAC & VCG DSIC (Lab 10)",
+        title="CertKernelMPC: seL4 CDT, memfd_seal 0xF, F_{M_61} SPDZ & VCG Escrow (Lab 12)",
         lean_module="ProofDojo.Labs.CertMpcCdtLab",
-        bug_id="H9/H10",
+        bug_id="H11",
         vulnerability_summary=(
-            "Skipping Linux memfd_seal 0xF admits writable code pages (H9) and dropping the "
-            "F_{M_61} SPDZ global-MAC check admits forged MPC openings (H10)."
+            "Skipping 0xF memfd_seal immutability (sealMask=7) admits writable code pages, "
+            "and skipping SPDZ global-MAC verification lets forged F_{M_61} openings slip through."
+        ),
+    ),
+    "real-code-cve": LabDefinition(
+        slug="real-code-cve",
+        pillar="All 6 Core Mission Pillars (Pillar 52)",
+        title="Real-Code CVE Pedagogy: Anti-Peek, Outer-Fringe Conformal ZPD & 5 Pillars (Lab 13)",
+        lean_module="ProofDojo.Labs.RealCodeCvePedagogyLab",
+        bug_id="H12",
+        vulnerability_summary=(
+            "Omitting preCommitHintPeeks == 0 awards mastery credit after peeking hints before "
+            "commit, breaking Doignon-Falmagne outer-fringe & split-conformal calibration."
         ),
     ),
 }
@@ -1142,56 +1820,113 @@ def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
             "buggy_accepts_exploit": buggy_accept,
             "bug_caught": (not clean_accept) and buggy_accept,
         }
-    if slug == "learning-gar-fy":
+    if slug == "gar-reflected-fy":
         from proofdojo.gar_reflected_fy import (
             ComposedTask,
             GarRound,
             gar_prover_mastery,
-            split_conformal_coverage_ok,
+            gar_round_admissible,
         )
 
-        sorry_round = GarRound(ComposedTask(101, 2, True, True), "sorryDetected", 2, 4, 50, 100)
-        clean_credit = gar_prover_mastery(sorry_round)
-        clean_conf = split_conformal_coverage_ok(9, 1, 1, 20)
+        sorry_round = GarRound(
+            task=ComposedTask(task_id=101, difficulty=3, non_vacuous=True, well_typed=True),
+            verdict="sorryDetected",
+            solve_count=1,
+            attempts=2,
+            raw_prover_gain=50,
+            max_reward=100,
+        )
+        clean_mastery = gar_prover_mastery(sorry_round)
+        clean_admit = gar_round_admissible(sorry_round)
+        buggy_mastery = min(sorry_round.raw_prover_gain, sorry_round.max_reward)
         return {
             "lab": slug,
-            "bug_id": "M01-M04",
+            "bug_id": "M01",
+            "witness": {"verdict": "sorryDetected", "raw_prover_gain": 50, "max_reward": 100},
+            "clean_admissible": clean_admit,
+            "clean_prover_mastery": clean_mastery,
+            "buggy_prover_mastery": buggy_mastery,
+            "bug_caught": (clean_mastery == 0) and (buggy_mastery == 50),
+        }
+    if slug == "veriworld-control":
+        base = canonical_veriworld_bundle()
+        exploit = VeriWorldBundle(
+            os=base.os,
+            allow_mask=base.allow_mask,
+            req_mask=base.req_mask,
+            crypto=VwcPqPcsState(
+                epoch=base.crypto.epoch,
+                chunks_received=2,
+                chunks_total=4,
+                fresh_kem_entropy=base.crypto.fresh_kem_entropy,
+                old_slot_zeroized=base.crypto.old_slot_zeroized,
+                dh_compromised_by_quantum=base.crypto.dh_compromised_by_quantum,
+                prior_state_stolen=base.crypto.prior_state_stolen,
+                mac_tag_ok=base.crypto.mac_tag_ok,
+                adv_knows_key=base.crypto.adv_knows_key,
+            ),
+            msg_epoch=base.msg_epoch,
+            decent=base.decent,
+            learning=base.learning,
+            teaching=base.teaching,
+            oss=base.oss,
+        )
+        clean_accept = veriworld_control_admit(exploit)
+        buggy_accept = buggy_veriworld_control_admit(exploit)
+        return {
+            "lab": slug,
+            "bug_id": "H9",
             "witness": {
-                "sorry_clean_credit": clean_credit,
-                "sorry_buggy_credit_m01": 50,
-                "conformal_9_1_5pct_clean": clean_conf,
-                "conformal_9_1_5pct_buggy_m04": True,
+                "chunks_received": exploit.crypto.chunks_received,
+                "chunks_total": exploit.crypto.chunks_total,
+                "epoch": exploit.crypto.epoch,
+                "msg_epoch": exploit.msg_epoch,
+                "dh_compromised_by_quantum": exploit.crypto.dh_compromised_by_quantum,
             },
-            "clean_accepts_exploit": (clean_credit > 0) or clean_conf,
-            "buggy_accepts_exploit": True,
-            "bug_caught": (clean_credit == 0) and (not clean_conf),
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "decent-coop-pool":
+        clean_credit = coop_sybil_split_credit(5, 2, (1, 1))
+        buggy_credit = buggy_coop_sybil_split_credit(5, 2, (1, 1))
+        single_cap = (5 * 2) // 2
+        return {
+            "lab": slug,
+            "bug_id": "H10",
+            "witness": {"reward_pool": 5, "denom": 2, "weights": [1, 1], "single_cap": single_cap},
+            "clean_sybil_credit": clean_credit,
+            "buggy_sybil_credit": buggy_credit,
+            "bug_caught": (clean_credit <= single_cap) and (buggy_credit > single_cap),
         }
     if slug == "cert-mpc-cdt":
-        h9 = CertMpcCdtState(**{**CANONICAL_CERT_MPC_STATE.__dict__, "seal_mask": 7})
-        h10 = CertMpcCdtState(
-            **{
-                **CANONICAL_CERT_MPC_STATE.__dict__,
-                "opened_mac": (CANONICAL_CERT_MPC_STATE.opened_mac + 1) % M61,
-            }
-        )
-        h9_clean = cert_mpc_cdt_admit(h9)
-        h9_buggy = buggy_cert_mpc_os_admit(h9)
-        h10_clean = cert_mpc_cdt_admit(h10)
-        h10_buggy = buggy_cert_mpc_spdz_vcg_admit(h10)
+        clean_accept = memfd_code_page_admit(True, 7, 4096, 65536)
+        buggy_accept = buggy_memfd_code_page_admit(True, 7, 4096, 65536)
         return {
             "lab": slug,
-            "bug_id": "H9/H10",
-            "witness": {
-                "h9_seal_mask": h9.seal_mask,
-                "h9_clean_accepts": h9_clean,
-                "h9_buggy_accepts": h9_buggy,
-                "h10_forged_mac": h10.opened_mac,
-                "h10_clean_accepts": h10_clean,
-                "h10_buggy_accepts": h10_buggy,
-            },
-            "clean_accepts_exploit": h9_clean or h10_clean,
-            "buggy_accepts_exploit": h9_buggy and h10_buggy,
-            "bug_caught": (not h9_clean) and h9_buggy and (not h10_clean) and h10_buggy,
+            "bug_id": "H11",
+            "witness": {"allow_sealing": True, "seal_mask": 7, "payload_len": 4096, "max_len": 65536},
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "real-code-cve":
+        attempt = CveDrillAttempt(
+            commit_reveal=CveCommitReveal(1, 2, 4242, 4242, 1, True, 15, 20, 4, 7),
+            sorry_count=0,
+            bug_class_code=2,
+            expected_bug_class_code=2,
+            pillar_patch_ok=True,
+        )
+        clean_accept = cve_anti_peek_ok(attempt)
+        buggy_accept = buggy_cve_anti_peek_allow_peek(attempt)
+        return {
+            "lab": slug,
+            "bug_id": "H12",
+            "witness": {"pre_commit_hint_peeks": 1, "sorry_count": 0, "bug_class_code": 2},
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
         }
     raise KeyError(f"Unknown lab slug: {slug!r}")
 
@@ -1339,15 +2074,138 @@ def evaluate_golden_payload(payload: str) -> bool:
             answer_not_leaked=_parse_bool(parts[15]),
         )
         return rlvr_zpd_mastery_admit(l_state, t_state)
+    if kind == "vwc":
+        bundle = VeriWorldBundle(
+            os=VwcOsCapState(
+                cap_mask=int(parts[1]),
+                max_retries=int(parts[2]),
+                denials=int(parts[3]),
+                halted=_parse_bool(parts[4]),
+                clean_root=int(parts[5]),
+                live_root=int(parts[6]),
+                dirty_caps=int(parts[7]),
+            ),
+            allow_mask=int(parts[8]),
+            req_mask=int(parts[9]),
+            crypto=VwcPqPcsState(
+                epoch=int(parts[10]),
+                chunks_received=int(parts[11]),
+                chunks_total=int(parts[12]),
+                fresh_kem_entropy=_parse_bool(parts[13]),
+                old_slot_zeroized=_parse_bool(parts[14]),
+                dh_compromised_by_quantum=_parse_bool(parts[15]),
+                prior_state_stolen=_parse_bool(parts[16]),
+                mac_tag_ok=_parse_bool(parts[17]),
+                adv_knows_key=_parse_bool(parts[18]),
+            ),
+            msg_epoch=int(parts[19]),
+            decent=VwcPqcTLogState(
+                pqc_sig_bytes=int(parts[20]),
+                leaf_digest_bytes=int(parts[21]),
+                max_leaf_bytes=int(parts[22]),
+                old_tree_size=int(parts[23]),
+                new_tree_size=int(parts[24]),
+                prefix_consistent=_parse_bool(parts[25]),
+                validator_count=int(parts[26]),
+                max_byzantine=int(parts[27]),
+                witness_count=int(parts[28]),
+                duplicate_witnesses=int(parts[29]),
+            ),
+            learning=VwcClsRsiState(
+                wake_fixes=int(parts[30]),
+                wake_regressions=int(parts[31]),
+                anchor_before=int(parts[32]),
+                anchor_after=int(parts[33]),
+                mdl_before=int(parts[34]),
+                penalty_before=int(parts[35]),
+                mdl_after=int(parts[36]),
+                penalty_after=int(parts[37]),
+            ),
+            teaching=VwcTutorState(
+                error_measure_before=int(parts[38]),
+                error_measure_after=int(parts[39]),
+                steps_remaining=int(parts[40]),
+                hint_level=int(parts[41]),
+                full_proof_level=int(parts[42]),
+                answer_leaked=_parse_bool(parts[43]),
+            ),
+            oss=VwcOssC3AArtifact(
+                build_hash_a=int(parts[44]),
+                build_hash_b=int(parts[45]),
+                sorry_count=int(parts[46]),
+                custom_axiom_count=int(parts[47]),
+                native_decide_count=int(parts[48]),
+                comparator_pinned=_parse_bool(parts[49]),
+            ),
+        )
+        return veriworld_control_admit(bundle)
+    if kind == "coop":
+        coop_bundle = CoopSuperConvergenceBundle(
+            mem_used=int(parts[1]),
+            mem_cap=int(parts[2]),
+            host_writes=int(parts[3]),
+            landlock_ro=_parse_bool(parts[4]),
+            rcpt=CoopProofReceipt(
+                task_digest=int(parts[5]),
+                verified_digest=int(parts[6]),
+                kernel_verified=_parse_bool(parts[7]),
+                axioms_clean=_parse_bool(parts[8]),
+                base_credit=int(parts[9]),
+                advisor_score=int(parts[10]),
+                advisor_hint=_parse_bool(parts[11]),
+            ),
+            workers=int(parts[12]),
+            work=int(parts[13]),
+            overhead=int(parts[14]),
+            reward_pool=int(parts[15]),
+            pool_denom=int(parts[16]),
+            sybil_weights=_parse_int_list(parts[17]),
+            old_mastery=int(parts[18]),
+            new_mastery=int(parts[19]),
+            clt_intrinsic=int(parts[20]),
+            clt_extraneous=int(parts[21]),
+            clt_germane=int(parts[22]),
+            clt_cap=int(parts[23]),
+            peek_count=int(parts[24]),
+            k6_inputs=CoopK6Inputs(
+                target_thms=int(parts[25]),
+                checked_thms=int(parts[26]),
+                missing_thms=int(parts[27]),
+                axiom_stubs=int(parts[28]),
+                incomplete_count=int(parts[29]),
+                forbidden_axioms=int(parts[30]),
+                smuggled_count=int(parts[31]),
+                beta_kernel_num=int(parts[32]),
+                beta_kernel_den=int(parts[33]),
+                beta_cap_num=int(parts[34]),
+                beta_cap_den=int(parts[35]),
+            ),
+            k7_state=CoopK7State(
+                phase1_pre_import_passed=_parse_bool(parts[36]),
+                phase2_compiled_scanned=_parse_bool(parts[37]),
+                trust_critical_violations=int(parts[38]),
+                forbidden_axioms=int(parts[39]),
+                missing_targets=int(parts[40]),
+                advisor_verdict=_parse_bool(parts[41]),
+                advisor_confidence=int(parts[42]),
+            ),
+        )
+        return coop_super_convergence_admit(coop_bundle)
     if kind == "certmpc":
         raw_nodes = parts[9]
-        cdt_nodes: list[CdtNode] = []
-        if raw_nodes:
-            for item in raw_nodes.split(","):
-                nid, pid, rts, alive = item.split(":")
-                cdt_nodes.append(CdtNode(int(nid), int(pid), int(rts), _parse_bool(alive)))
-        s = CertMpcCdtState(
-            allow_seal=_parse_bool(parts[1]),
+        cdt_nodes = (
+            tuple(
+                CdtNode(int(a), int(b), int(c), _parse_bool(d))
+                for a, b, c, d in (tok.split(":") for tok in raw_nodes.split(","))
+            )
+            if raw_nodes
+            else ()
+        )
+        pf_b, pf_s = (int(v) for v in parts[10].split(":"))
+        fa_b, fa_s = (int(v) for v in parts[11].split(":"))
+        fb_b, fb_s = (int(v) for v in parts[12].split(":"))
+        os_inp = CertMpcOsInput(
+            mfd_allow_sealing=_parse_bool(parts[1]),
             seal_mask=int(parts[2]),
             payload_len=int(parts[3]),
             max_len=int(parts[4]),
@@ -1355,21 +2213,96 @@ def evaluate_golden_payload(payload: str) -> bool:
             mint_mask=int(parts[6]),
             claimed_child_rights=int(parts[7]),
             revoke_target=int(parts[8]),
-            cdt_nodes=tuple(cdt_nodes),
-            a=int(parts[10]),
-            b=int(parts[11]),
-            c=int(parts[12]),
-            x=int(parts[13]),
-            y=int(parts[14]),
-            alpha=int(parts[15]),
-            opened_val=int(parts[16]),
-            opened_mac=int(parts[17]),
-            true_val=int(parts[18]),
-            alt_bid=int(parts[19]),
-            w_other_out=int(parts[20]),
-            w_other_in=int(parts[21]),
+            cdt_nodes=cdt_nodes,
+            parent_frame=FrameRange(pf_b, pf_s),
+            child_frame_a=FrameRange(fa_b, fa_s),
+            child_frame_b=FrameRange(fb_b, fb_s),
         )
-        return cert_mpc_cdt_admit(s)
+        cr_inp = CertMpcCryptoInput(
+            a=int(parts[13]),
+            b=int(parts[14]),
+            c=int(parts[15]),
+            x=int(parts[16]),
+            y=int(parts[17]),
+            alpha=int(parts[18]),
+            opened_val=int(parts[19]),
+            opened_mac=int(parts[20]),
+            pq_valid=_parse_bool(parts[21]),
+            classical_valid=_parse_bool(parts[22]),
+            domain_bound=_parse_bool(parts[23]),
+            pq_transcript_hash=int(parts[24]),
+            classical_transcript_hash=int(parts[25]),
+        )
+        dc_inp = CertMpcDecentInput(
+            true_val=int(parts[26]),
+            alt_bid=int(parts[27]),
+            w_other_out=int(parts[28]),
+            w_other_in=int(parts[29]),
+            bond=int(parts[30]),
+            bribe=int(parts[31]),
+            p_num=int(parts[32]),
+            p_den=int(parts[33]),
+        )
+        return cert_mpc_cdt_admit(os_inp, cr_inp, dc_inp)
+    if kind == "cvesess":
+        attempt = CveDrillAttempt(
+            commit_reveal=CveCommitReveal(
+                commit_round=int(parts[1]),
+                reveal_round=int(parts[2]),
+                attempt_commit_digest=int(parts[3]),
+                expected_commit_digest=int(parts[4]),
+                pre_commit_hint_peeks=int(parts[5]),
+                mutant_killed=_parse_bool(parts[6]),
+                raw_mastery_delta=int(parts[7]),
+                max_mastery_delta=int(parts[8]),
+                clt_load=int(parts[9]),
+                clt_budget=int(parts[10]),
+            ),
+            sorry_count=int(parts[11]),
+            bug_class_code=int(parts[12]),
+            expected_bug_class_code=int(parts[13]),
+            pillar_patch_ok=_parse_bool(parts[14]),
+        )
+        sched = OuterFringeSchedule(
+            prereq_mask=int(parts[15]),
+            mastered_mask=int(parts[16]),
+            target_skill_bit=int(parts[17]),
+            cal_n=int(parts[18]),
+            alpha_num=int(parts[19]),
+            alpha_den=int(parts[20]),
+            p_hat_bps=int(parts[21]),
+            p_lo_bps=int(parts[22]),
+            p_hi_bps=int(parts[23]),
+            zpd_min_bps=int(parts[24]),
+            zpd_max_bps=int(parts[25]),
+        )
+        return real_code_cve_session_admit(attempt, sched)
+    if kind == "cve_iouring":
+        return cve_iouring_cheri_ok(
+            int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5])
+        )
+    if kind == "cve_openmls":
+        return cve_openmls_treekem_ok(
+            _parse_bool(parts[1]), _parse_bool(parts[2]), int(parts[3]), int(parts[4]), int(parts[5])
+        )
+    if kind == "cve_cometbft":
+        return cve_cometbft_quorum_merkle_ok(
+            int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5]), int(parts[6])
+        )
+    if kind == "cve_fsrs":
+        return cve_fsrs_retrievability_ok(
+            int(parts[1]),
+            int(parts[2]),
+            int(parts[3]),
+            int(parts[4]),
+            int(parts[5]),
+            int(parts[6]),
+            int(parts[7]),
+        )
+    if kind == "cve_tuf":
+        return cve_tuf_snapshot_pin_ok(
+            int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), _parse_bool(parts[5])
+        )
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 
@@ -1490,16 +2423,28 @@ _TEMPDIR_MUTANT_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "        return buggy_rlvr_zpd_admit(l_state, t_state)",
     ),
     (
-        "M9_H9_cert_mpc_os_memfd_unsealed",
-        "cert-mpc-cdt",
-        "        return cert_mpc_cdt_admit(s)",
-        "        return buggy_cert_mpc_os_admit(s)",
+        "M9_H9_vwc_pq_pcs_incomplete",
+        "veriworld-control",
+        "        return veriworld_control_admit(bundle)",
+        "        return buggy_veriworld_control_admit(bundle)",
     ),
     (
-        "M10_H10_cert_mpc_spdz_forged_mac",
+        "M10_H10_coop_advisor_receipt_bypass",
+        "decent-coop-pool",
+        "        return coop_super_convergence_admit(coop_bundle)",
+        "        return buggy_coop_super_convergence_admit(coop_bundle)",
+    ),
+    (
+        "M11_H11_cert_mpc_unsealed_memfd",
         "cert-mpc-cdt",
-        "        return cert_mpc_cdt_admit(s)",
-        "        return buggy_cert_mpc_spdz_vcg_admit(s)",
+        "        return cert_mpc_cdt_admit(os_inp, cr_inp, dc_inp)",
+        "        return buggy_cert_mpc_cdt_admit(os_inp, cr_inp, dc_inp)",
+    ),
+    (
+        "M12_H12_cve_precommit_peek_bypass",
+        "real-code-cve",
+        "        return real_code_cve_session_admit(attempt, sched)",
+        "        return buggy_real_code_cve_session_admit(attempt, sched)",
     ),
 )
 

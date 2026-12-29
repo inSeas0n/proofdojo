@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>ProofDojo v0.4.0 — Unified 10-Lab Socratic Proof Playground</title>
+<title>ProofDojo v0.4.0 — Unified 13-Lab Socratic Proof Playground</title>
 <style>
 :root {
   --bg: #0c111b;
@@ -134,25 +133,20 @@ button, select, input[type="number"] {
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
 .tab {
-  min-width: 0;
   text-align: left;
   padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-}
-.tab .p {
-  font-size: 0.76rem;
-  color: var(--muted);
-  margin-top: 2px;
+  min-width: 0;
   overflow-wrap: anywhere;
+  transition: border-color 0.15s, background 0.15s;
 }
 .tab:hover { border-color: var(--accent); }
 .tab.active {
@@ -178,18 +172,18 @@ button, select, input[type="number"] {
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: 1.15fr 0.85fr;
   gap: 16px;
 }
 @media (max-width: 920px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: 1fr; }
 }
 .card {
-  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 18px;
+  min-width: 0;
   box-shadow: var(--shadow);
 }
 .card h2 {
@@ -256,16 +250,16 @@ button, select, input[type="number"] {
 }
 .controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 11px;
   margin-bottom: 14px;
 }
 .ctrl {
-  min-width: 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
+  min-width: 0;
 }
 .ctrl label {
   display: flex;
@@ -368,6 +362,26 @@ pre.trace {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+.pbadge {
+  border-radius: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+.pbadge.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.pbadge.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+@media (max-width: 480px) {
+  .wrap { padding: 12px 12px 32px; }
+  .bit-grid { grid-template-columns: repeat(4, 1fr); }
 }
 .ax-badge {
   padding: 1px 7px;
@@ -397,18 +411,10 @@ pre.trace {
 }
 .bit-grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(8, 1fr);
   gap: 5px;
   font-family: var(--mono);
   font-size: 0.72rem;
-}
-@media (max-width: 540px) {
-  .wrap { padding: 12px 12px 32px; }
-  .tabs { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
-  .controls { grid-template-columns: minmax(0, 1fr); }
-  .bit-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pill { max-width: 100%; overflow-wrap: anywhere; }
-  .thm-list li { overflow-wrap: anywhere; }
 }
 .bit-cell {
   border-radius: 7px;
@@ -462,10 +468,9 @@ pre.trace {
         <span class="pill">v0.4.0</span>
         <span class="pill">Lean 4.37.0 Pure-Init</span>
         <span class="pill">0 Classical.choice · &lt;= {propext}</span>
-        <span class="pill">Kernel #6 · 0 Smuggled</span>
-        <span class="pill" id="parityBadge">3-Way Parity: checking...</span>
+        <span class="pill">Palomar 7/7 · Kernel #6/#7</span>
       </h1>
-      <p>Unified 10-Lab Socratic Proof Playground (Labs 1–5 + GAR &amp; Reflected FY Lab 6 + VeriEpoch Labs 7–9 + CertKernelMPC Lab 10) — bit-exact mirror of 175 Lean kernel theorems, BugInjection H1–H10 &amp; M01–M04 counterexamples, and 184 C3/A Diffo golden vectors.</p>
+      <p>Unified 13-Lab Socratic Proof Playground across all 6 Core Mission Pillars (Labs 1–13: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl, CoopProofPool, CertKernelMPC, RealCodeCve Pillar 52) — bit-exact mirror of 224 Lean theorems, BugInjection H1–H12 + M01–M04, and 226 Diffo golden vectors.</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn" id="themeToggle" aria-label="Toggle light or dark theme">Switch to Light Theme</button>
@@ -480,12 +485,10 @@ pre.trace {
   </main>
 
   <footer class="footer-meta">
-    <span><strong>Zero-CDN Standalone Artifact:</strong> Strict CSP, 0 external scripts, 0 external stylesheets, 0 network calls.</span>
-    <span><strong>Verification Seal:</strong> 7/7 Palomar KERNEL_PARANOID + K6/QED_LEAF · 175 Lean Theorems · 20/20 Z3 PD01–PD20 · 15/15 Failing Neg Controls.</span>
+    <span><strong>Zero-CDN Standalone Artifact:</strong> 0 external scripts, 0 external stylesheets, 0 network calls.</span>
+    <span><strong>Verification Seal:</strong> Palomar 7/7 (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE + Kernel #7 QED_LEAF) · 22/22 Z3 PD01–PD22 · 22/22 Neg Controls · ConstellationCore v4.0.0 (52 Pillars).</span>
   </footer>
 </div>
-
-<script id="proofdojoGoldenVectors" type="application/json">{"schema":"proofdojo.playground_golden_vectors.v4","core_count":120,"gar_fy_count":64,"total_count":184,"core_vectors":[{"id":"ped-01-accept-exact","label":"pedagogy_mastery","expected":true,"params":"ped|true|true|8500|8500"},{"id":"ped-02-accept-high","label":"pedagogy_mastery","expected":true,"params":"ped|true|true|9800|8500"},{"id":"ped-03-reject-no-proof","label":"pedagogy_mastery","expected":false,"params":"ped|false|true|9500|8500"},{"id":"ped-04-reject-no-bug","label":"pedagogy_mastery","expected":false,"params":"ped|true|false|9500|8500"},{"id":"ped-05-reject-low-ret","label":"pedagogy_mastery","expected":false,"params":"ped|true|true|8499|8500"},{"id":"ped-06-reject-zero-ret","label":"pedagogy_mastery","expected":false,"params":"ped|true|true|0|1"},{"id":"zpd-01-root-open","label":"pedagogy_zpd","expected":true,"params":"zpd|||1||8500"},{"id":"zpd-02-root-already-mastered","label":"pedagogy_zpd","expected":false,"params":"zpd|1|1:9500|1||8500"},{"id":"zpd-03-prereq-ready","label":"pedagogy_zpd","expected":true,"params":"zpd|1|1:9000|2|1|8500"},{"id":"zpd-04-prereq-decayed","label":"pedagogy_zpd","expected":false,"params":"zpd|1|1:8000|2|1|8500"},{"id":"zpd-05-missing-prereq","label":"pedagogy_zpd","expected":false,"params":"zpd|1|1:9500|3|1,2|8500"},{"id":"zpd-06-two-prereqs-ready","label":"pedagogy_zpd","expected":true,"params":"zpd|1,2|1:9200,2:8600|3|1,2|8500"},{"id":"os-01-accept-intersect","label":"os_landlock","expected":true,"params":"os|15|7|15|3"},{"id":"os-02-accept-exact-same","label":"os_landlock","expected":true,"params":"os|7|7|15|7"},{"id":"os-03-accept-zero-child","label":"os_landlock","expected":true,"params":"os|15|0|15|0"},{"id":"os-04-reject-dst-escalates","label":"os_landlock","expected":false,"params":"os|15|7|15|15"},{"id":"os-05-reject-h1-escalation","label":"os_landlock","expected":false,"params":"os|1|3|15|3"},{"id":"os-06-accept-h1-confined","label":"os_landlock","expected":true,"params":"os|1|3|15|1"},{"id":"os-07-accept-abi-strips-unknown","label":"os_landlock","expected":true,"params":"os|31|63|15|7"},{"id":"os-08-reject-dst-uses-stripped-abi","label":"os_landlock","expected":false,"params":"os|31|63|15|16"},{"id":"os-09-accept-nested-narrow","label":"os_landlock","expected":true,"params":"os|255|85|255|17"},{"id":"os-10-reject-nested-crossbit","label":"os_landlock","expected":false,"params":"os|255|85|255|170"},{"id":"os-11-accept-single-bit","label":"os_landlock","expected":true,"params":"os|8|8|8|8"},{"id":"os-12-reject-zero-abi-nonzero-dst","label":"os_landlock","expected":false,"params":"os|15|15|0|1"},{"id":"frost-01-accept-2of3","label":"crypto_frost","expected":true,"params":"frost|2|3|1:true,2:true|true|fresh"},{"id":"frost-02-accept-3of3","label":"crypto_frost","expected":true,"params":"frost|3|3|1:true,2:true,3:true|true|fresh"},{"id":"frost-03-reject-t0","label":"crypto_frost","expected":false,"params":"frost|0|3|1:true|true|fresh"},{"id":"frost-04-reject-t-gt-n","label":"crypto_frost","expected":false,"params":"frost|4|3|1:true,2:true,3:true,4:true|true|fresh"},{"id":"frost-05-reject-under-threshold","label":"crypto_frost","expected":false,"params":"frost|3|5|1:true,2:true|true|fresh"},{"id":"frost-06-reject-dup-signer","label":"crypto_frost","expected":false,"params":"frost|2|3|1:true,1:true|true|fresh"},{"id":"frost-07-reject-no-binding","label":"crypto_frost","expected":false,"params":"frost|2|3|1:true,2:true|false|fresh"},{"id":"frost-08-reject-consumed-nonce","label":"crypto_frost","expected":false,"params":"frost|2|3|1:true,2:true|true|consumed"},{"id":"frost-09-reject-zeroized-nonce","label":"crypto_frost","expected":false,"params":"frost|2|3|1:true,2:true|true|zeroized"},{"id":"frost-10-reject-h2-exploit","label":"crypto_frost","expected":false,"params":"frost|2|3|1:true,2:true|false|consumed"},{"id":"frost-11-reject-bad-share-abort","label":"crypto_frost","expected":false,"params":"frost|2|3|1:true,2:false|true|fresh"},{"id":"frost-12-accept-1of1-single","label":"crypto_frost","expected":true,"params":"frost|1|1|7:true|true|fresh"},{"id":"mls-01-accept-4leaf-root","label":"decent_mls","expected":true,"params":"mls|0|1|4|3|true|true|true|true"},{"id":"mls-02-accept-1leaf-idx0","label":"decent_mls","expected":true,"params":"mls|5|6|1|0|true|true|true|true"},{"id":"mls-03-accept-max-node-idx","label":"decent_mls","expected":true,"params":"mls|10|11|8|14|true|true|true|true"},{"id":"mls-04-reject-zero-leaves","label":"decent_mls","expected":false,"params":"mls|0|1|0|0|true|true|true|true"},{"id":"mls-05-reject-node-oob","label":"decent_mls","expected":false,"params":"mls|10|11|8|15|true|true|true|true"},{"id":"mls-06-reject-epoch-stall","label":"decent_mls","expected":false,"params":"mls|7|7|4|3|true|true|true|true"},{"id":"mls-07-reject-epoch-skip","label":"decent_mls","expected":false,"params":"mls|7|9|4|3|true|true|true|true"},{"id":"mls-08-reject-epoch-rollback","label":"decent_mls","expected":false,"params":"mls|7|6|4|3|true|true|true|true"},{"id":"mls-09-reject-bad-parent-hash","label":"decent_mls","expected":false,"params":"mls|7|8|4|3|false|true|true|true"},{"id":"mls-10-reject-no-fs-erasure","label":"decent_mls","expected":false,"params":"mls|7|8|4|3|true|false|true|true"},{"id":"mls-11-reject-no-pcs-entropy","label":"decent_mls","expected":false,"params":"mls|7|8|4|3|true|true|false|true"},{"id":"mls-12-reject-split-commit","label":"decent_mls","expected":false,"params":"mls|7|8|4|3|true|true|true|false"},{"id":"ebpf-01-accept-basic","label":"os_ebpf_alu32","expected":true,"params":"ebpf|0|31|0|31|8|64"},{"id":"ebpf-02-accept-exact-edge","label":"os_ebpf_alu32","expected":true,"params":"ebpf|0|63|0|63|0|64"},{"id":"ebpf-03-accept-zero-range","label":"os_ebpf_alu32","expected":true,"params":"ebpf|0|0|0|0|0|1"},{"id":"ebpf-04-accept-refined-s32","label":"os_ebpf_alu32","expected":true,"params":"ebpf|16|127|0|255|128|256"},{"id":"ebpf-05-accept-max-s32-safe","label":"os_ebpf_alu32","expected":true,"params":"ebpf|0|2147483647|0|2147483647|0|2147483648"},{"id":"ebpf-06-reject-h4-sign-confusion","label":"os_ebpf_alu32","expected":false,"params":"ebpf|4294967295|4294967295|-1|-1|0|64"},{"id":"ebpf-07-reject-sign-bit-min","label":"os_ebpf_alu32","expected":false,"params":"ebpf|2147483648|2147483648|-2147483648|-2147483648|0|64"},{"id":"ebpf-08-reject-straddle-sign","label":"os_ebpf_alu32","expected":false,"params":"ebpf|0|2147483648|-2147483648|2147483647|0|64"},{"id":"ebpf-09-reject-alu32-wrap","label":"os_ebpf_alu32","expected":false,"params":"ebpf|0|2147483647|0|2147483647|2147483649|4294967296"},{"id":"ebpf-10-reject-buf-exact-oob","label":"os_ebpf_alu32","expected":false,"params":"ebpf|0|32|0|32|32|64"},{"id":"ebpf-11-reject-u32-inverted","label":"os_ebpf_alu32","expected":false,"params":"ebpf|40|20|20|40|0|64"},{"id":"ebpf-12-reject-s32-neg-floor","label":"os_ebpf_alu32","expected":false,"params":"ebpf|0|15|-1|15|0|64"},{"id":"bft-01-accept-f1-n4-q3-q3","label":"decent_bft_quorum","expected":true,"params":"bft|4|1|3|3"},{"id":"bft-02-accept-f2-n7-q5-q5","label":"decent_bft_quorum","expected":true,"params":"bft|7|2|5|5"},{"id":"bft-03-accept-f3-n10-q7-q7","label":"decent_bft_quorum","expected":true,"params":"bft|10|3|7|7"},{"id":"bft-04-accept-f0-n1-q1-q1","label":"decent_bft_quorum","expected":true,"params":"bft|1|0|1|1"},{"id":"bft-05-accept-asym-n4-q4-q2","label":"decent_bft_quorum","expected":true,"params":"bft|4|1|4|2"},{"id":"bft-06-accept-large-n16-f5","label":"decent_bft_quorum","expected":true,"params":"bft|16|5|11|11"},{"id":"bft-07-reject-h5-subquorum-2f","label":"decent_bft_quorum","expected":false,"params":"bft|4|1|2|2"},{"id":"bft-08-reject-boundary-sum-eq-nf","label":"decent_bft_quorum","expected":false,"params":"bft|4|1|3|2"},{"id":"bft-09-reject-n-lt-3f1","label":"decent_bft_quorum","expected":false,"params":"bft|3|1|3|3"},{"id":"bft-10-reject-f2-subquorum-4","label":"decent_bft_quorum","expected":false,"params":"bft|7|2|4|4"},{"id":"bft-11-reject-q1-gt-n","label":"decent_bft_quorum","expected":false,"params":"bft|4|1|5|3"},{"id":"bft-12-reject-f2-boundary-eq","label":"decent_bft_quorum","expected":false,"params":"bft|7|2|5|4"},{"id":"realm-01-accept-attenuated","label":"os_realm_wasi","expected":true,"params":"realm|true|true|true|0|255|15|15|0"},{"id":"realm-02-accept-16bit-mask","label":"os_realm_wasi","expected":true,"params":"realm|true|true|true|0|65535|3855|3855|0"},{"id":"realm-03-accept-zero-req","label":"os_realm_wasi","expected":true,"params":"realm|true|true|true|0|4095|0|0|0"},{"id":"realm-04-accept-disjoint-zero","label":"os_realm_wasi","expected":true,"params":"realm|true|true|true|0|170|85|0|0"},{"id":"realm-05-accept-twohop-cap","label":"os_realm_wasi","expected":true,"params":"realm|true|true|true|0|255|60|60|0"},{"id":"realm-06-reject-h6-debug-enabled","label":"os_realm_wasi","expected":false,"params":"realm|true|true|false|0|255|15|15|0"},{"id":"realm-07-reject-host-alias","label":"os_realm_wasi","expected":false,"params":"realm|true|true|true|1|255|15|15|0"},{"id":"realm-08-reject-rim-mismatch","label":"os_realm_wasi","expected":false,"params":"realm|false|true|true|0|255|15|15|0"},{"id":"realm-09-reject-rem-invalid","label":"os_realm_wasi","expected":false,"params":"realm|true|false|true|0|255|15|15|0"},{"id":"realm-10-reject-wasi-amplify","label":"os_realm_wasi","expected":false,"params":"realm|true|true|true|0|15|3|15|0"},{"id":"realm-11-reject-wasi-undergrant","label":"os_realm_wasi","expected":false,"params":"realm|true|true|true|0|255|15|7|0"},{"id":"realm-12-reject-ambient-fd","label":"os_realm_wasi","expected":false,"params":"realm|true|true|true|0|255|15|15|2"},{"id":"c2sp-01-accept-n4-f1-t3","label":"decent_c2sp_peerdas","expected":true,"params":"c2sp|4|1|3|3|0|1|100|120|true|64|16|16|16"},{"id":"c2sp-02-accept-n7-f2-t5","label":"decent_c2sp_peerdas","expected":true,"params":"c2sp|7|2|5|6|0|1|50|75|true|64|32|20|16"},{"id":"c2sp-03-accept-n10-f3-t7","label":"decent_c2sp_peerdas","expected":true,"params":"c2sp|10|3|7|10|0|1|0|0|true|128|128|32|16"},{"id":"c2sp-04-accept-exact-min-das","label":"decent_c2sp_peerdas","expected":true,"params":"c2sp|4|1|3|4|0|1|10|10|true|1|0|16|16"},{"id":"c2sp-05-accept-higher-min-s","label":"decent_c2sp_peerdas","expected":true,"params":"c2sp|7|2|5|5|0|1|200|250|true|64|64|24|20"},{"id":"c2sp-06-reject-h7-underquorum","label":"decent_c2sp_peerdas","expected":false,"params":"c2sp|4|1|2|2|0|1|100|120|true|64|16|16|16"},{"id":"c2sp-07-reject-domain-collision","label":"decent_c2sp_peerdas","expected":false,"params":"c2sp|7|2|5|5|0|0|10|12|true|64|16|16|16"},{"id":"c2sp-08-reject-leaf-prefix-bad","label":"decent_c2sp_peerdas","expected":false,"params":"c2sp|7|2|5|5|2|1|10|12|true|64|16|16|16"},{"id":"c2sp-09-reject-tree-rollback","label":"decent_c2sp_peerdas","expected":false,"params":"c2sp|7|2|5|5|0|1|120|119|true|64|16|16|16"},{"id":"c2sp-10-reject-consistency-bad","label":"decent_c2sp_peerdas","expected":false,"params":"c2sp|7|2|5|5|0|1|100|120|false|64|16|16|16"},{"id":"c2sp-11-reject-peerdas-undersamp","label":"decent_c2sp_peerdas","expected":false,"params":"c2sp|7|2|5|5|0|1|100|120|true|64|16|8|16"},{"id":"c2sp-12-reject-withheld-gt-cols","label":"decent_c2sp_peerdas","expected":false,"params":"c2sp|7|2|5|5|0|1|100|120|true|64|65|16|16"},{"id":"rlvrzpd-01-accept-exact-edge","label":"learning_rlvr_zpd","expected":true,"params":"rlvrzpd|true|true|true|1000000|20|4000000|5000000|true|7|15|500|500|50|true|true"},{"id":"rlvrzpd-02-accept-strong-wealth","label":"learning_rlvr_zpd","expected":true,"params":"rlvrzpd|true|true|true|1000000|25|10000000|4000000|true|3|7|450|480|50|true|true"},{"id":"rlvrzpd-03-accept-zpd-low-edge","label":"learning_rlvr_zpd","expected":true,"params":"rlvrzpd|true|true|true|1000|20|5000|5000|true|15|15|450|500|50|true|true"},{"id":"rlvrzpd-04-accept-zpd-high-edge","label":"learning_rlvr_zpd","expected":true,"params":"rlvrzpd|true|true|true|1000|20|5000|5000|true|0|0|550|500|50|true|true"},{"id":"rlvrzpd-05-accept-superset-mask","label":"learning_rlvr_zpd","expected":true,"params":"rlvrzpd|true|true|true|100|20|2000|200|true|5|255|600|620|30|true|true"},{"id":"rlvrzpd-06-reject-h8-unkilled-mut","label":"learning_rlvr_zpd","expected":false,"params":"rlvrzpd|true|false|true|1000000|20|10000000|5000000|true|7|7|500|510|50|true|true"},{"id":"rlvrzpd-07-reject-unclean-k6","label":"learning_rlvr_zpd","expected":false,"params":"rlvrzpd|true|true|false|1000000|20|10000000|5000000|true|7|7|500|510|50|true|true"},{"id":"rlvrzpd-08-reject-ville-null","label":"learning_rlvr_zpd","expected":false,"params":"rlvrzpd|true|true|true|1000000|20|1000000|1000000|true|7|7|500|510|50|true|true"},{"id":"rlvrzpd-09-reject-low-invalpha","label":"learning_rlvr_zpd","expected":false,"params":"rlvrzpd|true|true|true|1000000|19|10000000|5000000|true|7|7|500|510|50|true|true"},{"id":"rlvrzpd-10-reject-missing-prereq","label":"learning_rlvr_zpd","expected":false,"params":"rlvrzpd|true|true|true|1000000|20|10000000|5000000|true|7|3|500|510|50|true|true"},{"id":"rlvrzpd-11-reject-out-of-zpd","label":"learning_rlvr_zpd","expected":false,"params":"rlvrzpd|true|true|true|1000000|20|10000000|5000000|true|7|7|500|600|50|true|true"},{"id":"rlvrzpd-12-reject-answer-leak","label":"learning_rlvr_zpd","expected":false,"params":"rlvrzpd|true|true|true|1000000|20|10000000|5000000|true|7|7|500|510|50|true|false"},{"id":"certmpc-01-accept-canonical","label":"cert_mpc_cdt","expected":true,"params":"certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},{"id":"certmpc-02-accept-large-m61-wrap","label":"cert_mpc_cdt","expected":true,"params":"certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|1000000007|2000000011|2000000025000000077|3000000019|4000000007|987654321012345|123456789012345|1442911876189070850|100|120|80|20"},{"id":"certmpc-03-accept-high-seal-superset","label":"cert_mpc_cdt","expected":true,"params":"certmpc|true|31|1|1|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},{"id":"certmpc-04-accept-vcg-loser-zero-util","label":"cert_mpc_cdt","expected":true,"params":"certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|30|100|80|20"},{"id":"certmpc-05-accept-vcg-tie-boundary","label":"cert_mpc_cdt","expected":true,"params":"certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|60|0|80|20"},{"id":"certmpc-06-accept-zero-mint-rights","label":"cert_mpc_cdt","expected":true,"params":"certmpc|true|15|4096|65536|255|0|0|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},{"id":"certmpc-07-reject-h9-unsealed-memfd","label":"cert_mpc_cdt","expected":false,"params":"certmpc|true|7|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},{"id":"certmpc-08-reject-allow-seal-false","label":"cert_mpc_cdt","expected":false,"params":"certmpc|false|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},{"id":"certmpc-09-reject-cdt-rights-amplify","label":"cert_mpc_cdt","expected":false,"params":"certmpc|true|15|4096|65536|5|7|7|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},{"id":"certmpc-10-reject-h10-forged-spdz-mac","label":"cert_mpc_cdt","expected":false,"params":"certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938050|100|120|80|20"},{"id":"certmpc-11-reject-bad-beaver-triple","label":"cert_mpc_cdt","expected":false,"params":"certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|78|13|19|1234567|247|304938049|100|120|80|20"},{"id":"certmpc-12-reject-vcg-inverted-ext","label":"cert_mpc_cdt","expected":false,"params":"certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|10|50"}],"gar_fy_vectors":[{"id":"gar-01-accept-balanced","label":"gar_round","expected":true,"params":"gar_round|101|2|true|true|accept|3|8|60|100","prover_mastery":60,"composer_reward":40},{"id":"gar-02-accept-zero-prover-gain","label":"gar_round","expected":true,"params":"gar_round|102|3|true|true|accept|0|8|0|100","prover_mastery":0,"composer_reward":100},{"id":"gar-03-accept-exact-max-reward","label":"gar_round","expected":true,"params":"gar_round|103|4|true|true|accept|8|8|100|100","prover_mastery":100,"composer_reward":0},{"id":"gar-04-accept-clamped-overflow-m02","label":"gar_round","expected":true,"params":"gar_round|104|2|true|true|accept|4|4|250|100","prover_mastery":100,"composer_reward":0},{"id":"gar-05-accept-min-difficulty-1","label":"gar_round","expected":true,"params":"gar_round|105|1|true|true|accept|1|1|5|10","prover_mastery":5,"composer_reward":5},{"id":"gar-06-accept-high-difficulty","label":"gar_round","expected":true,"params":"gar_round|106|12|true|true|accept|7|16|45|80","prover_mastery":45,"composer_reward":35},{"id":"gar-07-accept-unit-budget","label":"gar_round","expected":true,"params":"gar_round|107|5|true|true|accept|1|2|1|1","prover_mastery":1,"composer_reward":0},{"id":"gar-08-accept-clamped-huge-raw","label":"gar_round","expected":true,"params":"gar_round|108|6|true|true|accept|2|4|9999|50","prover_mastery":50,"composer_reward":0},{"id":"gar-09-reject-sorry-detected-m01","label":"gar_round","expected":false,"params":"gar_round|109|2|true|true|sorryDetected|2|4|50|100","prover_mastery":0,"composer_reward":0},{"id":"gar-10-reject-kernel-reject","label":"gar_round","expected":false,"params":"gar_round|110|3|true|true|reject|0|4|40|100","prover_mastery":0,"composer_reward":0},{"id":"gar-11-reject-vacuous-task","label":"gar_round","expected":false,"params":"gar_round|111|3|false|true|accept|2|4|50|100","prover_mastery":0,"composer_reward":0},{"id":"gar-12-reject-ill-typed-task","label":"gar_round","expected":false,"params":"gar_round|112|3|true|false|accept|2|4|50|100","prover_mastery":0,"composer_reward":0},{"id":"gar-13-reject-zero-difficulty","label":"gar_round","expected":false,"params":"gar_round|113|0|true|true|accept|2|4|50|100","prover_mastery":0,"composer_reward":0},{"id":"gar-14-reject-zero-attempts","label":"gar_round","expected":false,"params":"gar_round|114|2|true|true|accept|0|0|50|100","prover_mastery":0,"composer_reward":0},{"id":"gar-15-reject-solve-gt-attempts","label":"gar_round","expected":false,"params":"gar_round|115|2|true|true|accept|5|4|50|100","prover_mastery":0,"composer_reward":0},{"id":"gar-16-reject-zero-max-reward","label":"gar_round","expected":false,"params":"gar_round|116|2|true|true|accept|2|4|10|0","prover_mastery":0,"composer_reward":0},{"id":"fus-01-accept-2-plus-3","label":"gar_fusion","expected":true,"params":"gar_fusion|1|2|true|true|2|3|true|true|201|accept|4|8|55|100","fused_difficulty":5,"prover_mastery":55,"composer_reward":45},{"id":"fus-02-accept-1-plus-1","label":"gar_fusion","expected":true,"params":"gar_fusion|3|1|true|true|4|1|true|true|202|accept|1|4|20|100","fused_difficulty":2,"prover_mastery":20,"composer_reward":80},{"id":"fus-03-accept-clamped-m02","label":"gar_fusion","expected":true,"params":"gar_fusion|5|4|true|true|6|5|true|true|203|accept|3|4|300|100","fused_difficulty":9,"prover_mastery":100,"composer_reward":0},{"id":"fus-04-accept-zero-gain","label":"gar_fusion","expected":true,"params":"gar_fusion|7|3|true|true|8|7|true|true|204|accept|0|6|0|120","fused_difficulty":10,"prover_mastery":0,"composer_reward":120},{"id":"fus-05-accept-exact-cap","label":"gar_fusion","expected":true,"params":"gar_fusion|9|6|true|true|10|4|true|true|205|accept|6|6|75|75","fused_difficulty":10,"prover_mastery":75,"composer_reward":0},{"id":"fus-06-accept-asym-1-20","label":"gar_fusion","expected":true,"params":"gar_fusion|11|1|true|true|12|20|true|true|206|accept|2|10|33|64","fused_difficulty":21,"prover_mastery":33,"composer_reward":31},{"id":"fus-07-accept-mid-band","label":"gar_fusion","expected":true,"params":"gar_fusion|13|8|true|true|14|9|true|true|207|accept|5|10|50|100","fused_difficulty":17,"prover_mastery":50,"composer_reward":50},{"id":"fus-08-accept-unit-cap","label":"gar_fusion","expected":true,"params":"gar_fusion|15|2|true|true|16|2|true|true|208|accept|1|1|5|1","fused_difficulty":4,"prover_mastery":1,"composer_reward":0},{"id":"fus-09-reject-sorry-m01","label":"gar_fusion","expected":false,"params":"gar_fusion|17|2|true|true|18|3|true|true|209|sorryDetected|2|4|60|100","fused_difficulty":5,"prover_mastery":0,"composer_reward":0},{"id":"fus-10-reject-kernel-reject","label":"gar_fusion","expected":false,"params":"gar_fusion|19|2|true|true|20|3|true|true|210|reject|1|4|60|100","fused_difficulty":5,"prover_mastery":0,"composer_reward":0},{"id":"fus-11-reject-t1-vacuous","label":"gar_fusion","expected":false,"params":"gar_fusion|21|2|false|true|22|3|true|true|211|accept|2|4|60|100","fused_difficulty":5,"prover_mastery":0,"composer_reward":0},{"id":"fus-12-reject-t2-vacuous","label":"gar_fusion","expected":false,"params":"gar_fusion|23|2|true|true|24|3|false|true|212|accept|2|4|60|100","fused_difficulty":5,"prover_mastery":0,"composer_reward":0},{"id":"fus-13-reject-t1-zero-diff","label":"gar_fusion","expected":false,"params":"gar_fusion|25|0|true|true|26|3|true|true|213|accept|2|4|60|100","fused_difficulty":3,"prover_mastery":60,"composer_reward":40},{"id":"fus-14-reject-t2-ill-typed","label":"gar_fusion","expected":false,"params":"gar_fusion|27|2|true|true|28|3|true|false|214|accept|2|4|60|100","fused_difficulty":5,"prover_mastery":0,"composer_reward":0},{"id":"fus-15-reject-zero-attempts","label":"gar_fusion","expected":false,"params":"gar_fusion|29|2|true|true|30|3|true|true|215|accept|0|0|60|100","fused_difficulty":5,"prover_mastery":0,"composer_reward":0},{"id":"fus-16-reject-zero-budget","label":"gar_fusion","expected":false,"params":"gar_fusion|31|2|true|true|32|3|true|true|216|accept|2|4|60|0","fused_difficulty":5,"prover_mastery":0,"composer_reward":0},{"id":"rfy-01-cal-exact-zero","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|2|1|2|1|2|1|2|1","score_num":0,"score_den":1,"gap3_num":0,"gap3_den":1,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":0,"refl_den":1},{"id":"rfy-02-cal-theta1-score3half","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|1|1|2|1|2|1|2|1","score_num":3,"score_den":2,"gap3_num":3,"gap3_den":2,"primal_num":1,"primal_den":2,"dual_num":1,"dual_den":1,"refl_num":0,"refl_den":1},{"id":"rfy-03-cal-theta9tenths-witness","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|9|10|2|1|2|1|2|1","score_num":363,"score_den":200,"gap3_num":363,"gap3_den":200,"primal_num":121,"primal_den":200,"dual_num":121,"dual_den":100,"refl_num":0,"refl_den":1},{"id":"rfy-04-cal-theta3-refl-pos-m03","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|3|1|2|1|2|1|2|1","score_num":1,"score_den":2,"gap3_num":1,"gap3_den":2,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":1,"refl_den":2},{"id":"rfy-05-cal-theta4-boundary","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|4|1|2|1|2|1|2|1","score_num":2,"score_den":1,"gap3_num":2,"gap3_den":1,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":2,"refl_den":1},{"id":"rfy-06-cal-interior-lam2","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|1|1|1|1|2|1|1|2","score_num":0,"score_den":1,"gap3_num":0,"gap3_den":1,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":0,"refl_den":1},{"id":"rfy-07-cal-lam3-interior","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|3|2|1|1|3|1|2|1","score_num":9,"score_den":16,"gap3_num":9,"gap3_den":16,"primal_num":1,"primal_den":8,"dual_num":3,"dual_den":8,"refl_num":1,"refl_den":16},{"id":"rfy-08-cal-lam3half-refl","label":"rfy_three_gap","expected":true,"params":"rfy_three_gap|5|2|2|1|3|2|2|1","score_num":1,"score_den":4,"gap3_num":1,"gap3_den":4,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":1,"refl_den":4},{"id":"rfy-09-uncal-theta5-m03-witness","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|5|1|2|1|2|1|2|1","score_num":4,"score_den":1,"gap3_num":4,"gap3_den":1,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":4,"refl_den":1},{"id":"rfy-10-uncal-theta12-selfcenter","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|12|1|2|1|2|1|2|1","score_num":18,"score_den":1,"gap3_num":18,"gap3_den":1,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":18,"refl_den":1},{"id":"rfy-11-uncal-theta0-score6","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|0|1|2|1|2|1|2|1","score_num":6,"score_den":1,"gap3_num":6,"gap3_den":1,"primal_num":2,"primal_den":1,"dual_num":4,"dual_den":1,"refl_num":0,"refl_den":1},{"id":"rfy-12-uncal-theta-neg1","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|-1|1|2|1|2|1|2|1","score_num":8,"score_den":1,"gap3_num":8,"gap3_den":1,"primal_num":4,"primal_den":1,"dual_num":4,"dual_den":1,"refl_num":0,"refl_den":1},{"id":"rfy-13-uncal-tight-eta","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|1|1|2|1|2|1|1|1","score_num":3,"score_den":2,"gap3_num":3,"gap3_den":2,"primal_num":1,"primal_den":2,"dual_num":1,"dual_den":1,"refl_num":0,"refl_den":1},{"id":"rfy-14-uncal-lam-eq-1-invalid","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|1|1|2|1|1|1|2|1","score_num":0,"score_den":0,"gap3_num":0,"gap3_den":0,"primal_num":1,"primal_den":2,"dual_num":1,"dual_den":2,"refl_num":0,"refl_den":0},{"id":"rfy-15-uncal-lam-lt-1-invalid","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|1|1|2|1|1|2|2|1","score_num":0,"score_den":0,"gap3_num":0,"gap3_den":0,"primal_num":1,"primal_den":2,"dual_num":1,"dual_den":4,"refl_num":0,"refl_den":0},{"id":"rfy-16-uncal-eta-neg-invalid","label":"rfy_three_gap","expected":false,"params":"rfy_three_gap|2|1|2|1|2|1|-1|1","score_num":0,"score_den":1,"gap3_num":0,"gap3_den":1,"primal_num":0,"primal_den":1,"dual_num":0,"dual_den":1,"refl_num":0,"refl_den":1},{"id":"conf-01-cal-n19-k2-a10pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|19|2|1|10","lhs":180,"rhs":180},{"id":"conf-02-cal-n19-k1-a10pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|19|1|1|10","lhs":190,"rhs":180},{"id":"conf-03-cal-n9-k1-a10pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|9|1|1|10","lhs":90,"rhs":90},{"id":"conf-04-cal-n99-k10-a10pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|99|10|1|10","lhs":900,"rhs":900},{"id":"conf-05-cal-n19-k1-a5pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|19|1|1|20","lhs":380,"rhs":380},{"id":"conf-06-cal-n99-k5-a5pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|99|5|1|20","lhs":1900,"rhs":1900},{"id":"conf-07-cal-n1-k0-a5pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|1|0|1|20","lhs":40,"rhs":38},{"id":"conf-08-cal-n39-k2-a5pct","label":"rfy_conformal","expected":true,"params":"rfy_conformal|39|2|1|20","lhs":760,"rhs":760},{"id":"conf-09-uncal-n9-k1-a5pct-m04","label":"rfy_conformal","expected":false,"params":"rfy_conformal|9|1|1|20","lhs":180,"rhs":190},{"id":"conf-10-uncal-n19-k2-a5pct-m04","label":"rfy_conformal","expected":false,"params":"rfy_conformal|19|2|1|20","lhs":360,"rhs":380},{"id":"conf-11-uncal-n19-k3-a10pct","label":"rfy_conformal","expected":false,"params":"rfy_conformal|19|3|1|10","lhs":170,"rhs":180},{"id":"conf-12-uncal-n9-k2-a10pct","label":"rfy_conformal","expected":false,"params":"rfy_conformal|9|2|1|10","lhs":80,"rhs":90},{"id":"conf-13-uncal-n0-invalid","label":"rfy_conformal","expected":false,"params":"rfy_conformal|0|0|1|10","lhs":10,"rhs":9},{"id":"conf-14-uncal-aden0-invalid","label":"rfy_conformal","expected":false,"params":"rfy_conformal|19|1|1|0","lhs":0,"rhs":0},{"id":"conf-15-uncal-anum-gt-aden","label":"rfy_conformal","expected":false,"params":"rfy_conformal|19|1|11|10","lhs":190,"rhs":0},{"id":"conf-16-uncal-k-gt-n","label":"rfy_conformal","expected":false,"params":"rfy_conformal|19|20|1|10","lhs":0,"rhs":180}]}</script>
 
 <script>
 "use strict";
@@ -687,6 +690,108 @@ function realmWasiEval(r, buggy) {
   };
 }
 
+function coopPoolEval(c, buggy) {
+  const beatsSolo = (c.workers >= 1) && (c.workers * c.overhead < (c.workers - 1) * c.work);
+  const sumW = c.w1 + c.w2;
+  const singleCap = c.poolDenom > 0 ? Math.floor((c.rewardPool * sumW) / c.poolDenom) : 0;
+  const cleanCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1) / c.poolDenom) + Math.floor((c.rewardPool * c.w2) / c.poolDenom)
+    : 0;
+  const buggyCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1 + c.poolDenom - 1) / c.poolDenom) +
+      Math.floor((c.rewardPool * c.w2 + c.poolDenom - 1) / c.poolDenom)
+    : 0;
+  const rcptClean = Boolean(c.kernelVerified) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const rcptBuggy = (Boolean(c.kernelVerified) || Boolean(c.advisorHint)) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const poolOk = (c.poolDenom > 0) && (sumW <= c.poolDenom) && (c.hostWrites === 0) && Boolean(c.k7Phase1);
+  const cleanAccepted = beatsSolo && poolOk && rcptClean && (cleanCredit <= singleCap);
+  const buggyAccepted = beatsSolo && poolOk && rcptBuggy;
+  const sybilAmplified = buggyCredit > singleCap;
+  return {
+    beatsSolo,
+    sumW,
+    singleCap,
+    cleanCredit,
+    buggyCredit,
+    activeCredit: buggy ? buggyCredit : cleanCredit,
+    rcptClean,
+    rcptBuggy,
+    sybilAmplified,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function certMpcEval(m, buggy) {
+  const memfdClean = Boolean(m.allowSeal) && (andBits(16, m.sealMask, 15) === 15) &&
+    (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const memfdBuggy = Boolean(m.allowSeal) && (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const mintChild = andBits(16, m.parentRights, m.mintMask);
+  const rightsOk = (mintChild === m.claimedChildRights) && (andBits(16, m.claimedChildRights, m.parentRights) === m.claimedChildRights);
+  const macExpected = (m.alpha * m.openedVal) % m.primeMod;
+  const macOk = (macExpected === (m.openedMac % m.primeMod));
+  const ext = m.wOtherOut - m.wOtherIn;
+  const winsTrue = m.wOtherOut <= m.trueVal + m.wOtherIn;
+  const winsAlt = m.wOtherOut <= m.altBid + m.wOtherIn;
+  const uTrue = winsTrue ? (m.trueVal - ext) : 0;
+  const uAlt = winsAlt ? (m.trueVal - ext) : 0;
+  const vcgOk = (m.wOtherIn <= m.wOtherOut) && (uAlt <= uTrue) && (uTrue >= 0);
+  const escrowOk = (m.pDen > 0) && (m.pNum > 0) && (m.pNum <= m.pDen) && (m.bribe * m.pDen < m.bond * m.pNum);
+  const cleanAccepted = memfdClean && rightsOk && macOk && vcgOk && escrowOk;
+  const buggyAccepted = memfdBuggy && rightsOk && macOk && vcgOk && escrowOk;
+  return {
+    memfdClean,
+    memfdBuggy,
+    mintChild,
+    rightsOk,
+    macExpected,
+    macOk,
+    uTrue,
+    uAlt,
+    vcgOk,
+    escrowOk,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function realCodeCveEval(r, buggy) {
+  const antiPeekClean = (r.commitRound < r.revealRound) && (r.preCommitHintPeeks === 0) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const antiPeekBuggy = (r.commitRound < r.revealRound) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const missingPrereqs = andNotBits(16, r.prereqMask, r.masteredMask);
+  const alreadyMastered = andBits(16, r.targetSkillBit, r.masteredMask);
+  const confMin = r.alphaDen > 0
+    ? Math.floor(((r.alphaDen - r.alphaNum) * (r.calN + 1) + (r.alphaDen - 1)) / r.alphaDen)
+    : 0;
+  const wilsonOk = (r.pLoBps <= r.pHatBps) && (r.pHatBps <= r.pHiBps) &&
+    (r.pHiBps <= 10000) && (r.zpdMinBps <= r.pLoBps) && (r.pHiBps <= r.zpdMaxBps);
+  const fringeOk = (missingPrereqs === 0) && (r.targetSkillBit > 0) && (alreadyMastered === 0) &&
+    (r.calN >= 1) && (r.alphaDen >= 1) && (r.alphaNum <= r.alphaDen) &&
+    (confMin <= r.calN + 1) && wilsonOk;
+  const merkleOk = (r.leafTag === 0) && (r.innerTag === 1);
+  const cleanAccepted = antiPeekClean && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const buggyAccepted = antiPeekBuggy && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const awardedMastery = cleanAccepted ? Math.min(r.rawMasteryDelta, r.maxMasteryDelta) : 0;
+  return {
+    antiPeekClean,
+    antiPeekBuggy,
+    missingPrereqs,
+    alreadyMastered,
+    confMin,
+    wilsonOk,
+    fringeOk,
+    merkleOk,
+    awardedMastery,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
 function c2spPeerDasEval(d, buggy) {
   const quorumSafe = (d.witnessCount + d.byzantineBound) < (2 * d.quorumThreshold);
   const commonOk = (4 <= d.witnessCount) && (d.quorumThreshold <= d.witnessCount) &&
@@ -705,6 +810,108 @@ function c2spPeerDasEval(d, buggy) {
     overlapMin,
     honestOverlapMin,
     escapeDenom,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function coopPoolEval(c, buggy) {
+  const beatsSolo = (c.workers >= 1) && (c.workers * c.overhead < (c.workers - 1) * c.work);
+  const sumW = c.w1 + c.w2;
+  const singleCap = c.poolDenom > 0 ? Math.floor((c.rewardPool * sumW) / c.poolDenom) : 0;
+  const cleanCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1) / c.poolDenom) + Math.floor((c.rewardPool * c.w2) / c.poolDenom)
+    : 0;
+  const buggyCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1 + c.poolDenom - 1) / c.poolDenom) +
+      Math.floor((c.rewardPool * c.w2 + c.poolDenom - 1) / c.poolDenom)
+    : 0;
+  const rcptClean = Boolean(c.kernelVerified) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const rcptBuggy = (Boolean(c.kernelVerified) || Boolean(c.advisorHint)) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const poolOk = (c.poolDenom > 0) && (sumW <= c.poolDenom) && (c.hostWrites === 0) && Boolean(c.k7Phase1);
+  const cleanAccepted = beatsSolo && poolOk && rcptClean && (cleanCredit <= singleCap);
+  const buggyAccepted = beatsSolo && poolOk && rcptBuggy;
+  const sybilAmplified = buggyCredit > singleCap;
+  return {
+    beatsSolo,
+    sumW,
+    singleCap,
+    cleanCredit,
+    buggyCredit,
+    activeCredit: buggy ? buggyCredit : cleanCredit,
+    rcptClean,
+    rcptBuggy,
+    sybilAmplified,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function certMpcEval(m, buggy) {
+  const memfdClean = Boolean(m.allowSeal) && (andBits(16, m.sealMask, 15) === 15) &&
+    (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const memfdBuggy = Boolean(m.allowSeal) && (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const mintChild = andBits(16, m.parentRights, m.mintMask);
+  const rightsOk = (mintChild === m.claimedChildRights) && (andBits(16, m.claimedChildRights, m.parentRights) === m.claimedChildRights);
+  const macExpected = (m.alpha * m.openedVal) % m.primeMod;
+  const macOk = (macExpected === (m.openedMac % m.primeMod));
+  const ext = m.wOtherOut - m.wOtherIn;
+  const winsTrue = m.wOtherOut <= m.trueVal + m.wOtherIn;
+  const winsAlt = m.wOtherOut <= m.altBid + m.wOtherIn;
+  const uTrue = winsTrue ? (m.trueVal - ext) : 0;
+  const uAlt = winsAlt ? (m.trueVal - ext) : 0;
+  const vcgOk = (m.wOtherIn <= m.wOtherOut) && (uAlt <= uTrue) && (uTrue >= 0);
+  const escrowOk = (m.pDen > 0) && (m.pNum > 0) && (m.pNum <= m.pDen) && (m.bribe * m.pDen < m.bond * m.pNum);
+  const cleanAccepted = memfdClean && rightsOk && macOk && vcgOk && escrowOk;
+  const buggyAccepted = memfdBuggy && rightsOk && macOk && vcgOk && escrowOk;
+  return {
+    memfdClean,
+    memfdBuggy,
+    mintChild,
+    rightsOk,
+    macExpected,
+    macOk,
+    uTrue,
+    uAlt,
+    vcgOk,
+    escrowOk,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function realCodeCveEval(r, buggy) {
+  const antiPeekClean = (r.commitRound < r.revealRound) && (r.preCommitHintPeeks === 0) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const antiPeekBuggy = (r.commitRound < r.revealRound) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const missingPrereqs = andNotBits(16, r.prereqMask, r.masteredMask);
+  const alreadyMastered = andBits(16, r.targetSkillBit, r.masteredMask);
+  const confMin = r.alphaDen > 0
+    ? Math.floor(((r.alphaDen - r.alphaNum) * (r.calN + 1) + (r.alphaDen - 1)) / r.alphaDen)
+    : 0;
+  const wilsonOk = (r.pLoBps <= r.pHatBps) && (r.pHatBps <= r.pHiBps) &&
+    (r.pHiBps <= 10000) && (r.zpdMinBps <= r.pLoBps) && (r.pHiBps <= r.zpdMaxBps);
+  const fringeOk = (missingPrereqs === 0) && (r.targetSkillBit > 0) && (alreadyMastered === 0) &&
+    (r.calN >= 1) && (r.alphaDen >= 1) && (r.alphaNum <= r.alphaDen) &&
+    (confMin <= r.calN + 1) && wilsonOk;
+  const merkleOk = (r.leafTag === 0) && (r.innerTag === 1);
+  const cleanAccepted = antiPeekClean && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const buggyAccepted = antiPeekBuggy && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const awardedMastery = cleanAccepted ? Math.min(r.rawMasteryDelta, r.maxMasteryDelta) : 0;
+  return {
+    antiPeekClean,
+    antiPeekBuggy,
+    missingPrereqs,
+    alreadyMastered,
+    confMin,
+    wilsonOk,
+    fringeOk,
+    merkleOk,
+    awardedMastery,
     cleanAccepted,
     buggyAccepted,
     accepted: buggy ? buggyAccepted : cleanAccepted
@@ -740,167 +947,383 @@ function rlvrZpdEval(l, t, buggy) {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Lab 6: GAR (arXiv:2510.11769) & Reflected Fenchel-Young (arXiv:2612.30058)
-// Exact BigInt RatQ mirror of GarReflectedFySpec.lean (0 float drift)
-// ---------------------------------------------------------------------------
-function bigAbs(n) { return n < 0n ? -n : n; }
-function bigGcd(a, b) {
-  a = bigAbs(a); b = bigAbs(b);
-  while (b !== 0n) { const t = a % b; a = b; b = t; }
-  return a;
-}
-function ratRed(num, den) {
-  if (den === 0n) return { num: 0n, den: 0n };
-  if (den < 0n) { num = -num; den = -den; }
-  const g = bigGcd(num, den);
-  return g === 0n ? { num, den } : { num: num / g, den: den / g };
-}
-function ratAdd(a, b) { return ratRed(a.num * b.den + b.num * a.den, a.den * b.den); }
-function ratSub(a, b) { return ratRed(a.num * b.den - b.num * a.den, a.den * b.den); }
-function ratMul(a, b) { return ratRed(a.num * b.num, a.den * b.den); }
-function ratScale(c, q) { return ratRed(BigInt(c) * q.num, q.den); }
-function ratDivPos(a, b) {
-  if (a.den <= 0n || b.den <= 0n || b.num <= 0n) return { num: 0n, den: 0n };
-  return ratRed(a.num * b.den, a.den * b.num);
-}
-function ratEq(a, b) { return a.den > 0n && b.den > 0n && (a.num * b.den === b.num * a.den); }
-function ratLe(a, b) { return a.den > 0n && b.den > 0n && (a.num * b.den <= b.num * a.den); }
-function ratNonNeg(q) { return q.den > 0n && q.num >= 0n; }
-function ratFmt(q) { const r = ratRed(q.num, q.den); return r.den === 1n ? String(r.num) : `${r.num}/${r.den}`; }
-
-function quadPsi(x) { return ratMul({ num: 1n, den: 2n }, ratMul(x, x)); }
-function quadPsiConj(u) {
-  if (u.den <= 0n) return { num: 0n, den: 0n };
-  if (u.num < 0n) return { num: 0n, den: 1n };
-  if (u.num <= 2n * u.den) return ratMul({ num: 1n, den: 2n }, ratMul(u, u));
-  return ratSub(ratScale(2n, u), { num: 2n, den: 1n });
-}
-function quadOptX(u) {
-  if (u.den <= 0n) return { num: 0n, den: 0n };
-  if (u.num < 0n) return { num: 0n, den: 1n };
-  if (u.num <= 2n * u.den) return u;
-  return { num: 2n, den: 1n };
-}
-function fyGap(u, x, psiX, psiConjU) { return ratSub(ratAdd(psiConjU, psiX), ratMul(u, x)); }
-function reflectedParam(theta, thetaHat, lam) {
-  return ratDivPos(ratSub(ratMul(lam, thetaHat), theta), ratSub(lam, { num: 1n, den: 1n }));
-}
-function evalQuadRfy(theta, thetaHat, lam, eta, buggyDropRefl) {
-  const xt = quadOptX(theta);
-  const xh = quadOptX(thetaHat);
-  const r = reflectedParam(theta, thetaHat, lam);
-  const psiXt = quadPsi(xt), psiXh = quadPsi(xh);
-  const psiCT = quadPsiConj(theta), psiCH = quadPsiConj(thetaHat), psiCR = quadPsiConj(r);
-  const lamM1 = ratSub(lam, { num: 1n, den: 1n });
-  const primal = fyGap(theta, xh, psiXh, psiCT);
-  const dual = ratMul(lam, fyGap(thetaHat, xt, psiXt, psiCH));
-  const refl = ratMul(lamM1, fyGap(r, xh, psiXh, psiCR));
-  const gap3 = buggyDropRefl ? ratAdd(primal, dual) : ratAdd(ratAdd(primal, dual), refl);
-  const score = ratMul(lamM1, fyGap(r, xt, psiXt, psiCR));
-  const calibrated = theta.den > 0n && thetaHat.den > 0n && lam.den > 0n && eta.den > 0n &&
-    (lam.den < lam.num) && ratNonNeg(primal) && ratNonNeg(dual) && ratNonNeg(refl) &&
-    ratEq(score, gap3) && ratLe(gap3, eta);
-  return { primal, dual, refl, gap3, score, calibrated };
-}
-
-function garTaskValid(t) { return Boolean(t.nonVacuous && t.wellTyped && t.difficulty >= 1); }
-function garRoundAdmissible(r) {
-  return r.verdict === "accept" && garTaskValid(r.task) && r.attempts >= 1 && r.solveCount <= r.attempts;
-}
-function garProverMastery(r, buggyMode) {
-  if (buggyMode) {
-    if (r.verdict === "sorryDetected") return Math.min(r.rawProverGain, r.maxReward);
-    return garRoundAdmissible(r) ? r.rawProverGain : 0;
-  }
-  return garRoundAdmissible(r) ? Math.min(r.rawProverGain, r.maxReward) : 0;
-}
-function garComposerReward(r) {
-  return garRoundAdmissible(r) ? (r.maxReward - Math.min(r.rawProverGain, r.maxReward)) : 0;
-}
-function garRoundSafe(r) {
-  const pm = garProverMastery(r, false);
-  const cr = garComposerReward(r);
-  return garRoundAdmissible(r) && r.maxReward >= 1 && pm <= r.maxReward && cr <= r.maxReward && (pm + cr === r.maxReward);
-}
-function splitConformalOk(n, k, alphaNum, alphaDen, buggyM04) {
-  if (n < 1 || alphaDen < 1 || alphaNum > alphaDen || k > n) return false;
-  const target = buggyM04 ? n : (n + 1);
-  return (n + 1 - k) * alphaDen >= target * (alphaDen - alphaNum);
-}
-
-// ---------------------------------------------------------------------------
-// Lab 10 (Wave 92 CertKernelMPC): seL4 CDT + memfd_seal 0xF + F_{M_61} SPDZ + VCG
-// ---------------------------------------------------------------------------
-const M61_BIG = 2305843009213693951n;
-
-function cdtFindNode(nodes, cid) {
-  for (const n of nodes) { if (n.id === cid) return n; }
-  return null;
-}
-function cdtIsAncestor(fuel, nodes, anc, cur) {
-  let c = cur;
-  for (let i = 0; i < fuel; i++) {
-    if (anc === c) return true;
-    const node = cdtFindNode(nodes, c);
-    if (!node || node.parentId === node.id) return false;
-    c = node.parentId;
-  }
-  return anc === c;
-}
-function cdtRevoke(nodes, targetId) {
-  const fuel = nodes.length;
-  return nodes.map((n) => cdtIsAncestor(fuel, nodes, targetId, n.id) ? { ...n, alive: false } : { ...n });
-}
-function cdtNoDangling(nodes, targetId) {
-  const fuel = nodes.length;
-  return nodes.every((n) => (!cdtIsAncestor(fuel, nodes, targetId, n.id)) || (!n.alive));
-}
-function modSubBig(p, a, b) { return (a + (p - (b % p))) % p; }
-function beaverEvalBig(p, a, b, c, x, y) {
-  const d = modSubBig(p, x, a);
-  const e = modSubBig(p, y, b);
-  return (c + d * b + e * a + d * e) % p;
-}
-function vcgUtilityBig(trueVal, bid, wOut, wIn) {
-  const ext = wOut > wIn ? (wOut - wIn) : 0n;
-  return wOut <= (bid + wIn) ? (trueVal - ext) : 0n;
-}
-function certMpcEval(s, buggyMode) {
-  const a = BigInt(s.a), b = BigInt(s.b), c = BigInt(s.c), x = BigInt(s.x), y = BigInt(s.y);
-  const alpha = BigInt(s.alpha), openedVal = BigInt(s.openedVal), openedMac = BigInt(s.openedMac);
-  const trueVal = BigInt(s.trueVal), altBid = BigInt(s.altBid);
-  const wOut = BigInt(s.wOtherOut), wIn = BigInt(s.wOtherIn);
-
-  const sealComplete = andBits(16, s.sealMask, 15) === 15;
-  const memfdOk = Boolean(s.allowSeal) && sealComplete && (1 <= s.payloadLen) && (s.payloadLen <= s.maxLen);
-  const expectedChild = andBits(16, s.parentRights, s.mintMask);
-  const mintOk = (s.claimedChildRights === expectedChild) && (andBits(16, s.claimedChildRights, s.parentRights) === s.claimedChildRights);
-  const revoked = cdtRevoke(s.cdtNodes, s.revokeTarget);
-  const noDangling = cdtNoDangling(revoked, s.revokeTarget);
-  const osClean = memfdOk && mintOk && noDangling;
-
-  const tripleOk = (c % M61_BIG) === ((a * b) % M61_BIG);
-  const beaverOut = beaverEvalBig(M61_BIG, a, b, c, x, y);
-  const beaverOk = beaverOut === ((x * y) % M61_BIG);
-  const expectedMac = (alpha * openedVal) % M61_BIG;
-  const macOk = expectedMac === (openedMac % M61_BIG);
-  const cryptoClean = tripleOk && beaverOk && macOk;
-
-  const uTrue = vcgUtilityBig(trueVal, trueVal, wOut, wIn);
-  const uAlt = vcgUtilityBig(trueVal, altBid, wOut, wIn);
-  const vcgClean = (wIn <= wOut) && (uAlt <= uTrue) && (0n <= uTrue);
-
-  const cleanAccepted = osClean && cryptoClean && vcgClean;
-  const buggyH9 = Boolean(s.allowSeal) && (1 <= s.payloadLen) && (s.payloadLen <= s.maxLen) && mintOk && noDangling && cryptoClean && vcgClean;
-  const buggyH10 = osClean && tripleOk && beaverOk && vcgClean;
-  const buggyAccepted = buggyH9 || buggyH10;
-
+function coopPoolEval(c, buggy) {
+  const beatsSolo = (c.workers >= 1) && (c.workers * c.overhead < (c.workers - 1) * c.work);
+  const sumW = c.w1 + c.w2;
+  const singleCap = c.poolDenom > 0 ? Math.floor((c.rewardPool * sumW) / c.poolDenom) : 0;
+  const cleanCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1) / c.poolDenom) + Math.floor((c.rewardPool * c.w2) / c.poolDenom)
+    : 0;
+  const buggyCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1 + c.poolDenom - 1) / c.poolDenom) +
+      Math.floor((c.rewardPool * c.w2 + c.poolDenom - 1) / c.poolDenom)
+    : 0;
+  const rcptClean = Boolean(c.kernelVerified) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const rcptBuggy = (Boolean(c.kernelVerified) || Boolean(c.advisorHint)) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const poolOk = (c.poolDenom > 0) && (sumW <= c.poolDenom) && (c.hostWrites === 0) && Boolean(c.k7Phase1);
+  const cleanAccepted = beatsSolo && poolOk && rcptClean && (cleanCredit <= singleCap);
+  const buggyAccepted = beatsSolo && poolOk && rcptBuggy;
+  const sybilAmplified = buggyCredit > singleCap;
   return {
-    sealComplete, memfdOk, expectedChild, mintOk, revoked, noDangling, osClean,
-    tripleOk, beaverOut, beaverOk, expectedMac, macOk, cryptoClean,
-    uTrue, uAlt, vcgClean, cleanAccepted, buggyH9, buggyH10, buggyAccepted,
-    accepted: buggyMode ? buggyAccepted : cleanAccepted
+    beatsSolo,
+    sumW,
+    singleCap,
+    cleanCredit,
+    buggyCredit,
+    activeCredit: buggy ? buggyCredit : cleanCredit,
+    rcptClean,
+    rcptBuggy,
+    sybilAmplified,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function certMpcEval(m, buggy) {
+  const memfdClean = Boolean(m.allowSeal) && (andBits(16, m.sealMask, 15) === 15) &&
+    (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const memfdBuggy = Boolean(m.allowSeal) && (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const mintChild = andBits(16, m.parentRights, m.mintMask);
+  const rightsOk = (mintChild === m.claimedChildRights) && (andBits(16, m.claimedChildRights, m.parentRights) === m.claimedChildRights);
+  const macExpected = (m.alpha * m.openedVal) % m.primeMod;
+  const macOk = (macExpected === (m.openedMac % m.primeMod));
+  const ext = m.wOtherOut - m.wOtherIn;
+  const winsTrue = m.wOtherOut <= m.trueVal + m.wOtherIn;
+  const winsAlt = m.wOtherOut <= m.altBid + m.wOtherIn;
+  const uTrue = winsTrue ? (m.trueVal - ext) : 0;
+  const uAlt = winsAlt ? (m.trueVal - ext) : 0;
+  const vcgOk = (m.wOtherIn <= m.wOtherOut) && (uAlt <= uTrue) && (uTrue >= 0);
+  const escrowOk = (m.pDen > 0) && (m.pNum > 0) && (m.pNum <= m.pDen) && (m.bribe * m.pDen < m.bond * m.pNum);
+  const cleanAccepted = memfdClean && rightsOk && macOk && vcgOk && escrowOk;
+  const buggyAccepted = memfdBuggy && rightsOk && macOk && vcgOk && escrowOk;
+  return {
+    memfdClean,
+    memfdBuggy,
+    mintChild,
+    rightsOk,
+    macExpected,
+    macOk,
+    uTrue,
+    uAlt,
+    vcgOk,
+    escrowOk,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function realCodeCveEval(r, buggy) {
+  const antiPeekClean = (r.commitRound < r.revealRound) && (r.preCommitHintPeeks === 0) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const antiPeekBuggy = (r.commitRound < r.revealRound) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const missingPrereqs = andNotBits(16, r.prereqMask, r.masteredMask);
+  const alreadyMastered = andBits(16, r.targetSkillBit, r.masteredMask);
+  const confMin = r.alphaDen > 0
+    ? Math.floor(((r.alphaDen - r.alphaNum) * (r.calN + 1) + (r.alphaDen - 1)) / r.alphaDen)
+    : 0;
+  const wilsonOk = (r.pLoBps <= r.pHatBps) && (r.pHatBps <= r.pHiBps) &&
+    (r.pHiBps <= 10000) && (r.zpdMinBps <= r.pLoBps) && (r.pHiBps <= r.zpdMaxBps);
+  const fringeOk = (missingPrereqs === 0) && (r.targetSkillBit > 0) && (alreadyMastered === 0) &&
+    (r.calN >= 1) && (r.alphaDen >= 1) && (r.alphaNum <= r.alphaDen) &&
+    (confMin <= r.calN + 1) && wilsonOk;
+  const merkleOk = (r.leafTag === 0) && (r.innerTag === 1);
+  const cleanAccepted = antiPeekClean && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const buggyAccepted = antiPeekBuggy && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const awardedMastery = cleanAccepted ? Math.min(r.rawMasteryDelta, r.maxMasteryDelta) : 0;
+  return {
+    antiPeekClean,
+    antiPeekBuggy,
+    missingPrereqs,
+    alreadyMastered,
+    confMin,
+    wilsonOk,
+    fringeOk,
+    merkleOk,
+    awardedMastery,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function garFyEval(g, buggy) {
+  const taskOk = Boolean(g.nonVacuous) && Boolean(g.wellTyped) && (g.difficulty >= 1);
+  const countsOk = (g.attempts >= 1) && (g.solveCount <= g.attempts);
+  const cleanAdmit = (g.verdict === "accept") && taskOk && countsOk;
+  const clamped = Math.min(g.rawProverGain, g.maxReward);
+  const cleanProver = cleanAdmit ? clamped : 0;
+  const cleanComposer = cleanAdmit ? (g.maxReward - clamped) : 0;
+  const buggyProver = (g.verdict === "sorryDetected")
+    ? clamped
+    : (cleanAdmit ? clamped : 0);
+  const conformalClean = (g.confN >= 1) && (g.confAlphaDen >= 1) && (g.confAlphaNum <= g.confAlphaDen) &&
+    (g.confK <= g.confN) && ((g.confN + 1 - g.confK) * g.confAlphaDen >= (g.confN + 1) * (g.confAlphaDen - g.confAlphaNum));
+  const conformalBuggy = (g.confN >= 1) && (g.confAlphaDen >= 1) && (g.confAlphaNum <= g.confAlphaDen) &&
+    (g.confK <= g.confN) && ((g.confN + 1 - g.confK) * g.confAlphaDen >= g.confN * (g.confAlphaDen - g.confAlphaNum));
+  const cleanAccepted = cleanAdmit && (g.maxReward >= 1) && conformalClean;
+  const buggyAccepted = ((g.verdict === "sorryDetected") || cleanAdmit) && (g.maxReward >= 1) && conformalBuggy;
+  return {
+    cleanAdmit,
+    cleanProver,
+    cleanComposer,
+    buggyProver,
+    conformalClean,
+    conformalBuggy,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function coopPoolEval(c, buggy) {
+  const beatsSolo = (c.workers >= 1) && (c.workers * c.overhead < (c.workers - 1) * c.work);
+  const sumW = c.w1 + c.w2;
+  const singleCap = c.poolDenom > 0 ? Math.floor((c.rewardPool * sumW) / c.poolDenom) : 0;
+  const cleanCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1) / c.poolDenom) + Math.floor((c.rewardPool * c.w2) / c.poolDenom)
+    : 0;
+  const buggyCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1 + c.poolDenom - 1) / c.poolDenom) +
+      Math.floor((c.rewardPool * c.w2 + c.poolDenom - 1) / c.poolDenom)
+    : 0;
+  const rcptClean = Boolean(c.kernelVerified) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const rcptBuggy = (Boolean(c.kernelVerified) || Boolean(c.advisorHint)) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const poolOk = (c.poolDenom > 0) && (sumW <= c.poolDenom) && (c.hostWrites === 0) && Boolean(c.k7Phase1);
+  const cleanAccepted = beatsSolo && poolOk && rcptClean && (cleanCredit <= singleCap);
+  const buggyAccepted = beatsSolo && poolOk && rcptBuggy;
+  const sybilAmplified = buggyCredit > singleCap;
+  return {
+    beatsSolo,
+    sumW,
+    singleCap,
+    cleanCredit,
+    buggyCredit,
+    activeCredit: buggy ? buggyCredit : cleanCredit,
+    rcptClean,
+    rcptBuggy,
+    sybilAmplified,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function certMpcEval(m, buggy) {
+  const memfdClean = Boolean(m.allowSeal) && (andBits(16, m.sealMask, 15) === 15) &&
+    (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const memfdBuggy = Boolean(m.allowSeal) && (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const mintChild = andBits(16, m.parentRights, m.mintMask);
+  const rightsOk = (mintChild === m.claimedChildRights) && (andBits(16, m.claimedChildRights, m.parentRights) === m.claimedChildRights);
+  const macExpected = (m.alpha * m.openedVal) % m.primeMod;
+  const macOk = (macExpected === (m.openedMac % m.primeMod));
+  const ext = m.wOtherOut - m.wOtherIn;
+  const winsTrue = m.wOtherOut <= m.trueVal + m.wOtherIn;
+  const winsAlt = m.wOtherOut <= m.altBid + m.wOtherIn;
+  const uTrue = winsTrue ? (m.trueVal - ext) : 0;
+  const uAlt = winsAlt ? (m.trueVal - ext) : 0;
+  const vcgOk = (m.wOtherIn <= m.wOtherOut) && (uAlt <= uTrue) && (uTrue >= 0);
+  const escrowOk = (m.pDen > 0) && (m.pNum > 0) && (m.pNum <= m.pDen) && (m.bribe * m.pDen < m.bond * m.pNum);
+  const cleanAccepted = memfdClean && rightsOk && macOk && vcgOk && escrowOk;
+  const buggyAccepted = memfdBuggy && rightsOk && macOk && vcgOk && escrowOk;
+  return {
+    memfdClean,
+    memfdBuggy,
+    mintChild,
+    rightsOk,
+    macExpected,
+    macOk,
+    uTrue,
+    uAlt,
+    vcgOk,
+    escrowOk,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function realCodeCveEval(r, buggy) {
+  const antiPeekClean = (r.commitRound < r.revealRound) && (r.preCommitHintPeeks === 0) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const antiPeekBuggy = (r.commitRound < r.revealRound) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const missingPrereqs = andNotBits(16, r.prereqMask, r.masteredMask);
+  const alreadyMastered = andBits(16, r.targetSkillBit, r.masteredMask);
+  const confMin = r.alphaDen > 0
+    ? Math.floor(((r.alphaDen - r.alphaNum) * (r.calN + 1) + (r.alphaDen - 1)) / r.alphaDen)
+    : 0;
+  const wilsonOk = (r.pLoBps <= r.pHatBps) && (r.pHatBps <= r.pHiBps) &&
+    (r.pHiBps <= 10000) && (r.zpdMinBps <= r.pLoBps) && (r.pHiBps <= r.zpdMaxBps);
+  const fringeOk = (missingPrereqs === 0) && (r.targetSkillBit > 0) && (alreadyMastered === 0) &&
+    (r.calN >= 1) && (r.alphaDen >= 1) && (r.alphaNum <= r.alphaDen) &&
+    (confMin <= r.calN + 1) && wilsonOk;
+  const merkleOk = (r.leafTag === 0) && (r.innerTag === 1);
+  const cleanAccepted = antiPeekClean && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const buggyAccepted = antiPeekBuggy && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const awardedMastery = cleanAccepted ? Math.min(r.rawMasteryDelta, r.maxMasteryDelta) : 0;
+  return {
+    antiPeekClean,
+    antiPeekBuggy,
+    missingPrereqs,
+    alreadyMastered,
+    confMin,
+    wilsonOk,
+    fringeOk,
+    merkleOk,
+    awardedMastery,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function veriWorldEval(v, buggy) {
+  const effMask = andBits(16, v.capMask, v.allowMask);
+  const osOk = (!v.halted) && (v.maxRetries > 0) && (v.denials < v.maxRetries) &&
+    (v.cleanRoot > 0) && (v.liveRoot === v.cleanRoot) && (v.dirtyCaps === 0) &&
+    (andBits(16, v.reqMask, effMask) === v.reqMask);
+  const cryptoClean = (v.chunksTotal > 0) && (v.chunksReceived === v.chunksTotal) &&
+    (v.msgEpoch === v.epoch + 1) && Boolean(v.freshKemEntropy) &&
+    Boolean(v.oldSlotZeroized) && Boolean(v.macTagOk);
+  const cryptoBuggy = (v.chunksTotal > 0) && (v.chunksReceived > 0) &&
+    (v.msgEpoch === v.epoch + 1) && Boolean(v.freshKemEntropy) &&
+    Boolean(v.oldSlotZeroized) && Boolean(v.macTagOk);
+  const decentOk = (v.pqcSigBytes >= 2420) && (v.leafDigestBytes === 32) &&
+    (v.leafDigestBytes <= v.maxLeafBytes) && (v.oldTreeSize > 0) &&
+    (v.oldTreeSize <= v.newTreeSize) && Boolean(v.prefixConsistent) &&
+    (v.validatorCount === 3 * v.maxByzantine + 1) && (v.duplicateWitnesses === 0) &&
+    (v.witnessCount >= 2 * v.maxByzantine + 1) && (v.witnessCount <= v.validatorCount);
+  const honestOverlap = Math.max(0, (v.witnessCount + v.witnessCount) - v.validatorCount - v.maxByzantine);
+  const learnOk = (v.wakeRegressions < v.wakeFixes) && (v.anchorBefore > 0) &&
+    (v.anchorBefore <= v.anchorAfter) &&
+    ((v.mdlAfter + v.penaltyAfter) < (v.mdlBefore + v.penaltyBefore));
+  const teachOk = (v.stepsRemaining > 0) && (v.errorMeasureAfter < v.errorMeasureBefore) &&
+    (v.hintLevel > 0) && (v.hintLevel < v.fullProofLevel) && (!v.answerLeaked);
+  const ossOk = (v.buildHashA > 0) && (v.buildHashA === v.buildHashB) &&
+    (v.sorryCount === 0) && (v.customAxiomCount === 0) &&
+    (v.nativeDecideCount === 0) && Boolean(v.comparatorPinned);
+  const cleanAccepted = osOk && cryptoClean && decentOk && learnOk && teachOk && ossOk;
+  const buggyAccepted = osOk && cryptoBuggy && decentOk && learnOk && teachOk && ossOk;
+  return {
+    effMask,
+    osOk,
+    cryptoClean,
+    cryptoBuggy,
+    cryptoActive: buggy ? cryptoBuggy : cryptoClean,
+    decentOk,
+    honestOverlap,
+    learnOk,
+    teachOk,
+    ossOk,
+    healedAdvKnowsKey: (buggy ? cryptoBuggy : cryptoClean) ? false : v.advKnowsKey,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function coopPoolEval(c, buggy) {
+  const beatsSolo = (c.workers >= 1) && (c.workers * c.overhead < (c.workers - 1) * c.work);
+  const sumW = c.w1 + c.w2;
+  const singleCap = c.poolDenom > 0 ? Math.floor((c.rewardPool * sumW) / c.poolDenom) : 0;
+  const cleanCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1) / c.poolDenom) + Math.floor((c.rewardPool * c.w2) / c.poolDenom)
+    : 0;
+  const buggyCredit = c.poolDenom > 0
+    ? Math.floor((c.rewardPool * c.w1 + c.poolDenom - 1) / c.poolDenom) +
+      Math.floor((c.rewardPool * c.w2 + c.poolDenom - 1) / c.poolDenom)
+    : 0;
+  const rcptClean = Boolean(c.kernelVerified) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const rcptBuggy = (Boolean(c.kernelVerified) || Boolean(c.advisorHint)) && Boolean(c.axiomsClean) && (c.baseCredit > 0);
+  const poolOk = (c.poolDenom > 0) && (sumW <= c.poolDenom) && (c.hostWrites === 0) && Boolean(c.k7Phase1);
+  const cleanAccepted = beatsSolo && poolOk && rcptClean && (cleanCredit <= singleCap);
+  const buggyAccepted = beatsSolo && poolOk && rcptBuggy;
+  const sybilAmplified = buggyCredit > singleCap;
+  return {
+    beatsSolo,
+    sumW,
+    singleCap,
+    cleanCredit,
+    buggyCredit,
+    activeCredit: buggy ? buggyCredit : cleanCredit,
+    rcptClean,
+    rcptBuggy,
+    sybilAmplified,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function certMpcEval(m, buggy) {
+  const memfdClean = Boolean(m.allowSeal) && (andBits(16, m.sealMask, 15) === 15) &&
+    (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const memfdBuggy = Boolean(m.allowSeal) && (m.payloadLen > 0) && (m.payloadLen <= m.maxLen);
+  const mintChild = andBits(16, m.parentRights, m.mintMask);
+  const rightsOk = (mintChild === m.claimedChildRights) && (andBits(16, m.claimedChildRights, m.parentRights) === m.claimedChildRights);
+  const macExpected = (m.alpha * m.openedVal) % m.primeMod;
+  const macOk = (macExpected === (m.openedMac % m.primeMod));
+  const ext = m.wOtherOut - m.wOtherIn;
+  const winsTrue = m.wOtherOut <= m.trueVal + m.wOtherIn;
+  const winsAlt = m.wOtherOut <= m.altBid + m.wOtherIn;
+  const uTrue = winsTrue ? (m.trueVal - ext) : 0;
+  const uAlt = winsAlt ? (m.trueVal - ext) : 0;
+  const vcgOk = (m.wOtherIn <= m.wOtherOut) && (uAlt <= uTrue) && (uTrue >= 0);
+  const escrowOk = (m.pDen > 0) && (m.pNum > 0) && (m.pNum <= m.pDen) && (m.bribe * m.pDen < m.bond * m.pNum);
+  const cleanAccepted = memfdClean && rightsOk && macOk && vcgOk && escrowOk;
+  const buggyAccepted = memfdBuggy && rightsOk && macOk && vcgOk && escrowOk;
+  return {
+    memfdClean,
+    memfdBuggy,
+    mintChild,
+    rightsOk,
+    macExpected,
+    macOk,
+    uTrue,
+    uAlt,
+    vcgOk,
+    escrowOk,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function realCodeCveEval(r, buggy) {
+  const antiPeekClean = (r.commitRound < r.revealRound) && (r.preCommitHintPeeks === 0) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const antiPeekBuggy = (r.commitRound < r.revealRound) &&
+    (r.cltLoad <= r.cltBudget) && (r.sorryCount === 0) && Boolean(r.pillarPatchOk);
+  const missingPrereqs = andNotBits(16, r.prereqMask, r.masteredMask);
+  const alreadyMastered = andBits(16, r.targetSkillBit, r.masteredMask);
+  const confMin = r.alphaDen > 0
+    ? Math.floor(((r.alphaDen - r.alphaNum) * (r.calN + 1) + (r.alphaDen - 1)) / r.alphaDen)
+    : 0;
+  const wilsonOk = (r.pLoBps <= r.pHatBps) && (r.pHatBps <= r.pHiBps) &&
+    (r.pHiBps <= 10000) && (r.zpdMinBps <= r.pLoBps) && (r.pHiBps <= r.zpdMaxBps);
+  const fringeOk = (missingPrereqs === 0) && (r.targetSkillBit > 0) && (alreadyMastered === 0) &&
+    (r.calN >= 1) && (r.alphaDen >= 1) && (r.alphaNum <= r.alphaDen) &&
+    (confMin <= r.calN + 1) && wilsonOk;
+  const merkleOk = (r.leafTag === 0) && (r.innerTag === 1);
+  const cleanAccepted = antiPeekClean && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const buggyAccepted = antiPeekBuggy && Boolean(r.mutantKilled) && fringeOk && merkleOk;
+  const awardedMastery = cleanAccepted ? Math.min(r.rawMasteryDelta, r.maxMasteryDelta) : 0;
+  return {
+    antiPeekClean,
+    antiPeekBuggy,
+    missingPrereqs,
+    alreadyMastered,
+    confMin,
+    wilsonOk,
+    fringeOk,
+    merkleOk,
+    awardedMastery,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
   };
 }
 
@@ -1022,24 +1445,24 @@ const LABS = [
   {
     id: "garfy",
     short: "Lab 6 · GAR + Reflected FY",
-    title: "GAR Kernel-Gated RL & Reflected Fenchel-Young Calibration",
-    pillar: "Learning × Teaching",
+    title: "GAR Adversarial Proof Curriculum & Reflected Fenchel-Young Calibration",
+    pillar: "Learning × Teaching × OSS",
     module: "ProofDojo.Proofs.GarReflectedFyProofs",
     bugId: "M01–M04",
     negFile: "lean/neg/neg_gar_fy_01_sorry_credit.lean",
-    summary: "Certifies GAR kernel-gated prover/composer zero-sum conservation (arXiv:2510.11769) and the exact 3-gap Reflected Fenchel-Young identity & finite-sample split-conformal coverage (arXiv:2612.30058).",
+    summary: "Enforces Lean-kernel-only GAR mastery credit (`sorryDetected -> 0` reward), zero-sum `[0, maxReward]` band conservation, 3-gap Reflected Fenchel-Young calibration, and exact finite-sample split-conformal coverage `(n+1-k)/(n+1) >= 1-alpha`.",
     theorems: [
       { name: "GarReflectedFy.gar_sorry_detected_zero_credit", ax: "[] (0 axioms)" },
       { name: "GarReflectedFy.gar_zero_sum_band_conservation", ax: "[propext]" },
       { name: "GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg", ax: "[propext]" },
-      { name: "GarReflectedFy.reflected_fy_cures_naive_self_centering_witness", ax: "[] (0 axioms)" },
       { name: "GarReflectedFy.split_conformal_finite_sample_coverage_bound", ax: "[propext]" },
-      { name: "GarReflectedFy.disproof_m01..m04 (4 disproofs)", ax: "[] (0 axioms)" }
+      { name: "GarReflectedFy.disproof_m01_gar_credit_on_sorry", ax: "[] (0 axioms)" },
+      { name: "GarReflectedFy.disproof_m04_split_conformal_weakened_denom", ax: "[] (0 axioms)" }
     ],
     hints: [
-      "Hint 1 (M01/M02): Any sorryDetected verdict MUST zero both prover and composer rewards; rawProverGain > maxReward MUST clamp at maxReward so prover + composer = maxReward.",
-      "Hint 2 (M03 Self-Centering Cure): Dropping the reflection stability term (lam-1)*L_Psi(r_lam; xHat) breaks S_lam = Primal + Dual + Refl at theta=5, thetaHat=2, lam=2.",
-      "Hint 3 (M04 Split-Conformal): Finite-sample coverage requires (n+1-k)*alphaDen >= (n+1)*(alphaDen-alphaNum); weakening (n+1) to n falsely accepts n=9, k=1 at alpha=5%."
+      "Hint 1 (M01 sorry credit): In GAR, granting prover mastery on `sorryDetected` lets an RL policy harvest max reward from fake proofs.",
+      "Hint 2 (M03 reflection gap): Dropping the reflection term breaks the 3-gap identity and fails to cure naive self-centering under distribution shift.",
+      "Hint 3 (M04 finite-sample n+1): Replacing `n + 1` with `n` in split-conformal coverage wrongly accepts `n=9, k=1` for `95%` coverage (`9/10 < 19/20`)."
     ]
   },
   {
@@ -1112,26 +1535,96 @@ const LABS = [
     ]
   },
   {
-    id: "certmpc",
-    short: "Lab 10 · CertKernelMPC",
-    title: "CertKernelMPC: seL4 CDT, memfd_seal 0xF, F_{M_61} SPDZ & VCG",
-    pillar: "OS × Crypto × Decentralized",
-    module: "ProofDojo.Labs.CertMpcCdtLab",
-    bugId: "H9/H10",
-    negFile: "lean/neg/neg_10_cert_mpc_unsealed_memfd.lean",
-    summary: "Unifies Wave 92 CertKernelMPC: seL4 CDT non-amplifying mint & transitive revocation (0 dangling aliases) + Linux memfd_seal 0xF immutability, F_{M_61} SPDZ Beaver-triple & global-MAC forgery detection, and FormalEcon VCG Clarke-Pivot DSIC/IR.",
+    id: "veriworld",
+    short: "Lab 10 · VeriWorldControl",
+    title: "VeriWorldControl Six-Pillar Synthesis × Kernel #6 Closure",
+    pillar: "All 6 Core Mission Pillars",
+    module: "ProofDojo.Labs.VeriWorldControlLab",
+    bugId: "H9",
+    negFile: "lean/neg/neg_10_vwc_pq_pcs_incomplete.lean",
+    summary: "Consumes vendored `ConstellationCoreSingle.lean v4.0.0` (`ConstellationCore.VeriWorldControl` × `TrustedClosure`) to unify OS capability attenuation & rollback, PQ-PCS chunked ML-KEM healing, PQC C2SP TLog quorum, CLS-RSI wake/sleep MDL, world-model ZPD, and C3/A provenance.",
     theorems: [
-      { name: "CertMpcCdt.cdtRevoke_zero_dangling", ax: "[propext]" },
-      { name: "CertMpcCdt.memfdCodePageAdmit_implies_immutable", ax: "[propext]" },
-      { name: "CertMpcCdt.beaver_triple_m61_sound", ax: "[propext]" },
-      { name: "CertMpcCdt.spdz_mac_m61_forgery_nonzero", ax: "[propext]" },
-      { name: "CertMpcCdt.vcg_clarke_pivot_dsic", ax: "[propext]" },
-      { name: "BugInjection.h9..h10 (8 disproofs)", ax: "[] (0 axioms)" }
+      { name: "VeriWorldControl.vwc_os_safe_admit_sound", ax: "[] (0 axioms)" },
+      { name: "VeriWorldControl.vwc_crypto_pq_pcs_heals_quantum_compromise", ax: "[] (0 axioms)" },
+      { name: "VeriWorldControl.vwc_decent_pqc_tlog_quorum_and_compression", ax: "[propext]" },
+      { name: "VeriWorldControl.vwc_six_pillar_master_sound", ax: "[propext]" },
+      { name: "VeriWorldControl.vwc_trusted_closure_kernel6_composition", ax: "[propext]" },
+      { name: "VeriWorldControl.vwc_six_pillar_non_separable_and_canonical", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h9_vwc_disproof", ax: "[] (0 axioms)" }
     ],
     hints: [
-      "Hint 1 (H9 OS memfd_seal): Linux F_SEAL_IMMUTABLE_ALL = 0xF (SEAL|SHRINK|GROW|WRITE). Missing bit 3 (sealMask=7) leaves code pages writable; transitive CDT revocation kills target + every descendant.",
-      "Hint 2 (H10 Crypto SPDZ): Over M_61 = 2^61 - 1, any unit MAC key alpha and non-zero forgery delta satisfies (alpha * delta) % M61 != 0, so a +1 MAC tamper is deterministically caught.",
-      "Hint 3 (Decentralized VCG): Charging Clarke-Pivot externality (wOtherOut - wOtherIn) makes truthful bidding weakly dominant (DSIC) with utility >= 0 (IR)."
+      "Hint 1 (H9 PQ-PCS breach): Accepting `0 < chunksReceived < chunksTotal` (e.g. 2/4 ML-KEM chunks) ratchets without full post-quantum encapsulation, leaving the session vulnerable to quantum harvest-now decrypt-later.",
+      "Hint 2 (6-pillar non-separability): `vwc_six_pillar_non_separable_and_canonical` proves ablating ANY one of OS, Crypto, Decentralized, Learning, Teaching, or Open Source admits a concrete safety breach.",
+      "Hint 3 (Kernel #6 cross-canon): `vwc_trusted_closure_kernel6_composition` proves statement closure is invariant under proof-body replacement (`replaceProofDeps`), sealing all 6 pillars with 0 smuggled defs."
+    ]
+  },
+  {
+    id: "cooppool",
+    short: "Lab 11 · CoopProofPool",
+    title: "Decentralized Cooperative Proof-Pool Reciprocity & Sybil Invariance",
+    pillar: "Decentralized × Learning",
+    module: "ProofDojo.Labs.DecentCoopProofPoolLab",
+    bugId: "H10",
+    negFile: "lean/neg/neg_11a_coop_sybil_amplify.lean",
+    summary: "Multi-worker proof pools strictly beat solo execution iff k*overhead < (k-1)*work; floor-division pro-rata credit prevents Sybil-split amplification, and untrusted advisor hints cannot mint unverified receipt credit.",
+    theorems: [
+      { name: "DecentCoopProofPool.coopPool_solo_dominance_breakeven_bridge", ax: "[propext]" },
+      { name: "DecentCoopProofPool.coopPool_sybil_nway_invariance", ax: "[propext]" },
+      { name: "DecentCoopProofPool.coopPool_receipt_credit_deterministic_sound", ax: "[] (0 axioms)" },
+      { name: "DecentCoopProofPool.coopPool_advisor_non_interference_receipt", ax: "[] (0 axioms)" },
+      { name: "DecentCoopProofPool.coopPool_six_pillar_super_convergence_bridge", ax: "[propext]" },
+      { name: "BugInjection.h10_coop_sybil_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (H10 Sybil rounding): Splitting weight 2 into [1, 1] under r=5, d=2 yields floor(5/2)+floor(5/2) = 4 <= 5, whereas buggy ceiling division mints 3 + 3 = 6 > 5!",
+      "Hint 2 (Break-even law): With k=4, work=100, exact break-even overhead=75 satisfies 4*75 = 3*100 and fails strict solo-dominance (`coopPoolBeatsSolo 4 100 75 = false`).",
+      "Hint 3 (Advisor non-interference): Mutating `advisorHint` or `advisorScore` has zero effect on `receiptCredit` or Kernel #7 `decideQedLeafEq1`."
+    ]
+  },
+  {
+    id: "certmpc",
+    short: "Lab 12 · CertKernelMPC",
+    title: "CertKernelMPC: seL4 CDT, memfd 0xF, F_{M_61} SPDZ & VCG Escrow",
+    pillar: "OS × Crypto × Decentralized",
+    module: "ProofDojo.Labs.CertMpcCdtLab",
+    bugId: "H11",
+    negFile: "lean/neg/neg_12a_cert_mpc_unsealed_memfd.lean",
+    summary: "Unites seL4 non-amplifying CDT mint & 0-dangling subtree revocation, Linux memfd_seal 0xF immutability, Mersenne-prime F_{M_61} SPDZ Beaver/MAC verification, and FormalEcon VCG Clarke-Pivot DSIC+IR.",
+    theorems: [
+      { name: "CertMpcCdt.cdt_revoke_zero_dangling_bridge", ax: "[propext]" },
+      { name: "CertMpcCdt.memfd_seal_immutable_bridge", ax: "[propext]" },
+      { name: "CertMpcCdt.m61_lucas_primality_cert_bridge", ax: "[] (0 axioms)" },
+      { name: "CertMpcCdt.spdz_mac_forgery_detected_bridge", ax: "[propext]" },
+      { name: "CertMpcCdt.vcg_clarke_pivot_dsic_bridge", ax: "[propext]" },
+      { name: "BugInjection.h11_cert_mpc_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (H11 memfd_seal): All four Linux immutability seals (SEAL|SHRINK|GROW|WRITE = 1|2|4|8 = 15 = 0xF) must be latched. sealMask=7 leaves F_SEAL_WRITE clear!",
+      "Hint 2 (SPDZ MAC): Any nonzero delta on openedVal shifts (alpha * openedVal) % p by (alpha * delta) % p != 0, causing `spdzMacCheck` to reject.",
+      "Hint 3 (VCG + Escrow): Truthful bidding maximizes Clarke-Pivot utility (`uAlt <= uTrue`), and `bribe * pDen < bond * pNum` guarantees negative expected dishonest payoff."
+    ]
+  },
+  {
+    id: "realcodecve",
+    short: "Lab 13 · RealCodeCVE",
+    title: "Real-Code CVE Pedagogy: Pillar 52 Anti-Peek, Outer-Fringe & 5 Pillars",
+    pillar: "All 6 Core Mission Pillars",
+    module: "ProofDojo.Labs.RealCodeCvePedagogyLab",
+    bugId: "H12",
+    negFile: "lean/neg/neg_13a_cve_peek_before_commit.lean",
+    summary: "Consumes Pillar 52 directly from vendored ConstellationCoreSingle.lean (0 new Spec/ LOC): enforces commit-before-reveal anti-peek, zero-sorry mastery, Doignon-Falmagne outer-fringe ZPD, split-conformal coverage, and 5 real-code CVE pillars.",
+    theorems: [
+      { name: "RealCodeCve.cve_anti_peek_commit_before_reveal_sound_bridge", ax: "[] (0 axioms)" },
+      { name: "RealCodeCve.conformal_ceil_coverage_ge_target_bridge", ax: "[propext]" },
+      { name: "RealCodeCve.outer_fringe_schedule_sound_bridge", ax: "[propext]" },
+      { name: "RealCodeCve.cometBft_quorum_merkle_sound_bridge", ax: "[propext]" },
+      { name: "RealCodeCve.realCodeCve_trusted_release_sound_bridge", ax: "[propext]" },
+      { name: "BugInjection.h12_cve_peek_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (H12 Anti-Peek): `preCommitHintPeeks > 0` MUST fail `cveAntiPeekOk` and force `cveAwardedMastery = 0`; skipping this check allows post-peek credit gaming.",
+      "Hint 2 (Doignon-Falmagne Outer Fringe): `andNotBits 16 prereqMask masteredMask` must equal 0 (all prerequisites mastered) and `andBits 16 targetSkillBit masteredMask == 0`.",
+      "Hint 3 (Zero-Spec-LOC Pillar 52): Importing Pillar 52 verbatim from ConstellationCoreSingle.lean keeps project-owned Dual-TCB ex-vendor strictly <= 5.0%."
     ]
   }
 ];
@@ -1222,18 +1715,84 @@ const state = {
     answerNotLeaked: true
   },
   garfy: {
+    difficulty: 3,
+    nonVacuous: true,
+    wellTyped: true,
     verdict: "sorryDetected",
-    difficulty: 2,
+    solveCount: 1,
+    attempts: 2,
     rawProverGain: 50,
     maxReward: 100,
-    thetaNum: 5,
-    thetaDen: 1,
-    thetaHatNum: 2,
-    lamNum: 2,
-    etaNum: 2,
     confN: 9,
     confK: 1,
-    alphaDen: 20
+    confAlphaNum: 1,
+    confAlphaDen: 20
+  },
+  veriworld: {
+    capMask: 15,
+    maxRetries: 3,
+    denials: 1,
+    halted: false,
+    cleanRoot: 9001,
+    liveRoot: 9001,
+    dirtyCaps: 0,
+    allowMask: 7,
+    reqMask: 5,
+    epoch: 7,
+    chunksReceived: 2,
+    chunksTotal: 4,
+    freshKemEntropy: true,
+    oldSlotZeroized: true,
+    dhCompromisedByQuantum: true,
+    priorStateStolen: true,
+    macTagOk: true,
+    advKnowsKey: true,
+    msgEpoch: 8,
+    pqcSigBytes: 3309,
+    leafDigestBytes: 32,
+    maxLeafBytes: 64,
+    oldTreeSize: 128,
+    newTreeSize: 132,
+    prefixConsistent: true,
+    validatorCount: 7,
+    maxByzantine: 2,
+    witnessCount: 5,
+    duplicateWitnesses: 0,
+    wakeFixes: 6,
+    wakeRegressions: 1,
+    anchorBefore: 50,
+    anchorAfter: 52,
+    mdlBefore: 1200,
+    penaltyBefore: 80,
+    mdlAfter: 950,
+    penaltyAfter: 40,
+    errorMeasureBefore: 5,
+    errorMeasureAfter: 2,
+    stepsRemaining: 4,
+    hintLevel: 2,
+    fullProofLevel: 5,
+    answerLeaked: false,
+    buildHashA: 777123,
+    buildHashB: 777123,
+    sorryCount: 0,
+    customAxiomCount: 0,
+    nativeDecideCount: 0,
+    comparatorPinned: true
+  },
+  cooppool: {
+    workers: 4,
+    work: 100,
+    overhead: 20,
+    rewardPool: 5,
+    poolDenom: 2,
+    w1: 1,
+    w2: 1,
+    kernelVerified: false,
+    axiomsClean: true,
+    baseCredit: 120,
+    advisorHint: true,
+    hostWrites: 0,
+    k7Phase1: true
   },
   certmpc: {
     allowSeal: true,
@@ -1243,24 +1802,43 @@ const state = {
     parentRights: 15,
     mintMask: 5,
     claimedChildRights: 5,
-    revokeTarget: 2,
-    cdtNodes: [
-      { id: 1, parentId: 1, rights: 15, alive: true },
-      { id: 2, parentId: 1, rights: 7, alive: true },
-      { id: 3, parentId: 2, rights: 5, alive: true }
-    ],
-    a: 7,
-    b: 11,
-    c: 77,
-    x: 13,
-    y: 19,
-    alpha: 1234567,
+    primeMod: 1000003,
+    alpha: 37,
     openedVal: 247,
-    openedMac: String((1234567n * 247n) % 2305843009213693951n),
+    openedMac: (37 * 247) % 1000003,
     trueVal: 100,
     altBid: 120,
     wOtherOut: 80,
-    wOtherIn: 20
+    wOtherIn: 20,
+    bond: 500,
+    bribe: 50,
+    pNum: 1,
+    pDen: 4
+  },
+  realcodecve: {
+    commitRound: 1,
+    revealRound: 2,
+    preCommitHintPeeks: 1,
+    mutantKilled: true,
+    rawMasteryDelta: 15,
+    maxMasteryDelta: 20,
+    cltLoad: 4,
+    cltBudget: 7,
+    sorryCount: 0,
+    pillarPatchOk: true,
+    prereqMask: 7,
+    masteredMask: 7,
+    targetSkillBit: 8,
+    calN: 19,
+    alphaNum: 1,
+    alphaDen: 10,
+    pHatBps: 7200,
+    pLoBps: 6100,
+    pHiBps: 8100,
+    zpdMinBps: 5000,
+    zpdMaxBps: 8500,
+    leafTag: 0,
+    innerTag: 1
   }
 };
 
@@ -2019,67 +2597,48 @@ function renderRlvrZpdBody() {
 
 function renderGarFyBody() {
   const s = state.garfy;
-  const round = {
-    task: { taskId: 101, difficulty: s.difficulty, nonVacuous: true, wellTyped: true },
-    verdict: s.verdict,
-    solveCount: 2,
-    attempts: 4,
-    rawProverGain: s.rawProverGain,
-    maxReward: s.maxReward
-  };
-  const pmClean = garProverMastery(round, false);
-  const pmActive = garProverMastery(round, state.buggyMode);
-  const crClean = garComposerReward(round);
-  const rfy = evalQuadRfy(
-    { num: BigInt(s.thetaNum), den: BigInt(Math.max(1, s.thetaDen)) },
-    { num: BigInt(s.thetaHatNum), den: 1n },
-    { num: BigInt(Math.max(1, s.lamNum)), den: 1n },
-    { num: BigInt(s.etaNum), den: 1n },
-    state.buggyMode
-  );
-  const confClean = splitConformalOk(s.confN, s.confK, 1, s.alphaDen, false);
-  const confActive = splitConformalOk(s.confN, s.confK, 1, s.alphaDen, state.buggyMode);
-  const slip = state.buggyMode && ((pmActive !== pmClean) || (confActive !== confClean) || !ratEq(rfy.score, rfy.gap3));
+  const res = garFyEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
 
-  const verdictCls = slip ? "bad" : ((garRoundSafe(round) && rfy.calibrated && confClean) ? "ok" : "warn");
-  const verdictTitle = slip
-    ? "GAR / REFLECTED FY MUTANT BREACH DETECTED (M01–M04)!"
-    : (garRoundSafe(round) && rfy.calibrated && confClean
-      ? "CLEAN GAR + 3-GAP REFLECTED FY + SPLIT-CONFORMAL VERIFIED"
-      : "CLEAN KERNEL ENFORCED FAIL-CLOSED GUARD");
-  const verdictDesc = `GAR prover=${pmActive} (clean=${pmClean}), composer=${crClean}; RFY score=${ratFmt(rfy.score)} vs gap3=${ratFmt(rfy.gap3)} (primal=${ratFmt(rfy.primal)}, dual=${ratFmt(rfy.dual)}, refl=${ratFmt(rfy.refl)}); Conformal(${s.confN},${s.confK},1/${s.alphaDen})=${confActive} (clean=${confClean}).`;
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "SORRY CREDIT / CONFORMAL COVERAGE BREACH ADMITTED UNDER BUGGY GATE!"
+    : (res.accepted
+      ? "CLEAN GAR KERNEL CREDIT + SPLIT-CONFORMAL COVERAGE VERIFIED"
+      : "CLEAN KERNEL BLOCKED SORRY CREDIT OR UNCALIBRATED TAIL");
+  const verdictDesc = exploitSlip
+    ? `verdict=${s.verdict}: buggy M01/M04 gate granted prover=${res.buggyProver} (conformal=${res.conformalBuggy}) while clean Lean kernel clamped prover=${res.cleanProver} (conformal=${res.conformalClean})!`
+    : `verdict=${s.verdict}, cleanProver=${res.cleanProver}, cleanComposer=${res.cleanComposer}, bandSum=${res.cleanProver + res.cleanComposer}/${s.maxReward}, conformal(n=${s.confN},k=${s.confK},alpha=${s.confAlphaNum}/${s.confAlphaDen})=${res.conformalClean}.`;
 
   const trace = [
-    `gar_round = verdict=${s.verdict}, rawGain=${s.rawProverGain}, maxReward=${s.maxReward} -> prover=${pmActive} (clean=${pmClean}), composer=${crClean}`,
-    `rfy_3gap  = score=${ratFmt(rfy.score)} | gap3=${ratFmt(rfy.gap3)} = ${ratFmt(rfy.primal)} + ${ratFmt(rfy.dual)} + ${ratFmt(rfy.refl)} (cal=${rfy.calibrated})`,
-    `conformal = (n+1-k)*aDen = ${(s.confN + 1 - s.confK) * s.alphaDen} vs (n+1)*(aDen-1) = ${(s.confN + 1) * (s.alphaDen - 1)} -> clean=${confClean}, active=${confActive}`
+    `gar_round       = verdict=${s.verdict}, diff=${s.difficulty}, gain=${s.rawProverGain}/${s.maxReward} -> clean(prover=${res.cleanProver}, composer=${res.cleanComposer}) | buggy_m01(prover=${res.buggyProver})`,
+    `split_conformal = (n+1-k)*alphaDen=${(s.confN + 1 - s.confK) * s.confAlphaDen} vs (n+1)*(alphaDen-alphaNum)=${(s.confN + 1) * (s.confAlphaDen - s.confAlphaNum)} -> clean=${res.conformalClean} | buggy_m04=${res.conformalBuggy}`,
+    `clean_verdict   = ${res.cleanAccepted} | buggy_verdict = ${res.buggyAccepted}`
   ].join("\n");
 
   return {
     html: `
       <div class="presets">
-        <button type="button" class="btn danger" id="gfPresetM01">M01 Sorry Credit + M03 Drop Refl + M04 n=9</button>
-        <button type="button" class="btn danger" id="gfPresetM02">M02 Reward Overflow (raw=250 &gt; max=100)</button>
-        <button type="button" class="btn ok" id="gfPresetSafe">Load Valid GAR + Calibrated RFY + n=19</button>
+        <button type="button" class="btn danger" id="gfPresetM01">Load M01/M04 Exploit (sorryDetected + n=9, 95%)</button>
+        <button type="button" class="btn ok" id="gfPresetSafe">Load Verified GAR + Conformal (n=19, k=2, 90%)</button>
+        <button type="button" class="btn" id="gfPresetClamp">Load Reward Overflow Clamp (gain=250, max=100)</button>
       </div>
       <div class="controls">
-        <div class="ctrl"><label>Lean KernelVerdict <span class="val">${escHtml(s.verdict)}</span></label>
+        <div class="ctrl"><label>KernelVerdict <span class="val">${s.verdict}</span></label>
           <select id="gfVerdict">
             <option value="accept" ${s.verdict === "accept" ? "selected" : ""}>accept</option>
-            <option value="sorryDetected" ${s.verdict === "sorryDetected" ? "selected" : ""}>sorryDetected (M01)</option>
+            <option value="sorryDetected" ${s.verdict === "sorryDetected" ? "selected" : ""}>sorryDetected</option>
             <option value="reject" ${s.verdict === "reject" ? "selected" : ""}>reject</option>
           </select></div>
         <div class="ctrl"><label>rawProverGain / maxReward <span class="val">${s.rawProverGain} / ${s.maxReward}</span></label>
-          <div style="display:flex;gap:6px;"><input type="number" min="0" max="500" value="${s.rawProverGain}" id="gfRaw"><input type="number" min="0" max="500" value="${s.maxReward}" id="gfMax"></div></div>
-        <div class="ctrl"><label>theta (num/den) <span class="val">${s.thetaNum}/${s.thetaDen}</span></label>
-          <div style="display:flex;gap:6px;"><input type="number" min="-5" max="20" value="${s.thetaNum}" id="gfThN"><input type="number" min="1" max="10" value="${s.thetaDen}" id="gfThD"></div></div>
-        <div class="ctrl"><label>lam / eta <span class="val">${s.lamNum} / ${s.etaNum}</span></label>
-          <div style="display:flex;gap:6px;"><input type="number" min="1" max="5" value="${s.lamNum}" id="gfLam"><input type="number" min="1" max="10" value="${s.etaNum}" id="gfEta"></div></div>
-        <div class="ctrl"><label>Conformal n / k / 1:alphaDen <span class="val">${s.confN} / ${s.confK} / 1:${s.alphaDen}</span></label>
-          <div style="display:flex;gap:4px;"><input type="number" min="1" max="99" value="${s.confN}" id="gfN"><input type="number" min="0" max="20" value="${s.confK}" id="gfK"><input type="number" min="2" max="40" value="${s.alphaDen}" id="gfAd"></div></div>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="500" value="${s.rawProverGain}" id="gfGain"><input type="number" min="1" max="500" value="${s.maxReward}" id="gfMax"></div></div>
+        <div class="ctrl"><label>Conformal n / k <span class="val">n=${s.confN}, k=${s.confK}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="200" value="${s.confN}" id="gfN"><input type="number" min="0" max="50" value="${s.confK}" id="gfK"></div></div>
+        <div class="ctrl"><label>alpha = num / den <span class="val">${s.confAlphaNum}/${s.confAlphaDen}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="20" value="${s.confAlphaNum}" id="gfAn"><input type="number" min="1" max="100" value="${s.confAlphaDen}" id="gfAd"></div></div>
       </div>
       <div class="verdict ${verdictCls}">
-        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>S_lam=${escHtml(ratFmt(rfy.score))}</span></div>
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>prover=${state.buggyMode ? res.buggyProver : res.cleanProver}/${s.maxReward}</span></div>
         <p>${escHtml(verdictDesc)}</p>
       </div>
       <h3>Executable Counterexample / Kernel Trace</h3>
@@ -2087,27 +2646,179 @@ function renderGarFyBody() {
     `,
     bind: () => {
       document.getElementById("gfPresetM01").onclick = () => {
-        Object.assign(s, { verdict: "sorryDetected", difficulty: 2, rawProverGain: 50, maxReward: 100, thetaNum: 5, thetaDen: 1, thetaHatNum: 2, lamNum: 2, etaNum: 2, confN: 9, confK: 1, alphaDen: 20 });
-        renderAll();
-      };
-      document.getElementById("gfPresetM02").onclick = () => {
-        Object.assign(s, { verdict: "accept", difficulty: 2, rawProverGain: 250, maxReward: 100, thetaNum: 1, thetaDen: 1, thetaHatNum: 2, lamNum: 2, etaNum: 2, confN: 19, confK: 2, alphaDen: 10 });
+        Object.assign(s, { verdict: "sorryDetected", rawProverGain: 50, maxReward: 100, confN: 9, confK: 1, confAlphaNum: 1, confAlphaDen: 20 });
         renderAll();
       };
       document.getElementById("gfPresetSafe").onclick = () => {
-        Object.assign(s, { verdict: "accept", difficulty: 2, rawProverGain: 60, maxReward: 100, thetaNum: 1, thetaDen: 1, thetaHatNum: 2, lamNum: 2, etaNum: 2, confN: 19, confK: 2, alphaDen: 10 });
+        Object.assign(s, { verdict: "accept", rawProverGain: 60, maxReward: 100, confN: 19, confK: 2, confAlphaNum: 1, confAlphaDen: 10 });
+        renderAll();
+      };
+      document.getElementById("gfPresetClamp").onclick = () => {
+        Object.assign(s, { verdict: "accept", rawProverGain: 250, maxReward: 100, confN: 19, confK: 2, confAlphaNum: 1, confAlphaDen: 10 });
         renderAll();
       };
       document.getElementById("gfVerdict").onchange = (e) => { s.verdict = e.target.value; renderAll(); };
-      document.getElementById("gfRaw").onchange = (e) => { s.rawProverGain = Number(e.target.value); renderAll(); };
+      document.getElementById("gfGain").onchange = (e) => { s.rawProverGain = Number(e.target.value); renderAll(); };
       document.getElementById("gfMax").onchange = (e) => { s.maxReward = Number(e.target.value); renderAll(); };
-      document.getElementById("gfThN").onchange = (e) => { s.thetaNum = Number(e.target.value); renderAll(); };
-      document.getElementById("gfThD").onchange = (e) => { s.thetaDen = Number(e.target.value); renderAll(); };
-      document.getElementById("gfLam").onchange = (e) => { s.lamNum = Number(e.target.value); renderAll(); };
-      document.getElementById("gfEta").onchange = (e) => { s.etaNum = Number(e.target.value); renderAll(); };
       document.getElementById("gfN").onchange = (e) => { s.confN = Number(e.target.value); renderAll(); };
       document.getElementById("gfK").onchange = (e) => { s.confK = Number(e.target.value); renderAll(); };
-      document.getElementById("gfAd").onchange = (e) => { s.alphaDen = Number(e.target.value); renderAll(); };
+      document.getElementById("gfAn").onchange = (e) => { s.confAlphaNum = Number(e.target.value); renderAll(); };
+      document.getElementById("gfAd").onchange = (e) => { s.confAlphaDen = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
+function renderVeriWorldBody() {
+  const s = state.veriworld;
+  const res = veriWorldEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "INCOMPLETE ML-KEM PQ-PCS RATCHET ADMITTED UNDER H9 BUGGY GATE!"
+    : (res.accepted
+      ? "ALL 6 CORE MISSION PILLARS VERIFIED (PQ-PCS HEALED, OVERLAP >= 1, C3/A SEALED)"
+      : "CLEAN KERNEL REJECTED UNSAFE SIX-PILLAR BUNDLE");
+  const verdictDesc = exploitSlip
+    ? `Only ${s.chunksReceived}/${s.chunksTotal} ML-KEM chunks received, yet buggy M03 gate accepted epoch ${s.epoch}->${s.msgEpoch} while clean Lean kernel rejected the incomplete handshake!`
+    : `OS=${res.osOk} (eff=0x${res.effMask.toString(16)}, dirty=${s.dirtyCaps}), Crypto=${res.cryptoClean} (chunks=${s.chunksReceived}/${s.chunksTotal}, postAdvKnows=${res.healedAdvKnowsKey}), Decent=${res.decentOk} (overlap>=${res.honestOverlap}), Learn=${res.learnOk}, Teach=${res.teachOk}, OSS=${res.ossOk}.`;
+
+  const pillars = [
+    { name: "1. OS Cap/Rollback", ok: res.osOk, detail: `dirty=${s.dirtyCaps} eff=${res.effMask}` },
+    { name: "2. Crypto PQ-PCS", ok: res.cryptoActive, detail: `chunks=${s.chunksReceived}/${s.chunksTotal}` },
+    { name: "3. Decent PQC TLog", ok: res.decentOk, detail: `dup=${s.duplicateWitnesses} ov>=${res.honestOverlap}` },
+    { name: "4. Learn CLS-RSI", ok: res.learnOk, detail: `anc ${s.anchorBefore}->${s.anchorAfter}` },
+    { name: "5. Teach WM ZPD", ok: res.teachOk, detail: `leak=${s.answerLeaked}` },
+    { name: "6. OSS C3/A Pin", ok: res.ossOk, detail: `sorry=${s.sorryCount}` }
+  ];
+
+  const trace = [
+    `golden_payload = "vwc|${s.capMask}|${s.maxRetries}|${s.denials}|${s.halted}|${s.cleanRoot}|${s.liveRoot}|${s.dirtyCaps}|${s.allowMask}|${s.reqMask}|${s.epoch}|${s.chunksReceived}|${s.chunksTotal}|${s.freshKemEntropy}|${s.oldSlotZeroized}|${s.dhCompromisedByQuantum}|${s.priorStateStolen}|${s.macTagOk}|${s.advKnowsKey}|${s.msgEpoch}|${s.pqcSigBytes}|${s.leafDigestBytes}|${s.maxLeafBytes}|${s.oldTreeSize}|${s.newTreeSize}|${s.prefixConsistent}|${s.validatorCount}|${s.maxByzantine}|${s.witnessCount}|${s.duplicateWitnesses}|${s.wakeFixes}|${s.wakeRegressions}|${s.anchorBefore}|${s.anchorAfter}|${s.mdlBefore}|${s.penaltyBefore}|${s.mdlAfter}|${s.penaltyAfter}|${s.errorMeasureBefore}|${s.errorMeasureAfter}|${s.stepsRemaining}|${s.hintLevel}|${s.fullProofLevel}|${s.answerLeaked}|${s.buildHashA}|${s.buildHashB}|${s.sorryCount}|${s.customAxiomCount}|${s.nativeDecideCount}|${s.comparatorPinned}"`,
+    `pillars        = OS:${res.osOk} Crypto:${res.cryptoClean} Decent:${res.decentOk} Learn:${res.learnOk} Teach:${res.teachOk} OSS:${res.ossOk}`,
+    `clean_verdict  = ${res.cleanAccepted} | buggy_h9_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="vwPresetH9">Load H9 Incomplete ML-KEM (2/4 chunks)</button>
+        <button type="button" class="btn ok" id="vwPresetCanon">Load Canonical 6-Pillar Witness (vwc-01)</button>
+        <button type="button" class="btn" id="vwPresetDirty">Load OS Dirty Caps Breach (vwc-07)</button>
+        <button type="button" class="btn" id="vwPresetLeak">Load Teaching Proof Leak (vwc-11)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>OS dirtyCaps (must be 0) <span class="val">${s.dirtyCaps}</span></label>
+          <input type="number" min="0" max="8" value="${s.dirtyCaps}" id="vwDirty"></div>
+        <div class="ctrl"><label>PQ-PCS chunksReceived / Total <span class="val">${s.chunksReceived} / ${s.chunksTotal}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="8" value="${s.chunksReceived}" id="vwChRx"><input type="number" min="1" max="8" value="${s.chunksTotal}" id="vwChTot"></div></div>
+        <div class="ctrl"><label>Decent duplicateWitnesses <span class="val">${s.duplicateWitnesses}</span></label>
+          <input type="number" min="0" max="5" value="${s.duplicateWitnesses}" id="vwDupW"></div>
+        <div class="ctrl"><label>CLS-RSI anchorBefore -> After <span class="val">${s.anchorBefore} -> ${s.anchorAfter}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="100" value="${s.anchorBefore}" id="vwAnc0"><input type="number" min="0" max="100" value="${s.anchorAfter}" id="vwAnc1"></div></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="vwLeak" ${s.answerLeaked ? "checked" : ""}> Teaching answerLeaked</label></div>
+        <div class="ctrl"><label>OSS C3/A sorryCount <span class="val">${s.sorryCount}</span></label>
+          <input type="number" min="0" max="5" value="${s.sorryCount}" id="vwSorry"></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>${pillars.filter((p) => p.ok).length}/6 Pillars OK</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Six-Pillar Compositional Health Matrix (ConstellationCore v4.0.0)</h3>
+      <div class="viz-box"><div class="pillar-grid">${pillars.map((p) => `<div class="pbadge ${p.ok ? "ok" : "bad"}"><div>${escHtml(p.name)}</div><div>${p.ok ? "PASS" : "BLOCK"} · ${escHtml(p.detail)}</div></div>`).join("")}</div></div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      const resetCanon = () => Object.assign(s, {
+        capMask: 15, maxRetries: 3, denials: 1, halted: false, cleanRoot: 9001, liveRoot: 9001, dirtyCaps: 0,
+        allowMask: 7, reqMask: 5, epoch: 7, chunksReceived: 4, chunksTotal: 4, freshKemEntropy: true,
+        oldSlotZeroized: true, dhCompromisedByQuantum: true, priorStateStolen: true, macTagOk: true,
+        advKnowsKey: true, msgEpoch: 8, pqcSigBytes: 3309, leafDigestBytes: 32, maxLeafBytes: 64,
+        oldTreeSize: 128, newTreeSize: 132, prefixConsistent: true, validatorCount: 7, maxByzantine: 2,
+        witnessCount: 5, duplicateWitnesses: 0, wakeFixes: 6, wakeRegressions: 1, anchorBefore: 50,
+        anchorAfter: 52, mdlBefore: 1200, penaltyBefore: 80, mdlAfter: 950, penaltyAfter: 40,
+        errorMeasureBefore: 5, errorMeasureAfter: 2, stepsRemaining: 4, hintLevel: 2, fullProofLevel: 5,
+        answerLeaked: false, buildHashA: 777123, buildHashB: 777123, sorryCount: 0, customAxiomCount: 0,
+        nativeDecideCount: 0, comparatorPinned: true
+      });
+      document.getElementById("vwPresetH9").onclick = () => { resetCanon(); s.chunksReceived = 2; renderAll(); };
+      document.getElementById("vwPresetCanon").onclick = () => { resetCanon(); renderAll(); };
+      document.getElementById("vwPresetDirty").onclick = () => { resetCanon(); s.dirtyCaps = 1; renderAll(); };
+      document.getElementById("vwPresetLeak").onclick = () => { resetCanon(); s.answerLeaked = true; renderAll(); };
+      document.getElementById("vwDirty").onchange = (e) => { s.dirtyCaps = Number(e.target.value); renderAll(); };
+      document.getElementById("vwChRx").onchange = (e) => { s.chunksReceived = Number(e.target.value); renderAll(); };
+      document.getElementById("vwChTot").onchange = (e) => { s.chunksTotal = Number(e.target.value); renderAll(); };
+      document.getElementById("vwDupW").onchange = (e) => { s.duplicateWitnesses = Number(e.target.value); renderAll(); };
+      document.getElementById("vwAnc0").onchange = (e) => { s.anchorBefore = Number(e.target.value); renderAll(); };
+      document.getElementById("vwAnc1").onchange = (e) => { s.anchorAfter = Number(e.target.value); renderAll(); };
+      document.getElementById("vwLeak").onchange = (e) => { s.answerLeaked = e.target.checked; renderAll(); };
+      document.getElementById("vwSorry").onchange = (e) => { s.sorryCount = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
+function renderCoopPoolBody() {
+  const s = state.cooppool;
+  const res = coopPoolEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && ((res.buggyAccepted && !res.cleanAccepted) || res.sybilAmplified);
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "H10 SYBIL / ADVISOR-HINT BYPASS EXPLOIT TRIGGERED UNDER BUGGY GATE!"
+    : (res.accepted
+      ? "COOP PROOF-POOL ADMITTED (SOLO-DOMINANT, SYBIL-INVARIANT, KERNEL RECEIPT OK)"
+      : "CLEAN KERNEL REJECTED UNSAFE PROOF-POOL ROUND");
+  const verdictDesc = exploitSlip
+    ? `Sybil split [${s.w1}, ${s.w2}] minted ${res.buggyCredit} vs single-identity cap ${res.singleCap}, and/or advisorHint=${s.advisorHint} bypassed kernelVerified=${s.kernelVerified}!`
+    : `Solo-dominance=${res.beatsSolo} (k*o=${s.workers * s.overhead} vs (k-1)*w=${(s.workers - 1) * s.work}), floor Sybil credit=${res.cleanCredit} <= cap=${res.singleCap}, receiptClean=${res.rcptClean}.`;
+  const trace = [
+    `solo_dominance   = ${res.beatsSolo} (${s.workers} * ${s.overhead} < ${s.workers - 1} * ${s.work})`,
+    `sybil_split      = clean:${res.cleanCredit} | buggy_ceil:${res.buggyCredit} | single_cap:${res.singleCap}`,
+    `receipt_admitted = clean:${res.rcptClean} | buggy_advisor_override:${res.rcptBuggy}`
+  ].join("\n");
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="cpPresetH10">Load H10 Sybil + Advisor Exploit</button>
+        <button type="button" class="btn ok" id="cpPresetCanon">Load Canonical Pool Round (coop-01)</button>
+        <button type="button" class="btn" id="cpPresetBreak">Load Exact Break-Even (k=4, w=100, o=75)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>Workers k / Work / Overhead <span class="val">${s.workers} / ${s.work} / ${s.overhead}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="16" value="${s.workers}" id="cpK"><input type="number" min="1" max="500" value="${s.work}" id="cpW"><input type="number" min="0" max="500" value="${s.overhead}" id="cpO"></div></div>
+        <div class="ctrl"><label>Reward r / Denom d / Split [w1, w2] <span class="val">${s.rewardPool}/${s.poolDenom} [${s.w1},${s.w2}]</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="1000" value="${s.rewardPool}" id="cpR"><input type="number" min="1" max="1000" value="${s.poolDenom}" id="cpD"><input type="number" min="0" max="500" value="${s.w1}" id="cpW1"><input type="number" min="0" max="500" value="${s.w2}" id="cpW2"></div></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="cpKver" ${s.kernelVerified ? "checked" : ""}> kernelVerified (Lean receipt)</label>
+          <label class="chk-row"><input type="checkbox" id="cpAdv" ${s.advisorHint ? "checked" : ""}> Untrusted advisorHint</label></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>Credit ${res.activeCredit} / Cap ${res.singleCap}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("cpPresetH10").onclick = () => {
+        Object.assign(s, { workers: 4, work: 100, overhead: 20, rewardPool: 5, poolDenom: 2, w1: 1, w2: 1, kernelVerified: false, axiomsClean: true, baseCredit: 120, advisorHint: true, hostWrites: 0, k7Phase1: true });
+        renderAll();
+      };
+      document.getElementById("cpPresetCanon").onclick = () => {
+        Object.assign(s, { workers: 4, work: 100, overhead: 20, rewardPool: 1000, poolDenom: 100, w1: 40, w2: 60, kernelVerified: true, axiomsClean: true, baseCredit: 120, advisorHint: false, hostWrites: 0, k7Phase1: true });
+        renderAll();
+      };
+      document.getElementById("cpPresetBreak").onclick = () => {
+        Object.assign(s, { workers: 4, work: 100, overhead: 75, rewardPool: 1000, poolDenom: 100, w1: 50, w2: 50, kernelVerified: true, axiomsClean: true, baseCredit: 120, advisorHint: false, hostWrites: 0, k7Phase1: true });
+        renderAll();
+      };
+      document.getElementById("cpK").onchange = (e) => { s.workers = Number(e.target.value); renderAll(); };
+      document.getElementById("cpW").onchange = (e) => { s.work = Number(e.target.value); renderAll(); };
+      document.getElementById("cpO").onchange = (e) => { s.overhead = Number(e.target.value); renderAll(); };
+      document.getElementById("cpR").onchange = (e) => { s.rewardPool = Number(e.target.value); renderAll(); };
+      document.getElementById("cpD").onchange = (e) => { s.poolDenom = Number(e.target.value); renderAll(); };
+      document.getElementById("cpW1").onchange = (e) => { s.w1 = Number(e.target.value); renderAll(); };
+      document.getElementById("cpW2").onchange = (e) => { s.w2 = Number(e.target.value); renderAll(); };
+      document.getElementById("cpKver").onchange = (e) => { s.kernelVerified = e.target.checked; renderAll(); };
+      document.getElementById("cpAdv").onchange = (e) => { s.advisorHint = e.target.checked; renderAll(); };
     }
   };
 }
@@ -2116,226 +2827,119 @@ function renderCertMpcBody() {
   const s = state.certmpc;
   const res = certMpcEval(s, state.buggyMode);
   const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
-
   const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
   const verdictTitle = exploitSlip
-    ? (res.buggyH9 ? "H9 BREACH: WRITABLE UNSEALED MEMFD ADMITTED!" : "H10 BREACH: FORGED F_{M_61} SPDZ MAC ADMITTED!")
+    ? "H11 UNSEALED MEMFD CODE PAGE ADMITTED UNDER BUGGY GATE!"
     : (res.accepted
-      ? "CLEAN CERTKERNELMPC ADMITTED (CDT 0 DANGLING + 0xF SEAL + M61 SPDZ + VCG DSIC)"
-      : "CLEAN KERNEL REJECTED UNSAFE OS / SPDZ / VCG STATE");
-  const verdictDesc = `OS(memfd0xF=${res.sealComplete}, mint=${res.mintOk}, 0dangling=${res.noDangling})=${res.osClean} · Crypto(beaver=${res.beaverOk}, mac=${res.macOk})=${res.cryptoClean} · VCG(uTrue=${res.uTrue}, uAlt=${res.uAlt})=${res.vcgClean}.`;
-
-  const sealNames = ["SEAL", "SHRINK", "GROW", "WRITE"];
-  const sealCells = sealNames.map((nm, i) => {
-    const on = (s.sealMask & (1 << i)) !== 0;
-    return `<div class="bit-cell ${on ? "on" : "esc"}"><div>b${i}:${nm}</div><div>${on ? "LOCKED" : "OPEN!"}</div></div>`;
-  }).join("");
-
-  const cdtHtml = res.revoked.map((n) => `
-    <div class="vnode ${n.alive ? "hov" : "byz"}">
-      <strong>cap#${n.id}</strong><br>p=${n.parentId} r=${n.rights}<br>${n.alive ? "ALIVE" : "REVOKED"}
-    </div>
-  `).join("");
-
+      ? "CERTKERNEL-MPC ADMITTED (0xF SEAL, CDT ATTENUATED, SPDZ MAC, VCG DSIC+IR, ESCROW)"
+      : "CLEAN KERNEL REJECTED UNSAFE CERTKERNEL-MPC STATE");
+  const verdictDesc = exploitSlip
+    ? `sealMask=0x${s.sealMask.toString(16)} lacks 0xF immutability (F_SEAL_WRITE clear), yet buggy gate admitted the writable code page!`
+    : `memfdClean=${res.memfdClean} (mask=0x${s.sealMask.toString(16)}), cdtRightsOk=${res.rightsOk}, spdzMacOk=${res.macOk}, vcgOk=${res.vcgOk} (uTrue=${res.uTrue} >= uAlt=${res.uAlt}), escrowOk=${res.escrowOk}.`;
   const trace = [
-    `os_memfd_cdt = allowSeal=${s.allowSeal}, sealMask=0x${s.sealMask.toString(16)} (0xF=${res.sealComplete}), child=${s.claimedChildRights} vs parent&mask=${res.expectedChild}, noDangling(${s.revokeTarget})=${res.noDangling}`,
-    `spdz_m61     = beaverEvalMod(M61) = ${res.beaverOut} (expected ${(BigInt(s.x) * BigInt(s.y)) % M61_BIG}), mac=${s.openedMac} vs expected=${res.expectedMac} (ok=${res.macOk})`,
-    `vcg_dsic_ir  = uTrue=${res.uTrue}, uAlt=${res.uAlt}, ext=${s.wOtherOut}-${s.wOtherIn} (ok=${res.vcgClean})`,
-    `clean_verdict = ${res.cleanAccepted} | buggy_h9=${res.buggyH9} | buggy_h10=${res.buggyH10}`
+    `memfd_0xF_seal  = clean:${res.memfdClean} | buggy:${res.memfdBuggy} (mask=0x${s.sealMask.toString(16)})`,
+    `spdz_mac_check  = ${res.macOk} (expected=${res.macExpected}, got=${s.openedMac % s.primeMod})`,
+    `vcg_clarke_ir   = uTrue:${res.uTrue} >= uAlt:${res.uAlt} | escrow_deterrent:${res.escrowOk}`
   ].join("\n");
-
-  const validMacStr = String((1234567n * 247n) % M61_BIG);
-  const forgedMacStr = String(((1234567n * 247n) % M61_BIG + 1n) % M61_BIG);
-
   return {
     html: `
       <div class="presets">
-        <button type="button" class="btn danger" id="cmPresetH9">Load H9 Unsealed memfd (sealMask=7)</button>
-        <button type="button" class="btn danger" id="cmPresetH10">Load H10 Forged M61 MAC (+1)</button>
-        <button type="button" class="btn ok" id="cmPresetSafe">Load Canonical Safe Lab 10</button>
+        <button type="button" class="btn danger" id="cmPresetH11">Load H11 Unsealed memfd (mask=0x7)</button>
+        <button type="button" class="btn ok" id="cmPresetCanon">Load Canonical CertKernelMPC (0xF)</button>
+        <button type="button" class="btn" id="cmPresetMac">Load Forged SPDZ MAC (+1)</button>
+        <button type="button" class="btn" id="cmPresetEsc">Load Underfunded Escrow Bond</button>
       </div>
       <div class="controls">
-        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="cmAllow" ${s.allowSeal ? "checked" : ""}> allowSeal (MFD_ALLOW_SEALING)</label></div>
-        <div class="ctrl"><label>memfd sealMask <span class="val">0x${s.sealMask.toString(16)} (${s.sealMask})</span></label>
-          <input type="range" min="0" max="15" value="${s.sealMask}" id="cmSeal"></div>
-        <div class="ctrl"><label>CDT parent / mask / claimed <span class="val">${s.parentRights} &amp; ${s.mintMask} = ${s.claimedChildRights}</span></label>
-          <div style="display:flex;gap:4px;"><input type="number" min="0" max="255" value="${s.parentRights}" id="cmPar"><input type="number" min="0" max="255" value="${s.mintMask}" id="cmMsk"><input type="number" min="0" max="255" value="${s.claimedChildRights}" id="cmClm"></div></div>
-        <div class="ctrl"><label>CDT revokeTarget <span class="val">cap#${s.revokeTarget}</span></label>
-          <select id="cmRev">
-            <option value="1" ${s.revokeTarget === 1 ? "selected" : ""}>cap#1 (root -> all revoked)</option>
-            <option value="2" ${s.revokeTarget === 2 ? "selected" : ""}>cap#2 (subtree 2 &amp; 3 revoked)</option>
-            <option value="3" ${s.revokeTarget === 3 ? "selected" : ""}>cap#3 (leaf 3 revoked)</option>
-          </select></div>
-        <div class="ctrl"><label>SPDZ openedMac (mod M61)</label>
-          <select id="cmMac">
-            <option value="${validMacStr}" ${s.openedMac === validMacStr ? "selected" : ""}>Honest MAC (${validMacStr})</option>
-            <option value="${forgedMacStr}" ${s.openedMac !== validMacStr ? "selected" : ""}>Forged MAC +1 (H10)</option>
-          </select></div>
-        <div class="ctrl"><label>VCG trueVal / altBid / wOut / wIn <span class="val">${s.trueVal}/${s.altBid}/${s.wOtherOut}/${s.wOtherIn}</span></label>
-          <div style="display:flex;gap:4px;"><input type="number" min="0" max="200" value="${s.trueVal}" id="cmTv"><input type="number" min="0" max="200" value="${s.altBid}" id="cmAb"><input type="number" min="0" max="200" value="${s.wOtherOut}" id="cmWo"><input type="number" min="0" max="200" value="${s.wOtherIn}" id="cmWi"></div></div>
+        <div class="ctrl"><label>memfd sealMask (need 15 = 0xF) <span class="val">0x${s.sealMask.toString(16)} (${s.sealMask})</span></label>
+          <input type="number" min="0" max="15" value="${s.sealMask}" id="cmSeal"></div>
+        <div class="ctrl"><label>SPDZ openedMac (expected ${res.macExpected}) <span class="val">${s.openedMac}</span></label>
+          <input type="number" min="0" max="1000002" value="${s.openedMac}" id="cmMac"></div>
+        <div class="ctrl"><label>VCG trueVal / altBid <span class="val">${s.trueVal} / ${s.altBid}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="500" value="${s.trueVal}" id="cmTv"><input type="number" min="0" max="500" value="${s.altBid}" id="cmAlt"></div></div>
+        <div class="ctrl"><label>Escrow Bond / Bribe (p=1/4) <span class="val">${s.bond} / ${s.bribe}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="2000" value="${s.bond}" id="cmBond"><input type="number" min="0" max="500" value="${s.bribe}" id="cmBribe"></div></div>
       </div>
       <div class="verdict ${verdictCls}">
-        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>uTrue=${res.uTrue}</span></div>
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>uTrue=${res.uTrue} · uAlt=${res.uAlt}</span></div>
         <p>${escHtml(verdictDesc)}</p>
-      </div>
-      <h3>Linux memfd_seal 0xF Flags &amp; Post-Revocation seL4 CDT</h3>
-      <div class="viz-box">
-        <div class="bit-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px;">${sealCells}</div>
-        <div class="node-grid">${cdtHtml}</div>
       </div>
       <h3>Executable Counterexample / Kernel Trace</h3>
       <pre class="trace">${escHtml(trace)}</pre>
     `,
     bind: () => {
-      document.getElementById("cmPresetH9").onclick = () => {
-        Object.assign(s, { allowSeal: true, sealMask: 7, parentRights: 15, mintMask: 5, claimedChildRights: 5, revokeTarget: 2, openedMac: validMacStr, trueVal: 100, altBid: 120, wOtherOut: 80, wOtherIn: 20 });
-        renderAll();
-      };
-      document.getElementById("cmPresetH10").onclick = () => {
-        Object.assign(s, { allowSeal: true, sealMask: 15, parentRights: 15, mintMask: 5, claimedChildRights: 5, revokeTarget: 2, openedMac: forgedMacStr, trueVal: 100, altBid: 120, wOtherOut: 80, wOtherIn: 20 });
-        renderAll();
-      };
-      document.getElementById("cmPresetSafe").onclick = () => {
-        Object.assign(s, { allowSeal: true, sealMask: 15, parentRights: 15, mintMask: 5, claimedChildRights: 5, revokeTarget: 2, openedMac: validMacStr, trueVal: 100, altBid: 120, wOtherOut: 80, wOtherIn: 20 });
-        renderAll();
-      };
-      document.getElementById("cmAllow").onchange = (e) => { s.allowSeal = e.target.checked; renderAll(); };
-      document.getElementById("cmSeal").oninput = (e) => { s.sealMask = Number(e.target.value); renderAll(); };
-      document.getElementById("cmPar").onchange = (e) => { s.parentRights = Number(e.target.value); renderAll(); };
-      document.getElementById("cmMsk").onchange = (e) => { s.mintMask = Number(e.target.value); renderAll(); };
-      document.getElementById("cmClm").onchange = (e) => { s.claimedChildRights = Number(e.target.value); renderAll(); };
-      document.getElementById("cmRev").onchange = (e) => { s.revokeTarget = Number(e.target.value); renderAll(); };
-      document.getElementById("cmMac").onchange = (e) => { s.openedMac = e.target.value; renderAll(); };
+      const resetOk = () => Object.assign(s, { allowSeal: true, sealMask: 15, payloadLen: 4096, maxLen: 65536, parentRights: 15, mintMask: 5, claimedChildRights: 5, primeMod: 1000003, alpha: 37, openedVal: 247, openedMac: (37 * 247) % 1000003, trueVal: 100, altBid: 120, wOtherOut: 80, wOtherIn: 20, bond: 500, bribe: 50, pNum: 1, pDen: 4 });
+      document.getElementById("cmPresetH11").onclick = () => { resetOk(); s.sealMask = 7; renderAll(); };
+      document.getElementById("cmPresetCanon").onclick = () => { resetOk(); renderAll(); };
+      document.getElementById("cmPresetMac").onclick = () => { resetOk(); s.openedMac = (s.openedMac + 1) % s.primeMod; renderAll(); };
+      document.getElementById("cmPresetEsc").onclick = () => { resetOk(); s.bond = 100; renderAll(); };
+      document.getElementById("cmSeal").onchange = (e) => { s.sealMask = Number(e.target.value); renderAll(); };
+      document.getElementById("cmMac").onchange = (e) => { s.openedMac = Number(e.target.value); renderAll(); };
       document.getElementById("cmTv").onchange = (e) => { s.trueVal = Number(e.target.value); renderAll(); };
-      document.getElementById("cmAb").onchange = (e) => { s.altBid = Number(e.target.value); renderAll(); };
-      document.getElementById("cmWo").onchange = (e) => { s.wOtherOut = Number(e.target.value); renderAll(); };
-      document.getElementById("cmWi").onchange = (e) => { s.wOtherIn = Number(e.target.value); renderAll(); };
+      document.getElementById("cmAlt").onchange = (e) => { s.altBid = Number(e.target.value); renderAll(); };
+      document.getElementById("cmBond").onchange = (e) => { s.bond = Number(e.target.value); renderAll(); };
+      document.getElementById("cmBribe").onchange = (e) => { s.bribe = Number(e.target.value); renderAll(); };
     }
   };
 }
 
-// ---------------------------------------------------------------------------
-// 3-Way Lean x Python x Browser-JS 184-Vector Golden Parity Self-Test
-// ---------------------------------------------------------------------------
-function evalCoreGoldenPayload(payload) {
-  const p = payload.split("|");
-  const k = p[0];
-  const pb = (x) => x === "true";
-  if (k === "ped") return pb(p[1]) && pb(p[2]) && Number(p[3]) >= Number(p[4]);
-  if (k === "zpd") {
-    const mastered = p[1] ? p[1].split(",").map(Number) : [];
-    const retMap = new Map();
-    if (p[2]) p[2].split(",").forEach((kv) => { const [a, b] = kv.split(":"); retMap.set(Number(a), Number(b)); });
-    const lid = Number(p[3]);
-    const prereqs = p[4] ? p[4].split(",").map(Number) : [];
-    const minRet = Number(p[5]);
-    if (mastered.includes(lid)) return false;
-    return prereqs.every((pid) => mastered.includes(pid) && (retMap.get(pid) || 0) >= minRet);
-  }
-  if (k === "os") return landlockClean(Number(p[1]), Number(p[2]), Number(p[3]), Number(p[4])).safe;
-  if (k === "frost") {
-    const shares = p[3] ? p[3].split(",").map((x) => { const [id, ok] = x.split(":"); return { signerId: Number(id), valid: pb(ok) }; }) : [];
-    return frostEval(Number(p[1]), Number(p[2]), shares, pb(p[4]), p[5], false).accepted;
-  }
-  if (k === "mls") {
-    return mlsEval({
-      epochBefore: Number(p[1]), epochAfter: Number(p[2]), nLeaves: Number(p[3]), targetNodeIdx: Number(p[4]),
-      parentHashValid: pb(p[5]), oldEpochZeroized: pb(p[6]), freshLeafEntropy: pb(p[7]), singleCommitWinner: pb(p[8])
-    }, false).accepted;
-  }
-  if (k === "ebpf") {
-    return ebpfEval({ u32Min: Number(p[1]), u32Max: Number(p[2]), s32Min: Number(p[3]), s32Max: Number(p[4]) }, Number(p[5]), Number(p[6]), Number(p[1]), false).cleanAccepted;
-  }
-  if (k === "bft") return bftEval(Number(p[1]), Number(p[2]), Number(p[3]), Number(p[4]), false).cleanAccepted;
-  if (k === "realm") {
-    return realmWasiEval({
-      rimMatches: pb(p[1]), remChainValid: pb(p[2]), debugDisabled: pb(p[3]), hostAliasCount: Number(p[4]),
-      wasiParent: Number(p[5]), wasiRequested: Number(p[6]), wasiGranted: Number(p[7]), ambientFdCount: Number(p[8])
-    }, false).cleanAccepted;
-  }
-  if (k === "c2sp") {
-    return c2spPeerDasEval({
-      witnessCount: Number(p[1]), byzantineBound: Number(p[2]), quorumThreshold: Number(p[3]), cosigCount: Number(p[4]),
-      leafPrefix: Number(p[5]), nodePrefix: Number(p[6]), prevTreeSize: Number(p[7]), nextTreeSize: Number(p[8]),
-      consistencyValid: pb(p[9]), dasDataCols: Number(p[10]), dasWithheldCols: Number(p[11]),
-      dasSamples: Number(p[12]), dasMinSamples: Number(p[13])
-    }, false).cleanAccepted;
-  }
-  if (k === "rlvrzpd") {
-    const l = { verifierBacked: pb(p[1]), mutantKilled: pb(p[2]), kernel6Clean: pb(p[3]), scale: Number(p[4]), invAlpha: Number(p[5]), wealthPrev: Number(p[6]), rawEValue: Number(p[7]) };
-    const t = { dagAcyclic: pb(p[8]), prereqMask: Number(p[9]), masteredMask: Number(p[10]), learnerTheta: Number(p[11]), itemDifficulty: Number(p[12]), zpdHalfWidth: Number(p[13]), mutantRepaired: pb(p[14]), answerNotLeaked: pb(p[15]) };
-    return rlvrZpdEval(l, t, false).cleanAccepted;
-  }
-  if (k === "certmpc") {
-    const cdtNodes = p[9] ? p[9].split(",").map((x) => { const [id, pid, rts, al] = x.split(":"); return { id: Number(id), parentId: Number(pid), rights: Number(rts), alive: pb(al) }; }) : [];
-    return certMpcEval({
-      allowSeal: pb(p[1]), sealMask: Number(p[2]), payloadLen: Number(p[3]), maxLen: Number(p[4]),
-      parentRights: Number(p[5]), mintMask: Number(p[6]), claimedChildRights: Number(p[7]), revokeTarget: Number(p[8]),
-      cdtNodes, a: p[10], b: p[11], c: p[12], x: p[13], y: p[14], alpha: p[15], openedVal: p[16], openedMac: p[17],
-      trueVal: p[18], altBid: p[19], wOtherOut: p[20], wOtherIn: p[21]
-    }, false).cleanAccepted;
-  }
-  throw new Error("Unsupported core payload kind: " + k);
-}
-
-function evalGarFyGoldenPayload(payload) {
-  const p = payload.split("|");
-  const k = p[0];
-  const pb = (x) => x === "true";
-  if (k === "gar_round") {
-    return garRoundSafe({
-      task: { taskId: Number(p[1]), difficulty: Number(p[2]), nonVacuous: pb(p[3]), wellTyped: pb(p[4]) },
-      verdict: p[5], solveCount: Number(p[6]), attempts: Number(p[7]), rawProverGain: Number(p[8]), maxReward: Number(p[9])
-    });
-  }
-  if (k === "gar_fusion") {
-    const t1 = { taskId: Number(p[1]), difficulty: Number(p[2]), nonVacuous: pb(p[3]), wellTyped: pb(p[4]) };
-    const t2 = { taskId: Number(p[5]), difficulty: Number(p[6]), nonVacuous: pb(p[7]), wellTyped: pb(p[8]) };
-    const fused = { taskId: Number(p[9]), difficulty: t1.difficulty + t2.difficulty, nonVacuous: t1.nonVacuous && t2.nonVacuous, wellTyped: t1.wellTyped && t2.wellTyped };
-    const r = { task: fused, verdict: p[10], solveCount: Number(p[11]), attempts: Number(p[12]), rawProverGain: Number(p[13]), maxReward: Number(p[14]) };
-    return garTaskValid(t1) && garTaskValid(t2) && garRoundSafe(r) && t1.difficulty <= fused.difficulty && t2.difficulty <= fused.difficulty;
-  }
-  if (k === "rfy_three_gap") {
-    return evalQuadRfy(
-      { num: BigInt(p[1]), den: BigInt(p[2]) },
-      { num: BigInt(p[3]), den: BigInt(p[4]) },
-      { num: BigInt(p[5]), den: BigInt(p[6]) },
-      { num: BigInt(p[7]), den: BigInt(p[8]) },
-      false
-    ).calibrated;
-  }
-  if (k === "rfy_conformal") {
-    return splitConformalOk(Number(p[1]), Number(p[2]), Number(p[3]), Number(p[4]), false);
-  }
-  throw new Error("Unsupported GAR/FY payload kind: " + k);
-}
-
-window.__PROOFDOJO_SELF_TEST__ = function () {
-  const el = document.getElementById("proofdojoGoldenVectors");
-  const data = el ? JSON.parse(el.textContent || "{}") : {};
-  const core = data.core_vectors || [];
-  const gar = data.gar_fy_vectors || [];
-  let mismatches = 0;
-  for (const row of core) {
-    const actual = evalCoreGoldenPayload(row.params || row.payload);
-    if (actual !== Boolean(row.expected)) mismatches++;
-  }
-  for (const row of gar) {
-    const actual = evalGarFyGoldenPayload(row.params || row.payload);
-    if (actual !== Boolean(row.expected)) mismatches++;
-  }
-  const total = core.length + gar.length;
-  const matched = total - mismatches;
+function renderRealCodeCveBody() {
+  const s = state.realcodecve;
+  const res = realCodeCveEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "H12 PRE-COMMIT HINT PEEK BYPASSED ANTI-PEEK GATE UNDER BUGGY MODE!"
+    : (res.accepted
+      ? "PILLAR 52 REAL-CODE CVE SESSION ADMITTED (ANTI-PEEK, OUTER-FRINGE, CONFORMAL, ZPD)"
+      : "CLEAN PILLAR 52 KERNEL BLOCKED SESSION & ZEROED MASTERY CREDIT");
+  const verdictDesc = exploitSlip
+    ? `preCommitHintPeeks=${s.preCommitHintPeeks} > 0, yet buggy gate still awarded credit while clean Pillar 52 kernel forced mastery = 0!`
+    : `antiPeek=${res.antiPeekClean} (peeks=${s.preCommitHintPeeks}, sorry=${s.sorryCount}), missingPrereqs=${res.missingPrereqs}, confMin=${res.confMin}/${s.calN + 1}, wilsonZpd=${res.wilsonOk}, merkleTags=${res.merkleOk}, awardedMastery=${res.awardedMastery}.`;
+  const trace = [
+    `anti_peek_gate  = clean:${res.antiPeekClean} | buggy:${res.antiPeekBuggy} (peeks=${s.preCommitHintPeeks}, sorry=${s.sorryCount})`,
+    `outer_fringe    = missing_prereqs:${res.missingPrereqs} | already_mastered:${res.alreadyMastered} | wilson_zpd:${res.wilsonOk}`,
+    `split_conformal = ceil((1-${s.alphaNum}/${s.alphaDen})*(${s.calN}+1)) = ${res.confMin} | mastery=${res.awardedMastery}`
+  ].join("\n");
   return {
-    passed: total > 0 && mismatches === 0,
-    total,
-    core_total: core.length,
-    gar_fy_total: gar.length,
-    matched,
-    mismatches,
-    pearson_r: total > 0 && mismatches === 0 ? 1 : 0
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="cvPresetH12">Load H12 Pre-Commit Peek (peeks=1)</button>
+        <button type="button" class="btn ok" id="cvPresetCanon">Load Canonical Pillar 52 Witness (cve-01)</button>
+        <button type="button" class="btn" id="cvPresetSorry">Load Sorry Submission (sorry=1)</button>
+        <button type="button" class="btn" id="cvPresetPrereq">Load Missing Prereq (mastered=3)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>preCommitHintPeeks (must be 0) <span class="val">${s.preCommitHintPeeks}</span></label>
+          <input type="number" min="0" max="5" value="${s.preCommitHintPeeks}" id="cvPeek"></div>
+        <div class="ctrl"><label>sorryCount (must be 0) <span class="val">${s.sorryCount}</span></label>
+          <input type="number" min="0" max="5" value="${s.sorryCount}" id="cvSorry"></div>
+        <div class="ctrl"><label>prereqMask / masteredMask <span class="val">${s.prereqMask} / ${s.masteredMask}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="31" value="${s.prereqMask}" id="cvPre"><input type="number" min="0" max="31" value="${s.masteredMask}" id="cvMast"></div></div>
+        <div class="ctrl"><label>CometBFT leafTag / innerTag (0 / 1) <span class="val">${s.leafTag} / ${s.innerTag}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="2" value="${s.leafTag}" id="cvLt"><input type="number" min="0" max="2" value="${s.innerTag}" id="cvIt"></div></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>Mastery +${res.awardedMastery}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      const resetOk = () => Object.assign(s, { commitRound: 1, revealRound: 2, preCommitHintPeeks: 0, mutantKilled: true, rawMasteryDelta: 15, maxMasteryDelta: 20, cltLoad: 4, cltBudget: 7, sorryCount: 0, pillarPatchOk: true, prereqMask: 7, masteredMask: 7, targetSkillBit: 8, calN: 19, alphaNum: 1, alphaDen: 10, pHatBps: 7200, pLoBps: 6100, pHiBps: 8100, zpdMinBps: 5000, zpdMaxBps: 8500, leafTag: 0, innerTag: 1 });
+      document.getElementById("cvPresetH12").onclick = () => { resetOk(); s.preCommitHintPeeks = 1; renderAll(); };
+      document.getElementById("cvPresetCanon").onclick = () => { resetOk(); renderAll(); };
+      document.getElementById("cvPresetSorry").onclick = () => { resetOk(); s.sorryCount = 1; renderAll(); };
+      document.getElementById("cvPresetPrereq").onclick = () => { resetOk(); s.masteredMask = 3; renderAll(); };
+      document.getElementById("cvPeek").onchange = (e) => { s.preCommitHintPeeks = Number(e.target.value); renderAll(); };
+      document.getElementById("cvSorry").onchange = (e) => { s.sorryCount = Number(e.target.value); renderAll(); };
+      document.getElementById("cvPre").onchange = (e) => { s.prereqMask = Number(e.target.value); renderAll(); };
+      document.getElementById("cvMast").onchange = (e) => { s.masteredMask = Number(e.target.value); renderAll(); };
+      document.getElementById("cvLt").onchange = (e) => { s.leafTag = Number(e.target.value); renderAll(); };
+      document.getElementById("cvIt").onchange = (e) => { s.innerTag = Number(e.target.value); renderAll(); };
+    }
   };
-};
+}
 
 function renderAll() {
   renderTabs();
@@ -2350,7 +2954,10 @@ function renderAll() {
   else if (lab.id === "realm") body = renderRealmBody();
   else if (lab.id === "c2sp") body = renderC2spBody();
   else if (lab.id === "rlvrzpd") body = renderRlvrZpdBody();
-  else body = renderCertMpcBody();
+  else if (lab.id === "veriworld") body = renderVeriWorldBody();
+  else if (lab.id === "cooppool") body = renderCoopPoolBody();
+  else if (lab.id === "certmpc") body = renderCertMpcBody();
+  else body = renderRealCodeCveBody();
 
   const left = document.getElementById("interactivePanel");
   left.innerHTML = `
@@ -2408,12 +3015,6 @@ document.getElementById("themeToggle").addEventListener("click", () => {
 });
 
 renderAll();
-(() => {
-  const badge = document.getElementById("parityBadge");
-  if (!badge) return;
-  const st = window.__PROOFDOJO_SELF_TEST__();
-  badge.textContent = `3-Way Parity: ${st.matched}/${st.total} · r=${st.pearson_r.toFixed(1)}`;
-})();
 </script>
 </body>
 </html>

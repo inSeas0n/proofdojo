@@ -1,6 +1,6 @@
 /-
   ProofDojo.BugInjection.All — Constructive BugCert Disproofs & Non-Vacuity Separations
-  Consumes vendored `ConstellationCore.BugCert` (v2.4.0, strictly zero-axiom `[]`).
+  Consumes vendored `ConstellationCore.BugCert` & `ConstellationCore.VeriWorldControl` (v4.0.0, strictly zero-axiom `[]`).
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo.Labs.OsLandlockLab
@@ -11,11 +11,18 @@ import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.Labs.OsRealmWasiLab
 import ProofDojo.Labs.DecentC2spPeerDasLab
 import ProofDojo.Labs.LearningRlvrZpdLab
+import ProofDojo.Labs.VeriWorldControlLab
+import ProofDojo.Labs.DecentCoopProofPoolLab
 import ProofDojo.Labs.CertMpcCdtLab
+import ProofDojo.Labs.RealCodeCvePedagogyLab
 
 namespace ProofDojo.BugInjection
 
 open ConstellationCore.BugCert
+open ConstellationCore.VeriWorldControl
+open ConstellationCore.CoopPoolReciprocity
+open ConstellationCore.CertKernelMPC
+open ConstellationCore.RealCodeCvePedagogy
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
@@ -24,7 +31,10 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.VeriWorldControl
+open ProofDojo.Labs.DecentCoopProofPool
 open ProofDojo.Labs.CertMpcCdt
+open ProofDojo.Labs.RealCodeCve
 
 /-! ### H1 (OS — Landlock): Bitwise OR Bug Escalates Read-Only Sandbox to Write Access -/
 
@@ -307,70 +317,147 @@ theorem h8_rlvr_nonvacuous :
     (rlvrZpdRejectsExploit buggyRlvrZpdAdmit)
     h8Witness h8_rlvr_clean_rejects h8_rlvr_buggy_accepts_exploit
 
-/-! ### H9 (OS — Lab 10 seL4 CDT + memfd_seal): Missing `0xF` Seal Check Admits Writable Code-Page -/
+/-! ### H9 (Lab 10 — VeriWorldControl 6-Pillar Synthesis): Incomplete ML-KEM Chunks Bypass PQ-PCS -/
 
-/-- Buggy Lab 10 OS gate skips `memfdSealsComplete` (`0xF`), admitting writable unsealed pages. -/
-def buggyCertMpcOsAdmit (s : CertMpcCdtState) : Bool :=
-  s.allowSeal && Nat.ble 1 s.payloadLen && Nat.ble s.payloadLen s.maxLen &&
-  Nat.beq s.claimedChildRights (cdtMintRights s.parentRights s.mintMask) &&
-  rightsSubset s.claimedChildRights s.parentRights &&
-  cdtNoDanglingAliases (cdtRevoke s.cdtNodes s.revokeTarget) s.revokeTarget &&
-  certMpcCryptoAdmit s && certMpcVcgAdmit s
+structure VwcPqPcsCase where
+  state : PqPcsState
+  msgEpoch : Nat
 
-/-- Exploit witness: `sealMask = 7` (missing `F_SEAL_WRITE = 8`), leaving code page writable! -/
-def h9Witness : CertMpcCdtState :=
-  { validCertMpcCdtState with sealMask := 7 }
+/-- Exploit witness: quantum-compromised PQ-PCS ratchet with only 2 of 4 ML-KEM chunks received. -/
+def h9Witness : VwcPqPcsCase :=
+  ⟨{ canonicalBundle.crypto with chunksReceived := 2, chunksTotal := 4 }, 8⟩
 
-def certMpcRejectsExploit (gate : CertMpcCdtState → Bool) (s : CertMpcCdtState) : Bool :=
-  !(gate s)
+def vwcPqPcsRejectsExploit (gate : PqPcsState → Nat → Bool) (c : VwcPqPcsCase) : Bool :=
+  !(gate c.state c.msgEpoch)
 
-theorem h9_cert_mpc_os_clean_rejects :
-    certMpcRejectsExploit certMpcCdtAdmit h9Witness = true := rfl
+theorem h9_vwc_clean_rejects :
+    vwcPqPcsRejectsExploit pqPcsTransitionAdmit h9Witness = true := rfl
 
-theorem h9_cert_mpc_os_buggy_accepts_exploit :
-    certMpcRejectsExploit buggyCertMpcOsAdmit h9Witness = false := rfl
+theorem h9_vwc_buggy_accepts_exploit :
+    vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks h9Witness = false := rfl
 
-theorem h9_cert_mpc_os_disproof :
-    ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcOsAdmit s = true) :=
-  disproof_forall_bool (certMpcRejectsExploit buggyCertMpcOsAdmit)
-    h9Witness h9_cert_mpc_os_buggy_accepts_exploit
+theorem h9_vwc_disproof :
+    ¬ (∀ c : VwcPqPcsCase, vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks c = true) :=
+  disproof_forall_bool (vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks)
+    h9Witness h9_vwc_buggy_accepts_exploit
 
-theorem h9_cert_mpc_os_nonvacuous :
-    certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcOsAdmit :=
+theorem h9_vwc_nonvacuous :
+    vwcPqPcsRejectsExploit pqPcsTransitionAdmit ≠
+    vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks :=
   clean_ne_buggy_of_bool_witness
-    (certMpcRejectsExploit certMpcCdtAdmit)
-    (certMpcRejectsExploit buggyCertMpcOsAdmit)
-    h9Witness h9_cert_mpc_os_clean_rejects h9_cert_mpc_os_buggy_accepts_exploit
+    (vwcPqPcsRejectsExploit pqPcsTransitionAdmit)
+    (vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks)
+    h9Witness h9_vwc_clean_rejects h9_vwc_buggy_accepts_exploit
 
-/-! ### H10 (Crypto x Decentralized — Lab 10 SPDZ MAC + VCG): Dropped Global-MAC Check Admits Forgery -/
+/-! ### H10 (Lab 11 — DecentCoopProofPool): Ceiling-Rounding Sybil Credit Amplification -/
 
-/-- Buggy Lab 10 Crypto/VCG gate drops `spdzMacCheck`, admitting forged SPDZ openings over `F_{M_61}`. -/
-def buggyCertMpcSpdzVcgAdmit (s : CertMpcCdtState) : Bool :=
-  certMpcOsAdmit s &&
-  Nat.beq (s.c % M61) ((s.a * s.b) % M61) &&
-  Nat.beq (beaverEvalMod M61 s.a s.b s.c s.x s.y) ((s.x * s.y) % M61) &&
-  certMpcVcgAdmit s
+structure CoopSybilCase where
+  rewardPool : Nat
+  denom : Nat
+  weights : List Nat
 
-/-- Exploit witness: valid OS + Beaver triple + VCG, yet SPDZ global MAC is forged (`+1 mod M61`)! -/
-def h10Witness : CertMpcCdtState :=
-  { validCertMpcCdtState with openedMac := (validCertMpcCdtState.openedMac + 1) % M61 }
+/-- Buggy Sybil allocator uses ceiling division `(r * w + d - 1) / d`, letting split identities mint > single identity. -/
+def buggySybilSplitCredit (r d : Nat) (ws : List Nat) : Nat :=
+  ws.foldl (fun acc w => acc + (r * w + d - 1) / d) 0
 
-theorem h10_cert_mpc_spdz_clean_rejects :
-    certMpcRejectsExploit certMpcCdtAdmit h10Witness = true := rfl
+/-- Exploit witness: splitting weight 2 into `[1, 1]` under `r = 5, d = 2` mints `3 + 3 = 6 > 5`. -/
+def h10Witness : CoopSybilCase :=
+  ⟨5, 2, [1, 1]⟩
 
-theorem h10_cert_mpc_spdz_buggy_accepts_exploit :
-    certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit h10Witness = false := rfl
+def coopSybilNoAmplifyCheck (alloc : Nat → Nat → List Nat → Nat) (c : CoopSybilCase) : Bool :=
+  Nat.ble (alloc c.rewardPool c.denom c.weights) ((c.rewardPool * sumWeights c.weights) / c.denom)
 
-theorem h10_cert_mpc_spdz_disproof :
-    ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit s = true) :=
-  disproof_forall_bool (certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit)
-    h10Witness h10_cert_mpc_spdz_buggy_accepts_exploit
+theorem h10_coop_sybil_clean_holds :
+    coopSybilNoAmplifyCheck sybilSplitCredit h10Witness = true := rfl
 
-theorem h10_cert_mpc_spdz_nonvacuous :
-    certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit :=
+theorem h10_coop_sybil_buggy_amplifies :
+    coopSybilNoAmplifyCheck buggySybilSplitCredit h10Witness = false := rfl
+
+theorem h10_coop_sybil_disproof :
+    ¬ (∀ c : CoopSybilCase, coopSybilNoAmplifyCheck buggySybilSplitCredit c = true) :=
+  disproof_forall_bool (coopSybilNoAmplifyCheck buggySybilSplitCredit)
+    h10Witness h10_coop_sybil_buggy_amplifies
+
+theorem h10_coop_sybil_nonvacuous :
+    coopSybilNoAmplifyCheck sybilSplitCredit ≠ coopSybilNoAmplifyCheck buggySybilSplitCredit :=
   clean_ne_buggy_of_bool_witness
-    (certMpcRejectsExploit certMpcCdtAdmit)
-    (certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit)
-    h10Witness h10_cert_mpc_spdz_clean_rejects h10_cert_mpc_spdz_buggy_accepts_exploit
+    (coopSybilNoAmplifyCheck sybilSplitCredit)
+    (coopSybilNoAmplifyCheck buggySybilSplitCredit)
+    h10Witness h10_coop_sybil_clean_holds h10_coop_sybil_buggy_amplifies
+
+/-! ### H11 (Lab 12 — CertMpcCdt): Unsealed memfd Code Page Bypassing 0xF Immutability -/
+
+structure MemfdSealCase where
+  allowSeal : Bool
+  sealMask : Nat
+  payloadLen : Nat
+  maxLen : Nat
+
+/-- Buggy memfd admission skips `memfdSealsComplete` (`0xF`), allowing writable code pages. -/
+def buggyMemfdCodePageAdmit (allowSeal : Bool) (_sealMask payloadLen maxLen : Nat) : Bool :=
+  allowSeal && decide (0 < payloadLen) && decide (payloadLen ≤ maxLen)
+
+/-- Exploit witness: `sealMask = 7` (missing `F_SEAL_WRITE = 8`) with valid `allowSeal` and payload bounds. -/
+def h11Witness : MemfdSealCase :=
+  ⟨true, 7, 4096, 65536⟩
+
+def memfdRejectsUnsealedExploit (gate : Bool → Nat → Nat → Nat → Bool) (c : MemfdSealCase) : Bool :=
+  !(gate c.allowSeal c.sealMask c.payloadLen c.maxLen)
+
+theorem h11_cert_mpc_clean_rejects :
+    memfdRejectsUnsealedExploit memfdCodePageAdmit h11Witness = true := rfl
+
+theorem h11_cert_mpc_buggy_accepts_exploit :
+    memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit h11Witness = false := rfl
+
+theorem h11_cert_mpc_disproof :
+    ¬ (∀ c : MemfdSealCase, memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit c = true) :=
+  disproof_forall_bool (memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit)
+    h11Witness h11_cert_mpc_buggy_accepts_exploit
+
+theorem h11_cert_mpc_nonvacuous :
+    memfdRejectsUnsealedExploit memfdCodePageAdmit ≠
+    memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit :=
+  clean_ne_buggy_of_bool_witness
+    (memfdRejectsUnsealedExploit memfdCodePageAdmit)
+    (memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit)
+    h11Witness h11_cert_mpc_clean_rejects h11_cert_mpc_buggy_accepts_exploit
+
+/-! ### H12 (Lab 13 — RealCodeCve): Pre-Commit Hint Peek Bypasses Anti-Peek Gate -/
+
+/-- Buggy anti-peek gate omits the `preCommitHintPeeks == 0` check, awarding credit after hint peeks. -/
+def buggyCveAntiPeekAllowPeek (a : CveDrillAttempt) : Bool :=
+  Nat.blt a.commitReveal.commitRound a.commitReveal.revealRound &&
+  Nat.beq a.commitReveal.attemptCommitDigest a.commitReveal.expectedCommitDigest &&
+  Nat.ble a.commitReveal.cltLoad a.commitReveal.cltBudget &&
+  Nat.beq a.sorryCount 0 &&
+  Nat.beq a.bugClassCode a.expectedBugClassCode &&
+  a.pillarPatchOk
+
+/-- Exploit witness: canonical Lab 13 attempt mutated with `preCommitHintPeeks := 1`. -/
+def h12Witness : CveDrillAttempt :=
+  { canonicalLab10Attempt with
+    commitReveal := { canonicalLab10CommitReveal with preCommitHintPeeks := 1 } }
+
+def cvePeekRejectsExploit (gate : CveDrillAttempt → Bool) (a : CveDrillAttempt) : Bool :=
+  !(gate a)
+
+theorem h12_cve_peek_clean_rejects :
+    cvePeekRejectsExploit cveAntiPeekOk h12Witness = true := rfl
+
+theorem h12_cve_peek_buggy_accepts_exploit :
+    cvePeekRejectsExploit buggyCveAntiPeekAllowPeek h12Witness = false := rfl
+
+theorem h12_cve_peek_disproof :
+    ¬ (∀ a : CveDrillAttempt, cvePeekRejectsExploit buggyCveAntiPeekAllowPeek a = true) :=
+  disproof_forall_bool (cvePeekRejectsExploit buggyCveAntiPeekAllowPeek)
+    h12Witness h12_cve_peek_buggy_accepts_exploit
+
+theorem h12_cve_peek_nonvacuous :
+    cvePeekRejectsExploit cveAntiPeekOk ≠ cvePeekRejectsExploit buggyCveAntiPeekAllowPeek :=
+  clean_ne_buggy_of_bool_witness
+    (cvePeekRejectsExploit cveAntiPeekOk)
+    (cvePeekRejectsExploit buggyCveAntiPeekAllowPeek)
+    h12Witness h12_cve_peek_clean_rejects h12_cve_peek_buggy_accepts_exploit
 
 end ProofDojo.BugInjection

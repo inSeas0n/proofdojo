@@ -118,38 +118,82 @@ import ProofDojo
 #print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_out_of_zpd_hard
 #print axioms ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound
 
--- Lab 10 (Wave 92 CertKernelMPC): seL4 CDT + memfd_seal 0xF + F_{M_61} SPDZ + FormalEcon VCG (29 theorems)
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtMint_non_amplifying
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtMint_transitive_non_amplifying
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtRevoke_preserves_length
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtRevoke_zero_dangling
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_write
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_resize
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_reseal
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_implies_immutable
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_rejects_unsealed
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_sound
-#print axioms ProofDojo.Labs.CertMpcCdt.m61_eq_pow61_sub1
-#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_mod_sound
-#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_nonzero
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_m61_forgery_nonzero
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_sound
-#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic
-#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir
-#print axioms ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_sound
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_sound
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_unsealed
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_no_allow_seal
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_rejects_forged_mac
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_rejects_inverted_ext
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_unsealed
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_forged_mac
+-- Lab 10 (All 6 Mission Pillars × Kernel #6): VeriWorldControl Synthesis (12 theorems)
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_os_cap_attenuation_and_exhaustion_halt
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_os_safe_admit_sound
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_heals_quantum_compromise
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_rejects_incomplete_or_replay
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_quorum_and_compression
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_rejects_dup_or_equivocation
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_learning_cls_rsi_dual_mdl_and_anchor
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_teaching_world_model_zpd_no_leak
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_oss_c3a_reproducible_zero_sorry
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_master_sound
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_trusted_closure_kernel6_composition
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_non_separable_and_canonical
 
--- BugInjection H1-H10 Disproofs & Non-Vacuity Separations (40 theorems)
+-- Lab 11: Decentralized Cooperative Proof-Pool Reciprocity (Engram Seed 1, 16 theorems)
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_solo_dominance_breakeven_bridge
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_beats_solo_iff_bridge
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_single_worker_never_dominates
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_exact_breakeven_killed
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_two_way_invariance
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_nway_invariance
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_pool_conservation
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_credit_deterministic_sound
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_receipt
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_k7
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unverified_zero_credit
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unclean_axioms_zero_credit
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_six_pillar_super_convergence_bridge
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_os_host_write_bridge
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_unverified_receipt_bridge
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_k7_or_k6_bridge
+
+-- Lab 12: CertKernelMPC OS seL4 CDT + memfd_seal + F_{M_61} SPDZ + VCG Escrow (18 theorems)
+#print axioms ProofDojo.Labs.CertMpcCdt.cdt_mint_non_amplifying_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.cdt_revoke_zero_dangling_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.memfd_seal_immutable_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.memfd_seal_rejects_unsealed_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.retype_split_disjoint_and_conserving_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.m61_lucas_primality_cert_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_privacy_bijection_m61_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.hybrid_combiner_requires_both_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.escrow_unique_honest_equilibrium_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.certkernel_mpc_learning_teaching_oss_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.certkernel_mpc_six_pillar_sound_bridge
+#print axioms ProofDojo.Labs.CertMpcCdt.certkernel_mpc_fail_closed_disproofs_bridge
+
+-- Lab 13: Real-Code CVE Pedagogy Pillar 52 Anti-Peek + Outer-Fringe + 5 Real-Code Pillars (21 theorems)
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_commit_before_reveal_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_hint_peek_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_sorry_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_wrong_bug_class_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.cve_mastery_zero_without_mutant_kill_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.cve_mastery_bounded_by_cap_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.conformal_ceil_coverage_ge_target_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.outer_fringe_schedule_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_missing_prereq_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_already_mastered_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.ioUring_cheri_admit_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.ioUring_cheri_rejects_bad_tag_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.openMls_treekem_admit_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.openMls_treekem_rejects_zombie_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.cometBft_quorum_merkle_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.fsrs_retrievability_mono_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.tuf_snapshot_pin_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.tuf_snapshot_rejects_rollback_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.realCodeCveLab_full_admit_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.realCodeCve_trusted_release_sound_bridge
+#print axioms ProofDojo.Labs.RealCodeCve.nonvac_lab13_real_code_cve_session_bridge
+
+-- BugInjection H1-H12 Disproofs & Non-Vacuity Separations (48 theorems)
 #print axioms ProofDojo.BugInjection.h1_landlock_clean_safe
 #print axioms ProofDojo.BugInjection.h1_landlock_buggy_escalates
 #print axioms ProofDojo.BugInjection.h1_landlock_disproof
@@ -182,16 +226,24 @@ import ProofDojo
 #print axioms ProofDojo.BugInjection.h8_rlvr_buggy_accepts_exploit
 #print axioms ProofDojo.BugInjection.h8_rlvr_disproof
 #print axioms ProofDojo.BugInjection.h8_rlvr_nonvacuous
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_clean_rejects
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_buggy_accepts_exploit
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_disproof
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_nonvacuous
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_clean_rejects
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_buggy_accepts_exploit
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_disproof
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_nonvacuous
+#print axioms ProofDojo.BugInjection.h9_vwc_clean_rejects
+#print axioms ProofDojo.BugInjection.h9_vwc_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h9_vwc_disproof
+#print axioms ProofDojo.BugInjection.h9_vwc_nonvacuous
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_clean_holds
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_buggy_amplifies
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_disproof
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_nonvacuous
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_clean_rejects
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_disproof
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_nonvacuous
+#print axioms ProofDojo.BugInjection.h12_cve_peek_clean_rejects
+#print axioms ProofDojo.BugInjection.h12_cve_peek_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h12_cve_peek_disproof
+#print axioms ProofDojo.BugInjection.h12_cve_peek_nonvacuous
 
--- Constructive Non-Vacuity Inhabitants (ESC-05 cure, 12 theorems)
+-- Constructive Non-Vacuity Inhabitants (ESC-05 cure, 15 theorems)
 #print axioms ProofDojo.NonVacuity.nonvac_pedagogy_mastery
 #print axioms ProofDojo.NonVacuity.nonvac_pedagogy_zpd_ready
 #print axioms ProofDojo.NonVacuity.nonvac_os_landlock_transition
@@ -202,5 +254,8 @@ import ProofDojo
 #print axioms ProofDojo.NonVacuity.nonvac_os_realm_wasi
 #print axioms ProofDojo.NonVacuity.nonvac_decent_c2sp_peerdas
 #print axioms ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd
+#print axioms ProofDojo.NonVacuity.nonvac_veriworld_control
+#print axioms ProofDojo.NonVacuity.nonvac_decent_coop_proof_pool
 #print axioms ProofDojo.NonVacuity.nonvac_cert_mpc_cdt
+#print axioms ProofDojo.NonVacuity.nonvac_real_code_cve_pedagogy
 #print axioms ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all

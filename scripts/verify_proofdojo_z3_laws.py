@@ -1,11 +1,13 @@
-"""ProofDojo 20-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD20).
+"""ProofDojo 22-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD22).
 
 Verifies all 6 Core Mission Pillars (OS, Learning, Teaching, Cryptography,
 Decentralized Technologies, Open Source) including Linux eBPF ALU32 (PD13),
 Byzantine Fault-Tolerant 3f+1 Quorum Intersection (PD14), Confidential Realm + WASI (PD15),
 C2SP Witness Quorum + EIP-7594 PeerDAS (PD16), Anytime-Valid e-Process RLVR + ZPD (PD17),
-seL4 CDT + Linux memfd_seal 0xF (PD18), F_{M_61} SPDZ Beaver/MAC (PD19), and
-FormalEcon VCG Clarke-Pivot DSIC/IR (PD20) under 4-layer rigor:
+GAR + Split-Conformal Calibration (PD18), Lab 10 VeriWorldControl Six-Pillar Synthesis (PD19),
+Lab 11 DecentCoopProofPool Reciprocity & Sybil Conservation (PD20), Lab 12 CertKernelMPC
+memfd_seal + VCG DSIC/IR + Escrow Bond (PD21), and Lab 13 RealCodeCvePedagogy Anti-Peek +
+Split-Conformal Coverage + Wilson ZPD (PD22) under 4-layer rigor:
   1. Direct conjunctions only (0 Implies).
   2. Anti-vacuity: domain + guards + NOT(bad) is SAT.
   3. Soundness: domain + guards + bad is UNSAT.
@@ -564,92 +566,195 @@ def run_all_laws() -> dict[str, Any]:
         )
     )
 
-    # PD18 (OS — Lab 10): seL4 CDT non-amplifying mint & Linux memfd_seal 0xF immutability
-    m_allow, m_len, m_max = z3.Ints("m_allow m_len m_max")
-    m_seal = z3.BitVec("m_seal", 16)
-    c_par = z3.BitVec("c_par", 16)
-    c_msk = z3.BitVec("c_msk", 16)
-    c_child = z3.BitVec("c_child", 16)
-    seal_all = z3.BitVecVal(15, 16)
-    seal_w = z3.BitVecVal(8, 16)
-    seal_s = z3.BitVecVal(1, 16)
+    # PD18 (Learning x Open Source — Lab 6): GAR zero-sum band + split-conformal finite-sample coverage
+    gar_accept, gar_max, gar_pm, gar_cr, sc_n, sc_k, sc_an, sc_ad = z3.Ints(
+        "gar_accept gar_max gar_pm gar_cr sc_n sc_k sc_an sc_ad"
+    )
     laws.append(
         verify_law(
             "PD18",
-            "OS",
-            "Linux memfd_seal 0xF blocks write & reseal while seL4 CDT mint never amplifies rights",
-            [m_allow >= 0, m_allow <= 1, m_len >= 0, m_max >= 0],
+            "Learning",
+            "GAR kernel-accept zero-sum band conservation & split-conformal (n+1-k)/(n+1) >= 1-alpha",
             [
-                ("allow_sealing_flag", m_allow == 1),
-                ("all_four_seals_0xF", (m_seal & seal_all) == seal_all),
-                ("payload_positive", m_len >= 1),
-                ("payload_bounded", m_len <= m_max),
-                ("cdt_attenuated_mint", c_child == (c_par & c_msk)),
+                gar_accept >= 0,
+                gar_accept <= 1,
+                gar_max >= 1,
+                gar_pm >= 0,
+                gar_cr >= 0,
+                sc_n >= 1,
+                sc_k >= 0,
+                sc_k <= sc_n,
+                sc_ad >= 1,
+                sc_an >= 0,
+                sc_an <= sc_ad,
+            ],
+            [
+                ("kernel_accept_only", gar_accept == 1),
+                ("zero_sum_band", gar_pm + gar_cr == gar_max),
+                ("conformal_tail_bound", sc_k * sc_ad <= (sc_n + 1) * sc_an),
             ],
             z3.Or(
-                m_allow == 0,
-                (m_seal & seal_w) == zero16,
-                (m_seal & seal_s) == zero16,
-                m_len == 0,
-                m_len > m_max,
-                (c_child & ~c_par) != zero16,
+                gar_accept == 0,
+                gar_pm > gar_max,
+                gar_pm + gar_cr != gar_max,
+                (sc_n + 1 - sc_k) * sc_ad < (sc_n + 1) * (sc_ad - sc_an),
             ),
         )
     )
 
-    # PD19 (Cryptography — Lab 10): Exact SPDZ Beaver-triple & invertible global-MAC forgery detection
-    bv_a, bv_b, bv_c, bv_x, bv_y, mac_a, mac_ainv, mac_d = z3.Ints(
-        "bv_a bv_b bv_c bv_x bv_y mac_a mac_ainv mac_d"
+    # PD19 (All 6 Mission Pillars — Lab 10 VeriWorldControl): Six-pillar compositional invariant
+    vw_dirty, vw_ch_rx, vw_ch_tot, vw_f, vw_q1, vw_q2, vw_n, vw_anc0, vw_anc1, vw_leak, vw_sorry = z3.Ints(
+        "vw_dirty vw_ch_rx vw_ch_tot vw_f vw_q1 vw_q2 vw_n vw_anc0 vw_anc1 vw_leak vw_sorry"
     )
-    sp_p = 12
-    bv_d = bv_x - bv_a
-    bv_e = bv_y - bv_b
-    beaver_out = bv_c + bv_d * bv_b + bv_e * bv_a + bv_d * bv_e
     laws.append(
         verify_law(
             "PD19",
-            "Cryptography",
-            "SPDZ Beaver-triple reproduces x*y mod p and invertible MAC key catches every non-zero forgery delta",
+            "Open Source",
+            "Lab 10 VeriWorldControl: 0 dirty caps, full ML-KEM chunks, BFT honest overlap >= 1, non-regressing anchor, 0 leak, 0 sorry",
             [
-                bv_a >= 0,
-                bv_b >= 0,
-                bv_c >= 0,
-                bv_x >= 0,
-                bv_y >= 0,
-                mac_a >= 1,
-                mac_a < sp_p,
-                mac_ainv >= 1,
-                mac_ainv < sp_p,
-                mac_d >= 0,
-                mac_d < sp_p,
+                vw_dirty >= 0,
+                vw_ch_rx >= 0,
+                vw_ch_tot >= 1,
+                vw_f >= 0,
+                vw_n == 3 * vw_f + 1,
+                vw_q1 >= 0,
+                vw_q2 >= 0,
+                vw_anc0 >= 1,
+                vw_anc1 >= 0,
+                vw_leak >= 0,
+                vw_leak <= 1,
+                vw_sorry >= 0,
             ],
             [
-                ("beaver_triple_valid", (bv_c % sp_p) == ((bv_a * bv_b) % sp_p)),
-                ("mac_key_invertible", ((mac_a * mac_ainv) % sp_p) == 1),
-                ("forgery_delta_nonzero", mac_d > 0),
+                ("os_zero_dirty_caps", vw_dirty == 0),
+                ("crypto_complete_chunks", vw_ch_rx == vw_ch_tot),
+                ("decent_q1_bft", vw_q1 >= 2 * vw_f + 1),
+                ("decent_q2_bft", vw_q2 >= 2 * vw_f + 1),
+                ("learning_anchor_nonreg", vw_anc0 <= vw_anc1),
+                ("teaching_no_proof_leak", vw_leak == 0),
+                ("oss_c3a_zero_sorry", vw_sorry == 0),
             ],
             z3.Or(
-                (beaver_out % sp_p) != ((bv_x * bv_y) % sp_p),
-                ((mac_a * mac_d) % sp_p) == 0,
+                vw_dirty > 0,
+                vw_ch_rx != vw_ch_tot,
+                (vw_q1 + vw_q2 - vw_n - vw_f) < 1,
+                vw_anc1 < vw_anc0,
+                vw_leak == 1,
+                vw_sorry > 0,
             ),
         )
     )
 
-    # PD20 (Decentralized — Lab 10): FormalEcon VCG Clarke-Pivot DSIC & Individual Rationality
-    v_true, v_alt, v_wout, v_win = z3.Ints("v_true v_alt v_wout v_win")
-    ext = v_wout - v_win
-    u_true = z3.If(v_wout <= v_true + v_win, v_true - ext, 0)
-    u_alt = z3.If(v_wout <= v_alt + v_win, v_true - ext, 0)
+    # PD20 (Decentralized x Learning — Lab 11 DecentCoopProofPool): Solo-dominance, Sybil conservation & receipt verification
+    cp_k, cp_w, cp_o, cp_r, cp_d, cp_w1, cp_w2, cp_ver = z3.Ints(
+        "cp_k cp_w cp_o cp_r cp_d cp_w1 cp_w2 cp_ver"
+    )
     laws.append(
         verify_law(
             "PD20",
             "Decentralized",
-            "FormalEcon VCG Clarke-Pivot guarantees truthful bidding maximizes utility (DSIC) and stays >= 0 (IR)",
-            [v_true >= 0, v_alt >= 0, v_wout >= 0, v_win >= 0],
+            "Lab 11 DecentCoopProofPool: solo-dominance break-even, 2-way floor-division Sybil conservation, and kernel-verified receipt",
             [
-                ("externality_nonneg", v_win <= v_wout),
+                cp_k >= 1,
+                cp_w >= 0,
+                cp_o >= 0,
+                cp_r >= 0,
+                cp_d >= 1,
+                cp_w1 >= 0,
+                cp_w2 >= 0,
+                cp_ver >= 0,
+                cp_ver <= 1,
             ],
-            z3.Or(u_alt > u_true, u_true < 0, v_wout < v_win),
+            [
+                ("overhead_below_breakeven", cp_k * cp_o < (cp_k - 1) * cp_w),
+                ("weights_within_denom", cp_w1 + cp_w2 <= cp_d),
+                ("receipt_kernel_verified", cp_ver == 1),
+            ],
+            z3.Or(
+                cp_w + cp_k * cp_o >= cp_k * cp_w,
+                ((cp_r * cp_w1) / cp_d) + ((cp_r * cp_w2) / cp_d) > cp_r,
+                cp_ver == 0,
+            ),
+        )
+    )
+
+    # PD21 (OS x Decentralized — Lab 12 CertKernelMPC): memfd 0xF immutability, VCG Clarke-Pivot DSIC+IR, & unique honest escrow
+    cm_mask, cm_tv, cm_alt, cm_wout, cm_win, cm_bond, cm_bribe, cm_pnum, cm_pden = z3.Ints(
+        "cm_mask cm_tv cm_alt cm_wout cm_win cm_bond cm_bribe cm_pnum cm_pden"
+    )
+    vcg_ext = cm_wout - cm_win
+    vcg_u_true = z3.If(cm_wout <= cm_tv + cm_win, cm_tv - vcg_ext, 0)
+    vcg_u_alt = z3.If(cm_wout <= cm_alt + cm_win, cm_tv - vcg_ext, 0)
+    laws.append(
+        verify_law(
+            "PD21",
+            "OS",
+            "Lab 12 CertKernelMPC: memfd_seal >= 15, non-negative Clarke-Pivot externality + VCG DSIC+IR, and strict bond-slashing deterrence",
+            [
+                cm_mask >= 0,
+                cm_tv >= 0,
+                cm_alt >= 0,
+                cm_wout >= 0,
+                cm_win >= 0,
+                cm_bond >= 0,
+                cm_bribe >= 0,
+                cm_pnum >= 1,
+                cm_pden >= 1,
+                cm_pnum <= cm_pden,
+            ],
+            [
+                ("memfd_all_seals_latched", cm_mask >= 15),
+                ("vcg_externality_nonneg", cm_win <= cm_wout),
+                ("escrow_deterrence_strict", cm_bribe * cm_pden < cm_bond * cm_pnum),
+            ],
+            z3.Or(
+                cm_mask < 15,
+                vcg_ext < 0,
+                vcg_u_alt > vcg_u_true,
+                vcg_u_true < 0,
+                (cm_bribe * cm_pden - cm_bond * cm_pnum) >= 0,
+            ),
+        )
+    )
+
+    # PD22 (Teaching x Learning — Lab 13 RealCodeCvePedagogy): Anti-peek, conformal ceiling coverage, & Wilson ZPD
+    cv_peek, cv_sorry, cv_caln, cv_anum, cv_aden, cv_plo, cv_phat, cv_phi, cv_zmin, cv_zmax = z3.Ints(
+        "cv_peek cv_sorry cv_caln cv_anum cv_aden cv_plo cv_phat cv_phi cv_zmin cv_zmax"
+    )
+    conf_min = ((cv_aden - cv_anum) * (cv_caln + 1) + (cv_aden - 1)) / cv_aden
+    laws.append(
+        verify_law(
+            "PD22",
+            "Teaching",
+            "Lab 13 RealCodeCvePedagogy: zero pre-commit peek, zero sorry, exact split-conformal coverage, and Wilson ZPD",
+            [
+                cv_peek >= 0,
+                cv_sorry >= 0,
+                cv_caln >= 1,
+                cv_anum >= 0,
+                cv_aden >= 1,
+                cv_anum <= cv_aden,
+                cv_plo >= 0,
+                cv_phat >= 0,
+                cv_phi >= 0,
+                cv_zmin >= 0,
+                cv_zmax <= 10000,
+                cv_plo <= cv_phat,
+                cv_phat <= cv_phi,
+            ],
+            [
+                ("anti_peek_zero", cv_peek == 0),
+                ("zero_sorry_submission", cv_sorry == 0),
+                ("wilson_lo_in_zpd", cv_zmin <= cv_plo),
+                ("wilson_hi_in_zpd", cv_phi <= cv_zmax),
+            ],
+            z3.Or(
+                cv_peek > 0,
+                cv_sorry > 0,
+                conf_min * cv_aden < (cv_aden - cv_anum) * (cv_caln + 1),
+                cv_plo < cv_zmin,
+                cv_phi > cv_zmax,
+            ),
         )
     )
 

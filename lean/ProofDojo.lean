@@ -11,6 +11,9 @@ import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.Labs.OsRealmWasiLab
 import ProofDojo.Labs.DecentC2spPeerDasLab
 import ProofDojo.Labs.LearningRlvrZpdLab
+import ProofDojo.Labs.VeriWorldControlLab
+import ProofDojo.Labs.DecentCoopProofPoolLab
 import ProofDojo.Labs.CertMpcCdtLab
+import ProofDojo.Labs.RealCodeCvePedagogyLab
 import ProofDojo.BugInjection.All
 import ProofDojo.NonVacuity

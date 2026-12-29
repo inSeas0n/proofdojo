@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use ProofDojo v0.4.0 or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
+message: "If you use ProofDojo or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
 type: software
-title: "ProofDojo v0.4.0: Unified 10-Lab Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR & Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, CertKernelMPC)"
+title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (13 Unified Socratic Labs across All 6 Core Mission Pillars)"
 version: "0.4.0"
 date-released: "2026-12-29"
 license: "MIT"
@@ -21,25 +21,24 @@ keywords:
   - "RFC 9591 FROST"
   - "RFC 9420 MLS TreeKEM"
   - "Byzantine Fault Tolerance"
-  - "seL4 CDT"
-  - "SPDZ MPC"
-  - "VCG Clarke-Pivot"
   - "ConstellationCore"
   - "Palomar"
 abstract: >-
-  ProofDojo v0.4.0 is a Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound,
-  0 sorryAx, strictly <= {propext}), Z3, and C11 machine-verified 6-pillar Teaching & Learning
-  engine spanning OS, Learning, Teaching, Cryptography, Decentralized Technologies, and Open
-  Source. Ships a verified Pedagogy/ZPD/FSRS mastery kernel alongside 10 executable BugInjection
-  Socratic labs (Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1
-  Quorum, GAR arXiv:2510.11769 & Reflected Fenchel-Young arXiv:2612.30058, Confidential
-  Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD, and Wave 92 CertKernelMPC
-  seL4 CDT/memfd_seal 0xF/F_{M_61} SPDZ Beaver-MAC/FormalEcon VCG arXiv:2612.23709), 175 audited
-  project theorems (88 zero-axiom [], 87 [propext]) replayed across Palomar 7/7 kernels
-  (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 PASS_QED_LEAF),
-  15/15 failing negative controls, 20/20 Z3 laws (74/74 necessary guards), 184 Lean-emitted
-  golden vectors (120 core + 64 4-way GAR/FY, r = 1.0), 10/10 Python + 4/4 C11 isolated TempDir
-  mutants, and a Chrome-CDP 6/6 QA'd standalone zero-CDN 10-lab Proof Playground.
-  Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh;
-  not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc.,
-  or Springer Nature / Nature Portfolio.
+  Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly
+  <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning OS,
+  Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a
+  verified Pedagogy/ZPD/FSRS mastery kernel alongside 13 unified BugInjection Socratic labs
+  (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1
+  quorum intersection, GAR & Reflected Fenchel-Young conformal calibration with C11 parity,
+  VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD,
+  VeriWorldControl six-pillar synthesis, DecentCoopProofPool reciprocity, CertKernelMPC seL4
+  CDT/SPDZ/VCG, and RealCodeCvePedagogy Pillar 52 consuming vendored 52-pillar
+  ConstellationCore v4.0.0 with 0 new Spec LOC), 224 audited project theorems (121 zero-axiom
+  [], 103 [propext]) passing Palomar 7/7 (5/5 independent Lean 4 kernels + Kernel #6
+  PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 QED_LEAF 0 violations), 15 NonVacuity
+  inhabitants, 22/22 failing negative controls, 22/22 Z3 laws (85/85 necessary guards),
+  226/226 C3/A Diffo golden vectors (r = 1.0), 16/16 isolated TempDir mutants (12 engine +
+  4 C11), and a standalone zero-CDN 13-lab interactive Proof Playground. Independent personal
+  research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not affiliated
+  with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer
+  Nature / Nature Portfolio.

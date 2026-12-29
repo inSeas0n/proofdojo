@@ -1,27 +1,30 @@
 /-
-  Challenge.lean — Palomar Mirror of All 175 Audited ProofDojo v0.4.0 Theorems & Exact Axiom Pins
+  Challenge.lean — Palomar Mirror of All 224 Audited ProofDojo v0.4.0 Theorems & Exact Axiom Pins
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound).
-  Every audited theorem across Pedagogy/ZPD, all 10 security & learning labs (Landlock, FROST,
-  MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young Calibration,
-  VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD,
-  and Wave 92 CertKernelMPC seL4 CDT/memfd_seal/SPDZ-M61/VCG), BugInjection H1-H10 & M01-M04,
-  and NonVacuity is restated with its exact unabbreviated type and pinned via
+  Every audited theorem across Pedagogy/ZPD, all 13 unified labs (Landlock, FROST, MLS TreeKEM,
+  Linux eBPF ALU32, BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young, VeriEpoch Confidential
+  Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD, VeriWorldControl
+  Six-Pillar Synthesis × Kernel #6, DecentCoopProofPool Reciprocity, CertKernelMPC seL4 CDT +
+  F_{M_61} SPDZ + VCG Escrow, and RealCodeCvePedagogy Pillar 52), BugInjection H1-H12, and
+  NonVacuity is restated with its exact unabbreviated type and pinned via
   `#guard_msgs (whitespace := lax) in #print axioms` confirming axiom ceiling strictly <= {propext}.
 -/
 import ProofDojo
 
 open ProofDojo.Spec
 open ProofDojo.Pedagogy
+open ProofDojo.GarReflectedFy
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
 open ProofDojo.Labs.OsEbpfAlu32
 open ProofDojo.Labs.DecentBftQuorum
-open ProofDojo.GarReflectedFy
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
-open ProofDojo.Labs.CertMpcCdt
+open ProofDojo.Labs.VeriWorldControl
+open ConstellationCore.VeriWorldControl
+open ConstellationCore.TrustedClosure
 open ProofDojo.BugInjection
 open ProofDojo.NonVacuity
 
@@ -251,7 +254,260 @@ example :
         1 ≤ honestOverlapCount vs) :=
   bft_subquorum_buggy_disproof
 
-/-! ## Lab 6: GAR (`arXiv:2510.11769`) & Reflected Fenchel-Young Calibration (`arXiv:2612.30058`) (22 Theorems) -/
+/-! ## Lab 7 (VeriEpoch OS): Confidential Realm Attestation + WASI Attenuation (10 Theorems) -/
+
+example (d a b : Nat) : andBits d a b = andBits d b a :=
+  andBits_comm d a b
+
+example (d a b c : Nat) : andBits d (andBits d a b) c = andBits d a (andBits d b c) :=
+  andBits_assoc d a b c
+
+example (d a b : Nat) : andBits d (andBits d a b) a = andBits d a b :=
+  andBits_absorb_left d a b
+
+example (d a b : Nat) : andNotBits d (andBits d a b) a = 0 :=
+  andNotBits_of_andBits_zero d a b
+
+example (capParent capMask : Nat) :
+    wasiCapSubset (wasiCapAttenuate capParent capMask) capParent = true :=
+  wasiCapAttenuate_subset_parent capParent capMask
+
+example (capParent capMask1 capMask2 : Nat) :
+    wasiCapSubset (wasiCapAttenuate (wasiCapAttenuate capParent capMask1) capMask2) capParent = true :=
+  wasiCapAttenuate_transitive_subset capParent capMask1 capMask2
+
+example (r : RealmWasiState) (h : realmWasiAdmit r = true) :
+    RealmWasiIsolationSpec r.rimMatches r.remChainValid r.debugDisabled
+      r.hostAliasCount r.wasiGranted (wasiCapAttenuate r.wasiParent r.wasiRequested)
+      r.ambientFdCount :=
+  realmWasi_admit_implies_isolation r h
+
+example (r : RealmWasiState) (h : r.debugDisabled = false) :
+    realmWasiAdmit r = false :=
+  realmWasi_rejects_debug_enabled r h
+
+example (r : RealmWasiState) (h : 0 < r.hostAliasCount) :
+    realmWasiAdmit r = false :=
+  realmWasi_rejects_host_alias r h
+
+example (r : RealmWasiState) (h : 0 < r.ambientFdCount) :
+    realmWasiAdmit r = false :=
+  realmWasi_rejects_ambient_fd r h
+
+/-! ## Lab 8 (VeriEpoch Crypto/Decentralized): C2SP Witness Quorum + EIP-7594 PeerDAS (10 Theorems) -/
+
+example (n : Nat) : 0 < pow2Nat n :=
+  pow2Nat_pos n
+
+example {m n : Nat} (h : m ≤ n) : pow2Nat m ≤ pow2Nat n :=
+  pow2Nat_mono h
+
+example (n f t w1 w2 u : Nat)
+    (hQuorum : n + f < 2 * t) (hw1 : t ≤ w1) (hw2 : t ≤ w2) (hu : u ≤ n) :
+    f < quorumOverlap w1 w2 u :=
+  c2sp_quorum_intersection_honest_witness n f t w1 w2 u hQuorum hw1 hw2 hu
+
+example (d : C2spPeerDasState) (h : c2spPeerDasAdmit d = true) :
+    C2spPeerDasSpec d.witnessCount d.byzantineBound d.quorumThreshold d.cosigCount
+      d.leafPrefix d.nodePrefix d.prevTreeSize d.nextTreeSize
+      d.consistencyValid d.dasDataCols d.dasWithheldCols d.dasSamples :=
+  c2sp_admit_implies_anti_split_view_and_das d h
+
+example (d : C2spPeerDasState) (w1 w2 u : Nat)
+    (h : c2spPeerDasAdmit d = true)
+    (hw1 : d.quorumThreshold ≤ w1) (hw2 : d.quorumThreshold ≤ w2) (hu : u ≤ d.witnessCount) :
+    d.byzantineBound < quorumOverlap w1 w2 u :=
+  c2sp_admit_quorum_overlap_honest d w1 w2 u h hw1 hw2 hu
+
+example (num den s1 s2 : Nat)
+    (hLe : s1 ≤ s2) (hBnd : peerDasEscapeBounded num den s2 = true) :
+    peerDasEscapeBounded num den s1 = true :=
+  peerdas_soundness_monotone_in_samples num den s1 s2 hLe hBnd
+
+example (num den s : Nat)
+    (h16 : 16 ≤ s) (hBnd : peerDasEscapeBounded num den s = true) :
+    num * 65536 ≤ den :=
+  peerdas_sixteen_samples_bound num den s h16 hBnd
+
+example (d : C2spPeerDasState) (h : d.leafPrefix = d.nodePrefix) :
+    c2spPeerDasAdmit d = false :=
+  c2sp_rejects_domain_prefix_collision d h
+
+example (d : C2spPeerDasState)
+    (h : 2 * d.quorumThreshold ≤ d.witnessCount + d.byzantineBound) :
+    c2spPeerDasAdmit d = false :=
+  c2sp_rejects_underquorum d h
+
+example (d : C2spPeerDasState) (h : d.nextTreeSize < d.prevTreeSize) :
+    c2spPeerDasAdmit d = false :=
+  c2sp_rejects_tree_rollback d h
+
+/-! ## Lab 9 (VeriEpoch Learning/Teaching): Anytime-Valid e-Process RLVR + Q-Matrix ZPD (11 Theorems) -/
+
+example (l : RlvrEProcessState) (h : l.mutantKilled = false) :
+    effectiveEValue l = 0 ∧ rlvrWealthNext l = 0 ∧ rlvrEProcessAdmit l = false :=
+  rlvr_unkilled_mutant_forces_zero_wealth l h
+
+example (l : RlvrEProcessState) (h : l.kernel6Clean = false) :
+    effectiveEValue l = 0 ∧ rlvrWealthNext l = 0 ∧ rlvrEProcessAdmit l = false :=
+  rlvr_unclean_kernel6_forces_zero_wealth l h
+
+example (l : RlvrEProcessState)
+    (hScale : 0 < l.scale) (hW : l.wealthPrev ≤ l.scale) (hE : l.rawEValue ≤ l.scale) :
+    rlvrWealthNext l ≤ l.scale :=
+  rlvr_null_supermartingale_bounded_by_scale l hScale hW hE
+
+example (l : RlvrEProcessState) (hW : l.wealthPrev ≤ l.scale) (hE : l.rawEValue ≤ l.scale) :
+    rlvrEProcessAdmit l = false :=
+  rlvr_null_supermartingale_never_promotes l hW hE
+
+example (l : RlvrEProcessState) (h : rlvrEProcessAdmit l = true) :
+    RlvrEProcessSpec l.verifierBacked l.mutantKilled l.kernel6Clean l.scale l.invAlpha (rlvrWealthNext l) :=
+  rlvr_admit_implies_verified_threshold l h
+
+example (t : TeachingZpdState) (h : teachingZpdAdmit t = true) :
+    TeachingZpdSpec t.dagAcyclic (missingPrereqMask t) t.learnerTheta t.itemDifficulty t.zpdHalfWidth
+      t.mutantRepaired t.answerNotLeaked :=
+  teaching_admit_implies_prereq_and_zpd t h
+
+example (t : TeachingZpdState) (h : 0 < missingPrereqMask t) :
+    teachingZpdAdmit t = false :=
+  teaching_diagnostic_blame_blocks_admit t h
+
+example (t : TeachingZpdState) (h : t.answerNotLeaked = false) :
+    teachingZpdAdmit t = false :=
+  teaching_rejects_answer_leak t h
+
+example (theta1 theta2 d1 d2 : Nat) (hTheta : theta1 ≤ theta2) (hDiff : d2 ≤ d1) :
+    theta1 + d2 ≤ theta2 + d1 :=
+  teaching_rasch_margin_monotone theta1 theta2 d1 d2 hTheta hDiff
+
+example (t : TeachingZpdState) (h : t.learnerTheta + t.zpdHalfWidth < t.itemDifficulty) :
+    teachingZpdAdmit t = false :=
+  teaching_rejects_out_of_zpd_hard t h
+
+example (l : RlvrEProcessState) (t : TeachingZpdState) (h : rlvrZpdMasteryAdmit l t = true) :
+    RlvrEProcessSpec l.verifierBacked l.mutantKilled l.kernel6Clean l.scale l.invAlpha (rlvrWealthNext l) ∧
+    TeachingZpdSpec t.dagAcyclic (missingPrereqMask t) t.learnerTheta t.itemDifficulty t.zpdHalfWidth
+      t.mutantRepaired t.answerNotLeaked :=
+  rlvrZpd_mastery_admit_sound l t h
+
+/-! ## BugInjection H1–H8 Disproofs & Non-Vacuity Separations (32 Theorems) -/
+
+example : landlockNoEscCheck (fun p => restrictSelf p.1 p.2) h1Witness = true :=
+  h1_landlock_clean_safe
+
+example : landlockNoEscCheck (fun p => buggyRestrictSelf p.1 p.2) h1Witness = false :=
+  h1_landlock_buggy_escalates
+
+example : ¬ (∀ p : Nat × Nat, landlockNoEscCheck (fun x => buggyRestrictSelf x.1 x.2) p = true) :=
+  h1_landlock_disproof
+
+example :
+    landlockNoEscCheck (fun x => restrictSelf x.1 x.2) ≠
+    landlockNoEscCheck (fun x => buggyRestrictSelf x.1 x.2) :=
+  h1_landlock_nonvacuous
+
+example : frostRejectsExploit frostAggregateSafe h2Witness = true :=
+  h2_frost_clean_rejects
+
+example : frostRejectsExploit buggyFrostAggregate h2Witness = false :=
+  h2_frost_buggy_accepts_exploit
+
+example : ¬ (∀ c : FrostCase, frostRejectsExploit buggyFrostAggregate c = true) :=
+  h2_frost_disproof
+
+example : frostRejectsExploit frostAggregateSafe ≠ frostRejectsExploit buggyFrostAggregate :=
+  h2_frost_nonvacuous
+
+example : mlsRejectsExploit mlsCommitSafe h3Witness = true :=
+  h3_mls_clean_rejects
+
+example : mlsRejectsExploit buggyMlsCommitSafe h3Witness = false :=
+  h3_mls_buggy_accepts_exploit
+
+example : ¬ (∀ c : MlsCommit, mlsRejectsExploit buggyMlsCommitSafe c = true) :=
+  h3_mls_disproof
+
+example : mlsRejectsExploit mlsCommitSafe ≠ mlsRejectsExploit buggyMlsCommitSafe :=
+  h3_mls_nonvacuous
+
+example : ebpfRejectsExploit ebpfAlu32AccessSafe h4Witness = true :=
+  h4_ebpf_clean_rejects
+
+example : ebpfRejectsExploit buggyEbpfAlu32AccessSafe h4Witness = false :=
+  h4_ebpf_buggy_accepts_exploit
+
+example : ¬ (∀ c : EbpfCase, ebpfRejectsExploit buggyEbpfAlu32AccessSafe c = true) :=
+  h4_ebpf_disproof
+
+example : ebpfRejectsExploit ebpfAlu32AccessSafe ≠ ebpfRejectsExploit buggyEbpfAlu32AccessSafe :=
+  h4_ebpf_nonvacuous
+
+example : bftRejectsExploit bftQuorumSafe h5Witness = true :=
+  h5_bft_clean_rejects
+
+example : bftRejectsExploit buggyBftQuorumSafe h5Witness = false :=
+  h5_bft_buggy_accepts_exploit
+
+example : ¬ (∀ c : BftCase, bftRejectsExploit buggyBftQuorumSafe c = true) :=
+  h5_bft_disproof
+
+example : bftRejectsExploit bftQuorumSafe ≠ bftRejectsExploit buggyBftQuorumSafe :=
+  h5_bft_nonvacuous
+
+example : realmRejectsExploit realmWasiAdmit h6Witness = true :=
+  h6_realm_clean_rejects
+
+example : realmRejectsExploit buggyRealmWasiAdmit h6Witness = false :=
+  h6_realm_buggy_accepts_exploit
+
+example : ¬ (∀ r : RealmWasiState, realmRejectsExploit buggyRealmWasiAdmit r = true) :=
+  h6_realm_disproof
+
+example : realmRejectsExploit realmWasiAdmit ≠ realmRejectsExploit buggyRealmWasiAdmit :=
+  h6_realm_nonvacuous
+
+example : c2spRejectsExploit c2spPeerDasAdmit h7Witness = true :=
+  h7_c2sp_clean_rejects
+
+example : c2spRejectsExploit buggyC2spPeerDasAdmit h7Witness = false :=
+  h7_c2sp_buggy_accepts_exploit
+
+example : ¬ (∀ d : C2spPeerDasState, c2spRejectsExploit buggyC2spPeerDasAdmit d = true) :=
+  h7_c2sp_disproof
+
+example : c2spRejectsExploit c2spPeerDasAdmit ≠ c2spRejectsExploit buggyC2spPeerDasAdmit :=
+  h7_c2sp_nonvacuous
+
+example : rlvrZpdRejectsExploit rlvrZpdMasteryAdmit h8Witness = true :=
+  h8_rlvr_clean_rejects
+
+example : rlvrZpdRejectsExploit buggyRlvrZpdAdmit h8Witness = false :=
+  h8_rlvr_buggy_accepts_exploit
+
+example : ¬ (∀ c : RlvrZpdCase, rlvrZpdRejectsExploit buggyRlvrZpdAdmit c = true) :=
+  h8_rlvr_disproof
+
+example : rlvrZpdRejectsExploit rlvrZpdMasteryAdmit ≠ rlvrZpdRejectsExploit buggyRlvrZpdAdmit :=
+  h8_rlvr_nonvacuous
+
+example : vwcPqPcsRejectsExploit pqPcsTransitionAdmit h9Witness = true :=
+  h9_vwc_clean_rejects
+
+example : vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks h9Witness = false :=
+  h9_vwc_buggy_accepts_exploit
+
+example :
+    ¬ (∀ c : VwcPqPcsCase, vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks c = true) :=
+  h9_vwc_disproof
+
+example :
+    vwcPqPcsRejectsExploit pqPcsTransitionAdmit ≠
+    vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks :=
+  h9_vwc_nonvacuous
+
+/-! ## Lab 6: GAR (arXiv:2510.11769) & Reflected Fenchel-Young Calibration (arXiv:2612.30058) (22 Theorems) -/
 
 example (r : GarRound) (h : r.verdict ≠ .accept) :
     garProverMastery r = 0 ∧ garComposerReward r = 0 :=
@@ -392,412 +648,144 @@ example :
         splitConformalCoverageOk n k aN aD = true) :=
   disproof_m04_split_conformal_weakened_denom
 
-/-! ## Lab 7 (VeriEpoch OS): Confidential Realm Attestation + WASI Attenuation (10 Theorems) -/
-
-example (d a b : Nat) : andBits d a b = andBits d b a :=
-  andBits_comm d a b
-
-example (d a b c : Nat) : andBits d (andBits d a b) c = andBits d a (andBits d b c) :=
-  andBits_assoc d a b c
-
-example (d a b : Nat) : andBits d (andBits d a b) a = andBits d a b :=
-  andBits_absorb_left d a b
-
-example (d a b : Nat) : andNotBits d (andBits d a b) a = 0 :=
-  andNotBits_of_andBits_zero d a b
-
-example (capParent capMask : Nat) :
-    wasiCapSubset (wasiCapAttenuate capParent capMask) capParent = true :=
-  wasiCapAttenuate_subset_parent capParent capMask
-
-example (capParent capMask1 capMask2 : Nat) :
-    wasiCapSubset (wasiCapAttenuate (wasiCapAttenuate capParent capMask1) capMask2) capParent = true :=
-  wasiCapAttenuate_transitive_subset capParent capMask1 capMask2
-
-example (r : RealmWasiState) (h : realmWasiAdmit r = true) :
-    RealmWasiIsolationSpec r.rimMatches r.remChainValid r.debugDisabled
-      r.hostAliasCount r.wasiGranted (wasiCapAttenuate r.wasiParent r.wasiRequested)
-      r.ambientFdCount :=
-  realmWasi_admit_implies_isolation r h
-
-example (r : RealmWasiState) (h : r.debugDisabled = false) :
-    realmWasiAdmit r = false :=
-  realmWasi_rejects_debug_enabled r h
-
-example (r : RealmWasiState) (h : 0 < r.hostAliasCount) :
-    realmWasiAdmit r = false :=
-  realmWasi_rejects_host_alias r h
-
-example (r : RealmWasiState) (h : 0 < r.ambientFdCount) :
-    realmWasiAdmit r = false :=
-  realmWasi_rejects_ambient_fd r h
-
-/-! ## Lab 8 (VeriEpoch Crypto/Decentralized): C2SP Witness Quorum + EIP-7594 PeerDAS (10 Theorems) -/
-
-example (n : Nat) : 0 < pow2Nat n :=
-  pow2Nat_pos n
-
-example {m n : Nat} (h : m ≤ n) : pow2Nat m ≤ pow2Nat n :=
-  pow2Nat_mono h
-
-example (n f t w1 w2 u : Nat)
-    (hQuorum : n + f < 2 * t) (hw1 : t ≤ w1) (hw2 : t ≤ w2) (hu : u ≤ n) :
-    f < quorumOverlap w1 w2 u :=
-  c2sp_quorum_intersection_honest_witness n f t w1 w2 u hQuorum hw1 hw2 hu
-
-example (d : C2spPeerDasState) (h : c2spPeerDasAdmit d = true) :
-    C2spPeerDasSpec d.witnessCount d.byzantineBound d.quorumThreshold d.cosigCount
-      d.leafPrefix d.nodePrefix d.prevTreeSize d.nextTreeSize
-      d.consistencyValid d.dasDataCols d.dasWithheldCols d.dasSamples :=
-  c2sp_admit_implies_anti_split_view_and_das d h
-
-example (d : C2spPeerDasState) (w1 w2 u : Nat)
-    (h : c2spPeerDasAdmit d = true)
-    (hw1 : d.quorumThreshold ≤ w1) (hw2 : d.quorumThreshold ≤ w2) (hu : u ≤ d.witnessCount) :
-    d.byzantineBound < quorumOverlap w1 w2 u :=
-  c2sp_admit_quorum_overlap_honest d w1 w2 u h hw1 hw2 hu
-
-example (num den s1 s2 : Nat)
-    (hLe : s1 ≤ s2) (hBnd : peerDasEscapeBounded num den s2 = true) :
-    peerDasEscapeBounded num den s1 = true :=
-  peerdas_soundness_monotone_in_samples num den s1 s2 hLe hBnd
-
-example (num den s : Nat)
-    (h16 : 16 ≤ s) (hBnd : peerDasEscapeBounded num den s = true) :
-    num * 65536 ≤ den :=
-  peerdas_sixteen_samples_bound num den s h16 hBnd
-
-example (d : C2spPeerDasState) (h : d.leafPrefix = d.nodePrefix) :
-    c2spPeerDasAdmit d = false :=
-  c2sp_rejects_domain_prefix_collision d h
-
-example (d : C2spPeerDasState)
-    (h : 2 * d.quorumThreshold ≤ d.witnessCount + d.byzantineBound) :
-    c2spPeerDasAdmit d = false :=
-  c2sp_rejects_underquorum d h
-
-example (d : C2spPeerDasState) (h : d.nextTreeSize < d.prevTreeSize) :
-    c2spPeerDasAdmit d = false :=
-  c2sp_rejects_tree_rollback d h
-
-/-! ## Lab 9 (VeriEpoch Learning/Teaching): Anytime-Valid e-Process RLVR + Q-Matrix ZPD (11 Theorems) -/
-
-example (l : RlvrEProcessState) (h : l.mutantKilled = false) :
-    effectiveEValue l = 0 ∧ rlvrWealthNext l = 0 ∧ rlvrEProcessAdmit l = false :=
-  rlvr_unkilled_mutant_forces_zero_wealth l h
-
-example (l : RlvrEProcessState) (h : l.kernel6Clean = false) :
-    effectiveEValue l = 0 ∧ rlvrWealthNext l = 0 ∧ rlvrEProcessAdmit l = false :=
-  rlvr_unclean_kernel6_forces_zero_wealth l h
-
-example (l : RlvrEProcessState)
-    (hScale : 0 < l.scale) (hW : l.wealthPrev ≤ l.scale) (hE : l.rawEValue ≤ l.scale) :
-    rlvrWealthNext l ≤ l.scale :=
-  rlvr_null_supermartingale_bounded_by_scale l hScale hW hE
-
-example (l : RlvrEProcessState) (hW : l.wealthPrev ≤ l.scale) (hE : l.rawEValue ≤ l.scale) :
-    rlvrEProcessAdmit l = false :=
-  rlvr_null_supermartingale_never_promotes l hW hE
-
-example (l : RlvrEProcessState) (h : rlvrEProcessAdmit l = true) :
-    RlvrEProcessSpec l.verifierBacked l.mutantKilled l.kernel6Clean l.scale l.invAlpha (rlvrWealthNext l) :=
-  rlvr_admit_implies_verified_threshold l h
-
-example (t : TeachingZpdState) (h : teachingZpdAdmit t = true) :
-    TeachingZpdSpec t.dagAcyclic (missingPrereqMask t) t.learnerTheta t.itemDifficulty t.zpdHalfWidth
-      t.mutantRepaired t.answerNotLeaked :=
-  teaching_admit_implies_prereq_and_zpd t h
-
-example (t : TeachingZpdState) (h : 0 < missingPrereqMask t) :
-    teachingZpdAdmit t = false :=
-  teaching_diagnostic_blame_blocks_admit t h
-
-example (t : TeachingZpdState) (h : t.answerNotLeaked = false) :
-    teachingZpdAdmit t = false :=
-  teaching_rejects_answer_leak t h
-
-example (theta1 theta2 d1 d2 : Nat) (hTheta : theta1 ≤ theta2) (hDiff : d2 ≤ d1) :
-    theta1 + d2 ≤ theta2 + d1 :=
-  teaching_rasch_margin_monotone theta1 theta2 d1 d2 hTheta hDiff
-
-example (t : TeachingZpdState) (h : t.learnerTheta + t.zpdHalfWidth < t.itemDifficulty) :
-    teachingZpdAdmit t = false :=
-  teaching_rejects_out_of_zpd_hard t h
-
-example (l : RlvrEProcessState) (t : TeachingZpdState) (h : rlvrZpdMasteryAdmit l t = true) :
-    RlvrEProcessSpec l.verifierBacked l.mutantKilled l.kernel6Clean l.scale l.invAlpha (rlvrWealthNext l) ∧
-    TeachingZpdSpec t.dagAcyclic (missingPrereqMask t) t.learnerTheta t.itemDifficulty t.zpdHalfWidth
-      t.mutantRepaired t.answerNotLeaked :=
-  rlvrZpd_mastery_admit_sound l t h
-
-/-! ## Lab 10 (Wave 92 CertKernelMPC): seL4 CDT + memfd_seal 0xF + F_{M_61} SPDZ + VCG DSIC (29 Theorems) -/
-
-example (parentRights mask : Nat) :
-    rightsSubset (cdtMintRights parentRights mask) parentRights = true :=
-  cdtMint_non_amplifying parentRights mask
-
-example (parentRights mask1 mask2 : Nat) :
-    rightsSubset (cdtMintRights (cdtMintRights parentRights mask1) mask2) parentRights = true :=
-  cdtMint_transitive_non_amplifying parentRights mask1 mask2
-
-example (nodes : List CdtNode) (targetId : Nat) :
-    (cdtRevoke nodes targetId).length = nodes.length :=
-  cdtRevoke_preserves_length nodes targetId
-
-example (nodes : List CdtNode) (targetId : Nat) :
-    cdtNoDanglingAliases (cdtRevoke nodes targetId) targetId = true :=
-  cdtRevoke_zero_dangling nodes targetId
-
-example (mask : Nat) (h : memfdSealsComplete mask = true) :
-    memfdWritePermitted mask = false :=
-  memfdSealsComplete_blocks_write mask h
-
-example (mask : Nat) (h : memfdSealsComplete mask = true) :
-    memfdResizePermitted mask = false :=
-  memfdSealsComplete_blocks_resize mask h
-
-example (mask : Nat) (h : memfdSealsComplete mask = true) :
-    memfdResealPermitted mask = false :=
-  memfdSealsComplete_blocks_reseal mask h
-
-example (allowSeal : Bool) (sealMask payloadLen maxLen : Nat)
-    (h : memfdCodePageAdmit allowSeal sealMask payloadLen maxLen = true) :
-    memfdWritePermitted sealMask = false ∧
-    memfdResizePermitted sealMask = false ∧
-    memfdResealPermitted sealMask = false :=
-  memfdCodePageAdmit_implies_immutable allowSeal sealMask payloadLen maxLen h
-
-example (allowSeal : Bool) (sealMask payloadLen maxLen : Nat) (hlt : sealMask < 15) :
-    memfdCodePageAdmit allowSeal sealMask payloadLen maxLen = false :=
-  memfdCodePageAdmit_rejects_unsealed allowSeal sealMask payloadLen maxLen hlt
-
-example (s : CertMpcCdtState) (h : certMpcOsAdmit s = true) :
-    CdtMemfdSpec s.allowSeal s.payloadLen s.maxLen
-      (memfdWritePermitted s.sealMask)
-      (memfdResizePermitted s.sealMask)
-      (memfdResealPermitted s.sealMask)
-      (rightsSubset s.claimedChildRights s.parentRights)
-      (cdtNoDanglingAliases (cdtRevoke s.cdtNodes s.revokeTarget) s.revokeTarget) :=
-  certMpcOsAdmit_sound s h
-
-example : M61 = 2 ^ 61 - 1 :=
-  m61_eq_pow61_sub1
-
-example (p a b c x y : Nat) (hp : 0 < p) (hc : c % p = (a * b) % p) :
-    beaverEvalMod p a b c x y = (x * y) % p :=
-  beaver_triple_mod_sound p a b c x y hp hc
-
-example (a b c x y : Nat) (hc : c % M61 = (a * b) % M61) :
-    beaverEvalMod M61 a b c x y = (x * y) % M61 :=
-  beaver_triple_m61_sound a b c x y hc
-
-example (p alpha alphaInv delta : Nat)
-    (hunit : (alpha * alphaInv) % p = 1) (hdelta_pos : 0 < delta) (hdelta_lt : delta < p) :
-    (alpha * delta) % p ≠ 0 :=
-  spdz_mac_forgery_nonzero p alpha alphaInv delta hunit hdelta_pos hdelta_lt
-
-example (alpha alphaInv delta : Nat)
-    (hunit : (alpha * alphaInv) % M61 = 1) (hdelta_pos : 0 < delta) (hdelta_lt : delta < M61) :
-    (alpha * delta) % M61 ≠ 0 :=
-  spdz_mac_m61_forgery_nonzero alpha alphaInv delta hunit hdelta_pos hdelta_lt
-
-example (p alpha alphaInv x delta : Nat)
-    (hp : 1 < p) (hunit : (alpha * alphaInv) % p = 1)
-    (hdelta_pos : 0 < delta) (hdelta_lt : delta < p) :
-    (alpha * ((x + delta) % p)) % p ≠ (alpha * x) % p :=
-  spdz_mac_forgery_detected p alpha alphaInv x delta hp hunit hdelta_pos hdelta_lt
-
-example (p alpha openedVal : Nat) :
-    spdzMacCheck p alpha openedVal ((alpha * openedVal) % p) = true :=
-  spdz_mac_honest_accepts p alpha openedVal
-
-example (s : CertMpcCdtState) (h : certMpcCryptoAdmit s = true) :
-    SpdzM61Spec M61 s.a s.b s.c s.x s.y s.alpha s.openedVal s.openedMac
-      (beaverEvalMod M61 s.a s.b s.c s.x s.y) :=
-  certMpcCryptoAdmit_sound s h
-
-example (trueVal altBid wOtherOut wOtherIn : Nat) (hle : wOtherIn ≤ wOtherOut) :
-    vcgUtilityInt trueVal altBid wOtherOut wOtherIn ≤
-    vcgUtilityInt trueVal trueVal wOtherOut wOtherIn :=
-  vcg_clarke_pivot_dsic trueVal altBid wOtherOut wOtherIn hle
-
-example (trueVal wOtherOut wOtherIn : Nat) :
-    (0 : Int) ≤ vcgUtilityInt trueVal trueVal wOtherOut wOtherIn :=
-  vcg_clarke_pivot_ir trueVal wOtherOut wOtherIn
-
-example (bid wOtherOut wOtherIn : Nat) (hw : vcgWins bid wOtherOut wOtherIn = true) :
-    vcgPayment bid wOtherOut wOtherIn ≤ bid :=
-  vcg_payment_bounded_by_bid bid wOtherOut wOtherIn hw
-
-example (s : CertMpcCdtState) (h : certMpcVcgAdmit s = true) :
-    VcgDsicSpec s.wOtherIn s.wOtherOut
-      (vcgUtilityInt s.trueVal s.trueVal s.wOtherOut s.wOtherIn)
-      (vcgUtilityInt s.trueVal s.altBid s.wOtherOut s.wOtherIn) :=
-  certMpcVcgAdmit_sound s h
-
-example (s : CertMpcCdtState) (h : certMpcCdtAdmit s = true) :
-    CdtMemfdSpec s.allowSeal s.payloadLen s.maxLen
-      (memfdWritePermitted s.sealMask)
-      (memfdResizePermitted s.sealMask)
-      (memfdResealPermitted s.sealMask)
-      (rightsSubset s.claimedChildRights s.parentRights)
-      (cdtNoDanglingAliases (cdtRevoke s.cdtNodes s.revokeTarget) s.revokeTarget) ∧
-    SpdzM61Spec M61 s.a s.b s.c s.x s.y s.alpha s.openedVal s.openedMac
-      (beaverEvalMod M61 s.a s.b s.c s.x s.y) ∧
-    VcgDsicSpec s.wOtherIn s.wOtherOut
-      (vcgUtilityInt s.trueVal s.trueVal s.wOtherOut s.wOtherIn)
-      (vcgUtilityInt s.trueVal s.altBid s.wOtherOut s.wOtherIn) :=
-  certMpcCdtAdmit_sound s h
-
-example (s : CertMpcCdtState) (hlt : s.sealMask < 15) :
-    certMpcOsAdmit s = false :=
-  certMpcOsAdmit_rejects_unsealed s hlt
-
-example (s : CertMpcCdtState) (h : s.allowSeal = false) :
-    certMpcOsAdmit s = false :=
-  certMpcOsAdmit_rejects_no_allow_seal s h
-
-example (s : CertMpcCdtState)
-    (hneq : (s.alpha * s.openedVal) % M61 ≠ s.openedMac % M61) :
-    certMpcCryptoAdmit s = false :=
-  certMpcCryptoAdmit_rejects_forged_mac s hneq
-
-example (s : CertMpcCdtState) (hlt : s.wOtherOut < s.wOtherIn) :
-    certMpcVcgAdmit s = false :=
-  certMpcVcgAdmit_rejects_inverted_ext s hlt
-
-example (s : CertMpcCdtState) (hlt : s.sealMask < 15) :
-    certMpcCdtAdmit s = false :=
-  certMpcCdtAdmit_rejects_unsealed s hlt
-
-example (s : CertMpcCdtState)
-    (hneq : (s.alpha * s.openedVal) % M61 ≠ s.openedMac % M61) :
-    certMpcCdtAdmit s = false :=
-  certMpcCdtAdmit_rejects_forged_mac s hneq
-
-/-! ## BugInjection H1–H10 Disproofs & Non-Vacuity Separations (40 Theorems) -/
-
-example : landlockNoEscCheck (fun p => restrictSelf p.1 p.2) h1Witness = true :=
-  h1_landlock_clean_safe
-
-example : landlockNoEscCheck (fun p => buggyRestrictSelf p.1 p.2) h1Witness = false :=
-  h1_landlock_buggy_escalates
-
-example : ¬ (∀ p : Nat × Nat, landlockNoEscCheck (fun x => buggyRestrictSelf x.1 x.2) p = true) :=
-  h1_landlock_disproof
+/-! ## Lab 10: VeriWorldControl Six-Pillar Synthesis × Kernel #6 (12 Theorems) -/
+
+example (st : OsCapState) (allowMask reqMask i : Nat)
+    (hBit : bitAt (bitAnd16 st.capMask allowMask) i = true)
+    (hExh : st.maxRetries ≤ st.denials + 1) :
+    bitAt st.capMask i = true ∧
+    bitAt allowMask i = true ∧
+    canExecuteSideEffect (applyCapRewrite st allowMask true) reqMask = false ∧
+    (applyRuntimeRollback st).liveRoot = st.cleanRoot ∧
+    (applyRuntimeRollback st).dirtyCaps = 0 ∧
+    (applyRuntimeRollback st).halted = true :=
+  vwc_os_cap_attenuation_and_exhaustion_halt st allowMask reqMask i hBit hExh
+
+example (st : OsCapState) (allowMask reqMask : Nat)
+    (h : osSafeAdmit st allowMask reqMask = true) :
+    st.halted = false ∧
+    0 < st.maxRetries ∧
+    st.denials < st.maxRetries ∧
+    0 < st.cleanRoot ∧
+    st.liveRoot = st.cleanRoot ∧
+    st.dirtyCaps = 0 :=
+  vwc_os_safe_admit_sound st allowMask reqMask h
+
+example (st : PqPcsState) (msgEpoch : Nat)
+    (hQuantum : st.dhCompromisedByQuantum = true)
+    (hStolen : st.priorStateStolen = true)
+    (hAdvKnows : st.advKnowsKey = true)
+    (hAdmit : pqPcsTransitionAdmit st msgEpoch = true) :
+    (advanceChunkedKemRatchet st msgEpoch).advKnowsKey = false ∧
+    (advanceChunkedKemRatchet st msgEpoch).priorStateStolen = false ∧
+    (advanceChunkedKemRatchet st msgEpoch).epoch = st.epoch + 1 :=
+  vwc_crypto_pq_pcs_heals_quantum_compromise st msgEpoch hQuantum hStolen hAdvKnows hAdmit
+
+example (st : PqPcsState) (msgEpoch : Nat)
+    (hBad : st.chunksReceived < st.chunksTotal ∨ msgEpoch ≤ st.epoch ∨ st.oldSlotZeroized = false) :
+    pqPcsTransitionAdmit st msgEpoch = false ∧
+    advanceChunkedKemRatchet st msgEpoch = st :=
+  vwc_crypto_pq_pcs_rejects_incomplete_or_replay st msgEpoch hBad
+
+example (st1 st2 : PqcTLogState)
+    (h1 : pqcTLogAdmit st1 = true)
+    (h2 : pqcTLogAdmit st2 = true)
+    (hSameF : st1.maxByzantine = st2.maxByzantine) :
+    1 ≤ honestQuorumOverlap st1.validatorCount st1.maxByzantine st1.witnessCount st2.witnessCount ∧
+    st1.leafDigestBytes < st1.pqcSigBytes ∧
+    st1.duplicateWitnesses = 0 ∧
+    st1.prefixConsistent = true :=
+  vwc_decent_pqc_tlog_quorum_and_compression st1 st2 h1 h2 hSameF
+
+example (st : PqcTLogState)
+    (hBad : 0 < st.duplicateWitnesses ∨ st.prefixConsistent = false) :
+    pqcTLogAdmit st = false :=
+  vwc_decent_pqc_tlog_rejects_dup_or_equivocation st hBad
+
+example (st : ClsRsiState)
+    (h : clsRsiDualAdmit st = true) :
+    st.wakeRegressions < st.wakeFixes ∧
+    st.mdlAfter + st.penaltyAfter < st.mdlBefore + st.penaltyBefore ∧
+    st.anchorBefore ≤ st.anchorAfter ∧
+    0 < st.anchorBefore :=
+  vwc_learning_cls_rsi_dual_mdl_and_anchor st h
+
+example (st : WorldModelTutorState)
+    (h : worldModelTutorAdmit st = true) :
+    st.errorMeasureAfter + 1 ≤ st.errorMeasureBefore ∧
+    stepWorldModelBudget st + 1 = st.stepsRemaining ∧
+    0 < st.hintLevel ∧
+    st.hintLevel < st.fullProofLevel ∧
+    st.answerLeaked = false :=
+  vwc_teaching_world_model_zpd_no_leak st h
+
+example (art : OssC3AArtifact)
+    (h : ossC3AAdmit art = true) :
+    0 < art.buildHashA ∧
+    art.buildHashA = art.buildHashB ∧
+    art.sorryCount = 0 ∧
+    art.customAxiomCount = 0 ∧
+    art.nativeDecideCount = 0 ∧
+    art.comparatorPinned = true :=
+  vwc_oss_c3a_reproducible_zero_sorry art h
+
+example (b : VeriWorldBundle)
+    (h : veriWorldControlAdmit b = true) :
+    (b.os.halted = false ∧ b.os.dirtyCaps = 0 ∧ b.os.liveRoot = b.os.cleanRoot) ∧
+    ((advanceChunkedKemRatchet b.crypto b.msgEpoch).advKnowsKey = false ∧
+      (advanceChunkedKemRatchet b.crypto b.msgEpoch).epoch = b.crypto.epoch + 1) ∧
+    (b.decent.leafDigestBytes = 32 ∧ b.decent.leafDigestBytes < b.decent.pqcSigBytes ∧
+      b.decent.duplicateWitnesses = 0 ∧
+      1 ≤ honestQuorumOverlap b.decent.validatorCount b.decent.maxByzantine
+        b.decent.witnessCount b.decent.witnessCount) ∧
+    (b.learning.wakeRegressions < b.learning.wakeFixes ∧
+      b.learning.mdlAfter + b.learning.penaltyAfter < b.learning.mdlBefore + b.learning.penaltyBefore ∧
+      b.learning.anchorBefore ≤ b.learning.anchorAfter) ∧
+    (b.teaching.errorMeasureAfter < b.teaching.errorMeasureBefore ∧
+      b.teaching.hintLevel < b.teaching.fullProofLevel ∧
+      b.teaching.answerLeaked = false) ∧
+    (0 < b.oss.buildHashA ∧ b.oss.buildHashA = b.oss.buildHashB ∧
+      b.oss.sorryCount = 0 ∧ b.oss.customAxiomCount = 0 ∧ b.oss.nativeDecideCount = 0) :=
+  vwc_six_pillar_master_sound b h
+
+example (b : VeriWorldBundle)
+    (inp : QedLeafInputs)
+    (env : List DeclNode)
+    (roots : List Nat) (fuel : Nat) (f : Nat → List Nat)
+    (hAdmit : veriWorldTrustedClosureAdmit b inp = true)
+    (hClosZero : countSmuggled env false (stmtClosure env roots fuel) = 0) :
+    (b.os.halted = false ∧ b.os.dirtyCaps = 0 ∧ b.os.liveRoot = b.os.cleanRoot) ∧
+    ((advanceChunkedKemRatchet b.crypto b.msgEpoch).advKnowsKey = false ∧
+      (advanceChunkedKemRatchet b.crypto b.msgEpoch).epoch = b.crypto.epoch + 1) ∧
+    (b.decent.leafDigestBytes = 32 ∧ b.decent.duplicateWitnesses = 0) ∧
+    (b.learning.wakeRegressions < b.learning.wakeFixes ∧
+      b.learning.anchorBefore ≤ b.learning.anchorAfter) ∧
+    (b.teaching.errorMeasureAfter < b.teaching.errorMeasureBefore ∧
+      b.teaching.answerLeaked = false) ∧
+    (b.oss.buildHashA = b.oss.buildHashB ∧ b.oss.sorryCount = 0 ∧
+      b.oss.customAxiomCount = 0 ∧ b.oss.nativeDecideCount = 0) ∧
+    (inp.smuggledCount = 0 ∧ inp.axiomStubs = 0 ∧
+      inp.incompleteCount = 0 ∧ inp.forbiddenAxioms = 0) ∧
+    (countSmuggled (replaceProofDeps f env) false
+        (stmtClosure (replaceProofDeps f env) roots fuel) = 0 ∧
+      ∀ id, memNat id (stmtClosure env roots fuel) = true →
+        isTrustedStratum false (lookupStratum env id) = true) :=
+  vwc_trusted_closure_kernel6_composition b inp env roots fuel f hAdmit hClosZero
 
 example :
-    landlockNoEscCheck (fun x => restrictSelf x.1 x.2) ≠
-    landlockNoEscCheck (fun x => buggyRestrictSelf x.1 x.2) :=
-  h1_landlock_nonvacuous
-
-example : frostRejectsExploit frostAggregateSafe h2Witness = true :=
-  h2_frost_clean_rejects
-
-example : frostRejectsExploit buggyFrostAggregate h2Witness = false :=
-  h2_frost_buggy_accepts_exploit
-
-example : ¬ (∀ c : FrostCase, frostRejectsExploit buggyFrostAggregate c = true) :=
-  h2_frost_disproof
-
-example : frostRejectsExploit frostAggregateSafe ≠ frostRejectsExploit buggyFrostAggregate :=
-  h2_frost_nonvacuous
-
-example : mlsRejectsExploit mlsCommitSafe h3Witness = true :=
-  h3_mls_clean_rejects
-
-example : mlsRejectsExploit buggyMlsCommitSafe h3Witness = false :=
-  h3_mls_buggy_accepts_exploit
-
-example : ¬ (∀ c : MlsCommit, mlsRejectsExploit buggyMlsCommitSafe c = true) :=
-  h3_mls_disproof
-
-example : mlsRejectsExploit mlsCommitSafe ≠ mlsRejectsExploit buggyMlsCommitSafe :=
-  h3_mls_nonvacuous
-
-example : ebpfRejectsExploit ebpfAlu32AccessSafe h4Witness = true :=
-  h4_ebpf_clean_rejects
-
-example : ebpfRejectsExploit buggyEbpfAlu32AccessSafe h4Witness = false :=
-  h4_ebpf_buggy_accepts_exploit
-
-example : ¬ (∀ c : EbpfCase, ebpfRejectsExploit buggyEbpfAlu32AccessSafe c = true) :=
-  h4_ebpf_disproof
-
-example : ebpfRejectsExploit ebpfAlu32AccessSafe ≠ ebpfRejectsExploit buggyEbpfAlu32AccessSafe :=
-  h4_ebpf_nonvacuous
-
-example : bftRejectsExploit bftQuorumSafe h5Witness = true :=
-  h5_bft_clean_rejects
-
-example : bftRejectsExploit buggyBftQuorumSafe h5Witness = false :=
-  h5_bft_buggy_accepts_exploit
-
-example : ¬ (∀ c : BftCase, bftRejectsExploit buggyBftQuorumSafe c = true) :=
-  h5_bft_disproof
-
-example : bftRejectsExploit bftQuorumSafe ≠ bftRejectsExploit buggyBftQuorumSafe :=
-  h5_bft_nonvacuous
-
-example : realmRejectsExploit realmWasiAdmit h6Witness = true :=
-  h6_realm_clean_rejects
-
-example : realmRejectsExploit buggyRealmWasiAdmit h6Witness = false :=
-  h6_realm_buggy_accepts_exploit
-
-example : ¬ (∀ r : RealmWasiState, realmRejectsExploit buggyRealmWasiAdmit r = true) :=
-  h6_realm_disproof
-
-example : realmRejectsExploit realmWasiAdmit ≠ realmRejectsExploit buggyRealmWasiAdmit :=
-  h6_realm_nonvacuous
-
-example : c2spRejectsExploit c2spPeerDasAdmit h7Witness = true :=
-  h7_c2sp_clean_rejects
-
-example : c2spRejectsExploit buggyC2spPeerDasAdmit h7Witness = false :=
-  h7_c2sp_buggy_accepts_exploit
-
-example : ¬ (∀ d : C2spPeerDasState, c2spRejectsExploit buggyC2spPeerDasAdmit d = true) :=
-  h7_c2sp_disproof
-
-example : c2spRejectsExploit c2spPeerDasAdmit ≠ c2spRejectsExploit buggyC2spPeerDasAdmit :=
-  h7_c2sp_nonvacuous
-
-example : rlvrZpdRejectsExploit rlvrZpdMasteryAdmit h8Witness = true :=
-  h8_rlvr_clean_rejects
-
-example : rlvrZpdRejectsExploit buggyRlvrZpdAdmit h8Witness = false :=
-  h8_rlvr_buggy_accepts_exploit
-
-example : ¬ (∀ c : RlvrZpdCase, rlvrZpdRejectsExploit buggyRlvrZpdAdmit c = true) :=
-  h8_rlvr_disproof
-
-example : rlvrZpdRejectsExploit rlvrZpdMasteryAdmit ≠ rlvrZpdRejectsExploit buggyRlvrZpdAdmit :=
-  h8_rlvr_nonvacuous
-
-example : certMpcRejectsExploit certMpcCdtAdmit h9Witness = true :=
-  h9_cert_mpc_os_clean_rejects
-
-example : certMpcRejectsExploit buggyCertMpcOsAdmit h9Witness = false :=
-  h9_cert_mpc_os_buggy_accepts_exploit
-
-example : ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcOsAdmit s = true) :=
-  h9_cert_mpc_os_disproof
-
-example : certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcOsAdmit :=
-  h9_cert_mpc_os_nonvacuous
-
-example : certMpcRejectsExploit certMpcCdtAdmit h10Witness = true :=
-  h10_cert_mpc_spdz_clean_rejects
-
-example : certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit h10Witness = false :=
-  h10_cert_mpc_spdz_buggy_accepts_exploit
-
-example : ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit s = true) :=
-  h10_cert_mpc_spdz_disproof
-
-example : certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit :=
-  h10_cert_mpc_spdz_nonvacuous
+    veriWorldControlAdmit canonicalBundle = true ∧
+    (∃ b : VeriWorldBundle, admitDropOs b = true ∧ veriWorldControlAdmit b = false ∧ 0 < b.os.dirtyCaps) ∧
+    (∃ b : VeriWorldBundle, admitDropCrypto b = true ∧ veriWorldControlAdmit b = false ∧
+      (advanceChunkedKemRatchet b.crypto b.msgEpoch).advKnowsKey = true) ∧
+    (∃ b : VeriWorldBundle, admitDropDecent b = true ∧ veriWorldControlAdmit b = false ∧
+      b.decent.prefixConsistent = false) ∧
+    (∃ b : VeriWorldBundle, admitDropLearning b = true ∧ veriWorldControlAdmit b = false ∧
+      b.learning.anchorAfter < b.learning.anchorBefore) ∧
+    (∃ b : VeriWorldBundle, admitDropTeaching b = true ∧ veriWorldControlAdmit b = false ∧
+      b.teaching.answerLeaked = true) ∧
+    (∃ b : VeriWorldBundle, admitDropOss b = true ∧ veriWorldControlAdmit b = false ∧
+      0 < b.oss.sorryCount) :=
+  vwc_six_pillar_non_separable_and_canonical
 
 /-! ## Constructive Non-Vacuity Inhabitants (ESC-05 Cure, 12 Theorems) -/
 
@@ -851,25 +839,42 @@ example :
   nonvac_learning_rlvr_zpd
 
 example :
-    certMpcCdtAdmit validCertMpcCdtState = true ∧
-    CdtMemfdSpec validCertMpcCdtState.allowSeal validCertMpcCdtState.payloadLen validCertMpcCdtState.maxLen
-      (memfdWritePermitted validCertMpcCdtState.sealMask)
-      (memfdResizePermitted validCertMpcCdtState.sealMask)
-      (memfdResealPermitted validCertMpcCdtState.sealMask)
-      (rightsSubset validCertMpcCdtState.claimedChildRights validCertMpcCdtState.parentRights)
-      (cdtNoDanglingAliases (cdtRevoke validCertMpcCdtState.cdtNodes validCertMpcCdtState.revokeTarget)
-        validCertMpcCdtState.revokeTarget) ∧
-    SpdzM61Spec M61 validCertMpcCdtState.a validCertMpcCdtState.b validCertMpcCdtState.c
-      validCertMpcCdtState.x validCertMpcCdtState.y validCertMpcCdtState.alpha
-      validCertMpcCdtState.openedVal validCertMpcCdtState.openedMac
-      (beaverEvalMod M61 validCertMpcCdtState.a validCertMpcCdtState.b validCertMpcCdtState.c
-        validCertMpcCdtState.x validCertMpcCdtState.y) ∧
-    VcgDsicSpec validCertMpcCdtState.wOtherIn validCertMpcCdtState.wOtherOut
-      (vcgUtilityInt validCertMpcCdtState.trueVal validCertMpcCdtState.trueVal
-        validCertMpcCdtState.wOtherOut validCertMpcCdtState.wOtherIn)
-      (vcgUtilityInt validCertMpcCdtState.trueVal validCertMpcCdtState.altBid
-        validCertMpcCdtState.wOtherOut validCertMpcCdtState.wOtherIn) :=
+    veriWorldControlAdmit canonicalBundle = true ∧
+    (advanceChunkedKemRatchet canonicalBundle.crypto canonicalBundle.msgEpoch).advKnowsKey = false ∧
+    canonicalBundle.decent.leafDigestBytes < canonicalBundle.decent.pqcSigBytes ∧
+    canonicalBundle.teaching.answerLeaked = false :=
+  nonvac_veriworld_control
+
+example :
+    ConstellationCore.CoopPoolReciprocity.v400SuperConvergenceAdmit
+      ⟨256, 512, 0, true, ⟨0xA1B2, 0xA1B2, true, true, 120, 0, false⟩,
+       4, 100, 20, 1000, 100, [30, 30, 40],
+       70, 85, 3, 1, 2, 10, 0,
+       ⟨52, 52, 0, 0, 0, 0, 0, 1, 10, 1, 1⟩,
+       ⟨true, true, 0, 0, 0, false, 0⟩⟩ = true :=
+  nonvac_decent_coop_proof_pool
+
+example :
+    ConstellationCore.CertKernelMPC.osCaseAdmit
+      ⟨true, 15, 4096, 65536, 15, 5, 5, 2,
+       [⟨1, 1, 15, true⟩, ⟨2, 1, 7, true⟩, ⟨3, 2, 5, true⟩],
+       ⟨0, 4096⟩, ⟨0, 2048⟩, ⟨2048, 2048⟩⟩ = true ∧
+    ConstellationCore.CertKernelMPC.cryptoSpdzAdmit
+      ⟨7, 11, 77, 13, 19, 1234567, 247,
+       (1234567 * 247) % ConstellationCore.CertKernelMPC.M61,
+       true, true, true, 9001, 9001⟩ = true ∧
+    ConstellationCore.CertKernelMPC.decentEconAdmit
+      ⟨100, 120, 80, 20, 500, 50, 1, 4⟩ = true :=
   nonvac_cert_mpc_cdt
+
+example :
+    ConstellationCore.RealCodeCvePedagogy.realCodeCveSessionAdmit
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule = true ∧
+    ConstellationCore.RealCodeCvePedagogy.RealCodeCveSessionSpec
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule :=
+  nonvac_real_code_cve_pedagogy
 
 example :
     MasteryGateSpec true true 9200 8500 ∧
@@ -885,10 +890,423 @@ example :
     rlvrZpdMasteryAdmit
       ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩
       ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true ∧
-    certMpcCdtAdmit validCertMpcCdtState = true :=
+    veriWorldControlAdmit canonicalBundle = true ∧
+    ConstellationCore.CoopPoolReciprocity.v400SuperConvergenceAdmit
+      ⟨256, 512, 0, true, ⟨0xA1B2, 0xA1B2, true, true, 120, 0, false⟩,
+       4, 100, 20, 1000, 100, [30, 30, 40],
+       70, 85, 3, 1, 2, 10, 0,
+       ⟨52, 52, 0, 0, 0, 0, 0, 1, 10, 1, 1⟩,
+       ⟨true, true, 0, 0, 0, false, 0⟩⟩ = true ∧
+    ConstellationCore.CertKernelMPC.osCaseAdmit
+      ⟨true, 15, 4096, 65536, 15, 5, 5, 2,
+       [⟨1, 1, 15, true⟩, ⟨2, 1, 7, true⟩, ⟨3, 2, 5, true⟩],
+       ⟨0, 4096⟩, ⟨0, 2048⟩, ⟨2048, 2048⟩⟩ = true ∧
+    ConstellationCore.RealCodeCvePedagogy.realCodeCveSessionAdmit
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule = true :=
   proofdojo_nonvacuity_witness_all
 
-/-! ## Strict Standard Axiom Pinning (175 Audited Theorems, strictly `<= {propext}`) -/
+/-! ## Lab 11: Decentralized Cooperative Proof-Pool Reciprocity (16 Theorems) -/
+
+example (k work overhead : Nat) (hk : 1 ≤ k) :
+    work + k * overhead < k * work ↔ k * overhead < (k - 1) * work :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_solo_dominance_breakeven_bridge k work overhead hk
+
+example (k work overhead : Nat) :
+    ConstellationCore.CoopPoolReciprocity.coopPoolBeatsSolo k work overhead = true ↔
+      1 ≤ k ∧ k * overhead < (k - 1) * work :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_beats_solo_iff_bridge k work overhead
+
+example (work overhead : Nat) :
+    ConstellationCore.CoopPoolReciprocity.coopPoolBeatsSolo 1 work overhead = false :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_single_worker_never_dominates work overhead
+
+example (k work overhead : Nat) (heq : k * overhead = (k - 1) * work) :
+    ConstellationCore.CoopPoolReciprocity.coopPoolBeatsSolo k work overhead = false :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_exact_breakeven_killed k work overhead heq
+
+example (r w1 w2 d : Nat) :
+    (r * w1) / d + (r * w2) / d ≤ (r * (w1 + w2)) / d :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_two_way_invariance r w1 w2 d
+
+example (r d : Nat) (ws : List Nat) :
+    ConstellationCore.CoopPoolReciprocity.sybilSplitCredit r d ws ≤
+      (r * ConstellationCore.CoopPoolReciprocity.sumWeights ws) / d :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_nway_invariance r d ws
+
+example (r d : Nat) (ws : List Nat) (hd : 0 < d)
+    (hcap : ConstellationCore.CoopPoolReciprocity.sumWeights ws ≤ d) :
+    ConstellationCore.CoopPoolReciprocity.sybilSplitCredit r d ws ≤ r :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_pool_conservation r d ws hd hcap
+
+example (rcpt : ConstellationCore.CoopPoolReciprocity.ProofReceipt)
+    (h : ConstellationCore.CoopPoolReciprocity.receiptAdmitted rcpt = true) :
+    rcpt.kernelVerified = true ∧ rcpt.axiomsClean = true ∧
+    rcpt.taskDigest = rcpt.verifiedDigest ∧
+    0 < ConstellationCore.CoopPoolReciprocity.receiptCredit rcpt :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_credit_deterministic_sound rcpt h
+
+example (r1 r2 : ConstellationCore.CoopPoolReciprocity.ProofReceipt)
+    (hk : r1.kernelVerified = r2.kernelVerified) (ha : r1.axiomsClean = r2.axiomsClean)
+    (ht : r1.taskDigest = r2.taskDigest) (hv : r1.verifiedDigest = r2.verifiedDigest)
+    (hb : r1.baseCredit = r2.baseCredit) :
+    ConstellationCore.CoopPoolReciprocity.receiptCredit r1 =
+    ConstellationCore.CoopPoolReciprocity.receiptCredit r2 :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_receipt r1 r2 hk ha ht hv hb
+
+example (s1 s2 : ConstellationCore.CoopPoolReciprocity.Kernel7AuditState)
+    (h1 : s1.phase1PreImportPassed = s2.phase1PreImportPassed)
+    (h2 : s1.phase2CompiledScanned = s2.phase2CompiledScanned)
+    (h3 : s1.trustCriticalViolations = s2.trustCriticalViolations)
+    (h4 : s1.forbiddenAxioms = s2.forbiddenAxioms)
+    (h5 : s1.missingTargets = s2.missingTargets) :
+    ConstellationCore.CoopPoolReciprocity.decideQedLeafEq1 s1 =
+    ConstellationCore.CoopPoolReciprocity.decideQedLeafEq1 s2 :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_k7 s1 s2 h1 h2 h3 h4 h5
+
+example (rcpt : ConstellationCore.CoopPoolReciprocity.ProofReceipt) (h : rcpt.kernelVerified = false) :
+    ConstellationCore.CoopPoolReciprocity.receiptCredit rcpt = 0 :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unverified_zero_credit rcpt h
+
+example (rcpt : ConstellationCore.CoopPoolReciprocity.ProofReceipt) (h : rcpt.axiomsClean = false) :
+    ConstellationCore.CoopPoolReciprocity.receiptCredit rcpt = 0 :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unclean_axioms_zero_credit rcpt h
+
+example (b : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle)
+    (h : ConstellationCore.CoopPoolReciprocity.v400SuperConvergenceAdmit b = true) :
+    (b.memUsed ≤ b.memCap ∧ b.hostWrites = 0 ∧ b.landlockRo = true) ∧
+    (b.rcpt.kernelVerified = true ∧ b.rcpt.axiomsClean = true ∧
+      b.rcpt.taskDigest = b.rcpt.verifiedDigest ∧
+      ConstellationCore.CoopPoolReciprocity.receiptCredit b.rcpt = b.rcpt.baseCredit) ∧
+    (1 ≤ b.workers ∧ b.workers * b.overhead < (b.workers - 1) * b.work ∧
+      ConstellationCore.CoopPoolReciprocity.sybilSplitCredit b.rewardPool b.poolDenom b.sybilWeights ≤ b.rewardPool) ∧
+    (0 < ConstellationCore.CoopPoolReciprocity.receiptCredit b.rcpt ∧ b.oldMastery ≤ b.newMastery) ∧
+    (b.cltIntrinsic + b.cltExtraneous + b.cltGermane ≤ b.cltCap ∧ b.peekCount = 0) ∧
+    (evalQedLeafGate b.k6Inputs = true ∧
+      ConstellationCore.CoopPoolReciprocity.decideQedLeafEq1 b.k7State = .passed) :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_six_pillar_super_convergence_bridge b h
+
+example (b : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle) (hw : 1 ≤ b.hostWrites) :
+    ConstellationCore.CoopPoolReciprocity.v400SuperConvergenceAdmit b = false :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_os_host_write_bridge b hw
+
+example (b : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle) (hu : b.rcpt.kernelVerified = false) :
+    ConstellationCore.CoopPoolReciprocity.v400SuperConvergenceAdmit b = false :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_unverified_receipt_bridge b hu
+
+example (b : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle)
+    (hbad : b.k7State.phase1PreImportPassed = false ∨ 1 ≤ b.k6Inputs.smuggledCount) :
+    ConstellationCore.CoopPoolReciprocity.v400SuperConvergenceAdmit b = false :=
+  ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_k7_or_k6_bridge b hbad
+
+/-! ## Lab 12: CertKernelMPC OS seL4 CDT + F_{M_61} SPDZ + VCG Escrow (18 Theorems) -/
+
+example (parentRights mask : Nat) :
+    ConstellationCore.CertKernelMPC.rightsSubset
+      (ConstellationCore.CertKernelMPC.cdtMintRights parentRights mask) parentRights = true :=
+  ProofDojo.Labs.CertMpcCdt.cdt_mint_non_amplifying_bridge parentRights mask
+
+example (nodes : List ConstellationCore.CertKernelMPC.CdtNode) (targetId : Nat) :
+    ConstellationCore.CertKernelMPC.cdtNoDanglingAliases
+      (ConstellationCore.CertKernelMPC.cdtRevoke nodes targetId) targetId = true :=
+  ProofDojo.Labs.CertMpcCdt.cdt_revoke_zero_dangling_bridge nodes targetId
+
+example (mfdAllowSealing : Bool) (sealMask payloadLen maxLen : Nat)
+    (h : ConstellationCore.CertKernelMPC.memfdCodePageAdmit mfdAllowSealing sealMask payloadLen maxLen = true) :
+    ConstellationCore.CertKernelMPC.memfdWritePermitted sealMask = false ∧
+    ConstellationCore.CertKernelMPC.memfdResizePermitted sealMask = false ∧
+    ConstellationCore.CertKernelMPC.memfdResealPermitted sealMask = false :=
+  ProofDojo.Labs.CertMpcCdt.memfd_seal_immutable_bridge mfdAllowSealing sealMask payloadLen maxLen h
+
+example (mfdAllowSealing : Bool) (sealMask payloadLen maxLen : Nat) (hlt : sealMask < 15) :
+    ConstellationCore.CertKernelMPC.memfdCodePageAdmit mfdAllowSealing sealMask payloadLen maxLen = false :=
+  ProofDojo.Labs.CertMpcCdt.memfd_seal_rejects_unsealed_bridge mfdAllowSealing sealMask payloadLen maxLen hlt
+
+example (parent a b : ConstellationCore.CertKernelMPC.FrameRange)
+    (hvalid : ConstellationCore.CertKernelMPC.retypeSplitValid parent a b = true) :
+    a.size + b.size ≤ parent.size ∧
+    ∀ addr : Nat, ConstellationCore.CertKernelMPC.inFrame addr a →
+      ConstellationCore.CertKernelMPC.inFrame addr b → False :=
+  ProofDojo.Labs.CertMpcCdt.retype_split_disjoint_and_conserving_bridge parent a b hvalid
+
+example :
+    ConstellationCore.CertKernelMPC.M61 = 2 ^ 61 - 1 ∧
+    ConstellationCore.CertKernelMPC.m61LucasCertOk = true :=
+  ProofDojo.Labs.CertMpcCdt.m61_lucas_primality_cert_bridge
+
+example (secret partialSum : Nat) (hsec : secret < ConstellationCore.CertKernelMPC.M61) :
+    ConstellationCore.CertKernelMPC.modAdd ConstellationCore.CertKernelMPC.M61
+      (partialSum % ConstellationCore.CertKernelMPC.M61)
+      (ConstellationCore.CertKernelMPC.closingShare ConstellationCore.CertKernelMPC.M61 secret partialSum) = secret :=
+  ProofDojo.Labs.CertMpcCdt.spdz_privacy_bijection_m61_bridge secret partialSum hsec
+
+example (a b c x y : Nat)
+    (hc : c % ConstellationCore.CertKernelMPC.M61 = (a * b) % ConstellationCore.CertKernelMPC.M61) :
+    ConstellationCore.CertKernelMPC.beaverEvalMod ConstellationCore.CertKernelMPC.M61 a b c x y =
+      (x * y) % ConstellationCore.CertKernelMPC.M61 :=
+  ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound_bridge a b c x y hc
+
+example (p alpha alphaInv x delta : Nat)
+    (hp : 1 < p) (hunit : (alpha * alphaInv) % p = 1) (hdelta_pos : 0 < delta) (hdelta_lt : delta < p) :
+    (alpha * ((x + delta) % p)) % p ≠ (alpha * x) % p :=
+  ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected_bridge p alpha alphaInv x delta hp hunit hdelta_pos hdelta_lt
+
+example (p alpha openedVal : Nat) :
+    ConstellationCore.CertKernelMPC.spdzMacCheck p alpha openedVal ((alpha * openedVal) % p) = true :=
+  ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts_bridge p alpha openedVal
+
+example (pqValid classicalValid domainBound : Bool) (h1 h2 : Nat)
+    (h : ConstellationCore.CertKernelMPC.hybridCombinerAdmit pqValid classicalValid domainBound h1 h2 = true) :
+    pqValid = true ∧ classicalValid = true ∧ domainBound = true ∧ h1 = h2 :=
+  ProofDojo.Labs.CertMpcCdt.hybrid_combiner_requires_both_bridge pqValid classicalValid domainBound h1 h2 h
+
+example (trueVal altBid wOtherOut wOtherIn : Nat) (hle : wOtherIn ≤ wOtherOut) :
+    ConstellationCore.CertKernelMPC.vcgUtilityInt trueVal altBid wOtherOut wOtherIn ≤
+    ConstellationCore.CertKernelMPC.vcgUtilityInt trueVal trueVal wOtherOut wOtherIn :=
+  ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic_bridge trueVal altBid wOtherOut wOtherIn hle
+
+example (trueVal wOtherOut wOtherIn : Nat) :
+    0 ≤ ConstellationCore.CertKernelMPC.vcgUtilityInt trueVal trueVal wOtherOut wOtherIn :=
+  ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir_bridge trueVal wOtherOut wOtherIn
+
+example (bid wOtherOut wOtherIn : Nat)
+    (hw : ConstellationCore.CertKernelMPC.vcgWins bid wOtherOut wOtherIn = true) :
+    ConstellationCore.CertKernelMPC.vcgPayment bid wOtherOut wOtherIn ≤ bid :=
+  ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid_bridge bid wOtherOut wOtherIn hw
+
+example (bond bribe pNum pDen : Nat)
+    (hsafe : ConstellationCore.CertKernelMPC.escrowBondSafe bond bribe pNum pDen = true) :
+    ConstellationCore.CertKernelMPC.escrowDishonestNetScaled bond bribe pNum pDen < 0 :=
+  ProofDojo.Labs.CertMpcCdt.escrow_unique_honest_equilibrium_bridge bond bribe pNum pDen hsafe
+
+example (goalsFinal : Nat) (kernelVerified : Bool)
+    (eNum eDen alphaNum alphaDen : Nat)
+    (m : ConstellationCore.CertKernelMPC.MasteryClaim)
+    (q : ConstellationCore.CertKernelMPC.QedLeafInput)
+    (hBar : ConstellationCore.CertKernelMPC.worldModelAdmitProof goalsFinal kernelVerified = true)
+    (hVil : ConstellationCore.CertKernelMPC.villeRejectAdmit eNum eDen alphaNum alphaDen = true)
+    (hMast : ConstellationCore.CertKernelMPC.theoremGraphMasteryAdmit m = true) :
+    (kernelVerified = true ∧ goalsFinal = 0) ∧
+    (eDen ≤ eNum) ∧
+    (ConstellationCore.CertKernelMPC.dagEdgesAcyclic m.edges = true ∧ m.prereqsDone = m.prereqsTotal ∧
+      m.cexMutantCaught = true ∧ m.proofKernelVerified = true) ∧
+    (ConstellationCore.CertKernelMPC.qedLeafDecide { q with advisorPassed := true } =
+      ConstellationCore.CertKernelMPC.qedLeafDecide { q with advisorPassed := false }) :=
+  ProofDojo.Labs.CertMpcCdt.certkernel_mpc_learning_teaching_oss_bridge
+    goalsFinal kernelVerified eNum eDen alphaNum alphaDen m q hBar hVil hMast
+
+example (b : ConstellationCore.CertKernelMPC.SixPillarBundle)
+    (h : ConstellationCore.CertKernelMPC.sixPillarGate b = true) :
+    ConstellationCore.CertKernelMPC.memfdWritePermitted b.os.sealMask = false ∧
+    ConstellationCore.CertKernelMPC.memfdResizePermitted b.os.sealMask = false ∧
+    ConstellationCore.CertKernelMPC.memfdResealPermitted b.os.sealMask = false ∧
+    b.os.childFrameA.size + b.os.childFrameB.size ≤ b.os.parentFrame.size ∧
+    ConstellationCore.CertKernelMPC.cdtNoDanglingAliases
+      (ConstellationCore.CertKernelMPC.cdtRevoke b.os.cdtNodes b.os.revokeTarget) b.os.revokeTarget = true ∧
+    ConstellationCore.CertKernelMPC.m61LucasCertOk = true ∧
+    b.crypto.pqValid = true ∧
+    b.crypto.classicalValid = true ∧
+    b.crypto.pqTranscriptHash = b.crypto.classicalTranscriptHash ∧
+    0 ≤ ConstellationCore.CertKernelMPC.vcgUtilityInt b.decent.trueVal b.decent.trueVal b.decent.wOtherOut b.decent.wOtherIn ∧
+    ConstellationCore.CertKernelMPC.escrowDishonestNetScaled b.decent.bond b.decent.bribe b.decent.pNum b.decent.pDen < 0 ∧
+    b.learning.goalsAfter < b.learning.goalsBefore ∧
+    b.learning.proofKernelVerified = true ∧
+    b.learning.goalsFinal = 0 ∧
+    b.learning.eDen ≤ b.learning.eNum ∧
+    b.teaching.cexMutantCaught = true ∧
+    b.teaching.prereqsDone = b.teaching.prereqsTotal ∧
+    ConstellationCore.CertKernelMPC.qedLeafDecide { b.qedLeaf with advisorPassed := true } =
+      ConstellationCore.CertKernelMPC.GateOutcome.passed ∧
+    ConstellationCore.CertKernelMPC.qedLeafDecide { b.qedLeaf with advisorPassed := false } =
+      ConstellationCore.CertKernelMPC.GateOutcome.passed :=
+  ProofDojo.Labs.CertMpcCdt.certkernel_mpc_six_pillar_sound_bridge b h
+
+example :
+    (ConstellationCore.CertKernelMPC.memfdCodePageAdmit true 6 256 4096 = false ∧
+      ConstellationCore.CertKernelMPC.memfdWritePermitted 6 = true ∧
+      ConstellationCore.CertKernelMPC.memfdResealPermitted 6 = true) ∧
+    ((37 * 1) % ConstellationCore.CertKernelMPC.M61 ≠ 0 ∧
+      ConstellationCore.CertKernelMPC.spdzMacCheck ConstellationCore.CertKernelMPC.M61 37 101
+        ((37 * 100) % ConstellationCore.CertKernelMPC.M61) = false) ∧
+    (ConstellationCore.CertKernelMPC.hybridCombinerAdmit false true true 9001 9001 = false ∧
+      ConstellationCore.CertKernelMPC.hybridCombinerAdmit true false true 9001 9001 = false) ∧
+    (ConstellationCore.CertKernelMPC.escrowBondSafe 100 50 1 4 = false ∧
+      0 < ConstellationCore.CertKernelMPC.escrowDishonestNetScaled 100 50 1 4) :=
+  ProofDojo.Labs.CertMpcCdt.certkernel_mpc_fail_closed_disproofs_bridge
+
+/-! ## Lab 13: Real-Code CVE Pedagogy Pillar 52 (21 Theorems) -/
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt)
+    (h : ConstellationCore.RealCodeCvePedagogy.cveAntiPeekOk a = true) :
+    a.commitReveal.commitRound < a.commitReveal.revealRound ∧
+    a.commitReveal.attemptCommitDigest = a.commitReveal.expectedCommitDigest ∧
+    a.commitReveal.preCommitHintPeeks = 0 ∧
+    a.commitReveal.cltLoad ≤ a.commitReveal.cltBudget ∧
+    a.sorryCount = 0 ∧
+    a.bugClassCode = a.expectedBugClassCode ∧
+    a.pillarPatchOk = true :=
+  ProofDojo.Labs.RealCodeCve.cve_anti_peek_commit_before_reveal_sound_bridge a h
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt)
+    (hpeek : 0 < a.commitReveal.preCommitHintPeeks) :
+    ConstellationCore.RealCodeCvePedagogy.cveAntiPeekOk a = false ∧
+    ConstellationCore.RealCodeCvePedagogy.cveAwardedMastery a = 0 :=
+  ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_hint_peek_bridge a hpeek
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt) (hsorry : 0 < a.sorryCount) :
+    ConstellationCore.RealCodeCvePedagogy.cveAntiPeekOk a = false ∧
+    ConstellationCore.RealCodeCvePedagogy.cveAwardedMastery a = 0 :=
+  ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_sorry_bridge a hsorry
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt)
+    (hne : a.bugClassCode ≠ a.expectedBugClassCode) :
+    ConstellationCore.RealCodeCvePedagogy.cveAntiPeekOk a = false ∧
+    ConstellationCore.RealCodeCvePedagogy.cveAwardedMastery a = 0 :=
+  ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_wrong_bug_class_bridge a hne
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt)
+    (hno : a.commitReveal.mutantKilled = false) :
+    ConstellationCore.RealCodeCvePedagogy.cveAwardedMastery a = 0 :=
+  ProofDojo.Labs.RealCodeCve.cve_mastery_zero_without_mutant_kill_bridge a hno
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt) :
+    ConstellationCore.RealCodeCvePedagogy.cveAwardedMastery a ≤ a.commitReveal.maxMasteryDelta :=
+  ProofDojo.Labs.RealCodeCve.cve_mastery_bounded_by_cap_bridge a
+
+example (calN alphaNum alphaDen : Nat) (hden : 1 ≤ alphaDen) :
+    (alphaDen - alphaNum) * (calN + 1) ≤
+      ConstellationCore.RealCodeCvePedagogy.conformalMinCovered calN alphaNum alphaDen * alphaDen :=
+  ProofDojo.Labs.RealCodeCve.conformal_ceil_coverage_ge_target_bridge calN alphaNum alphaDen hden
+
+example (s : ConstellationCore.RealCodeCvePedagogy.OuterFringeSchedule)
+    (h : ConstellationCore.RealCodeCvePedagogy.outerFringeZpdAdmit s = true) :
+    ConstellationCore.RealCodeCvePedagogy.fringeMissingPrereqs s = 0 ∧
+    0 < s.targetSkillBit ∧
+    ConstellationCore.RealCodeCvePedagogy.fringeTargetMastered s = 0 ∧
+    (s.alphaDen - s.alphaNum) * (s.calN + 1) ≤
+      ConstellationCore.RealCodeCvePedagogy.conformalMinCovered s.calN s.alphaNum s.alphaDen * s.alphaDen ∧
+    s.zpdMinBps ≤ s.pLoBps ∧ s.pLoBps ≤ s.pHatBps ∧ s.pHatBps ≤ s.pHiBps ∧ s.pHiBps ≤ s.zpdMaxBps :=
+  ProofDojo.Labs.RealCodeCve.outer_fringe_schedule_sound_bridge s h
+
+example (s : ConstellationCore.RealCodeCvePedagogy.OuterFringeSchedule)
+    (hmiss : 0 < ConstellationCore.RealCodeCvePedagogy.fringeMissingPrereqs s) :
+    ConstellationCore.RealCodeCvePedagogy.outerFringeZpdAdmit s = false :=
+  ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_missing_prereq_bridge s hmiss
+
+example (s : ConstellationCore.RealCodeCvePedagogy.OuterFringeSchedule)
+    (hmast : 0 < ConstellationCore.RealCodeCvePedagogy.fringeTargetMastered s) :
+    ConstellationCore.RealCodeCvePedagogy.outerFringeZpdAdmit s = false :=
+  ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_already_mastered_bridge s hmast
+
+example (ringEntries headIdx tailIdx capLen capTag : Nat)
+    (h : ConstellationCore.RealCodeCvePedagogy.ioUringCheriOk ringEntries headIdx tailIdx capLen capTag = true) :
+    1 ≤ ringEntries ∧ headIdx < ringEntries ∧ tailIdx < ringEntries ∧ capTag = 1 ∧ tailIdx < capLen :=
+  ProofDojo.Labs.RealCodeCve.ioUring_cheri_admit_sound_bridge ringEntries headIdx tailIdx capLen capTag h
+
+example (ringEntries headIdx tailIdx capLen capTag : Nat) (hbad : capTag ≠ 1) :
+    ConstellationCore.RealCodeCvePedagogy.ioUringCheriOk ringEntries headIdx tailIdx capLen capTag = false :=
+  ProofDojo.Labs.RealCodeCve.ioUring_cheri_rejects_bad_tag_bridge ringEntries headIdx tailIdx capLen capTag hbad
+
+example (parentHashOk ratchetMono : Bool) (zombieLeaves epochPrev epochNext : Nat)
+    (h : ConstellationCore.RealCodeCvePedagogy.openMlsTreeKemOk parentHashOk ratchetMono zombieLeaves epochPrev epochNext = true) :
+    parentHashOk = true ∧ ratchetMono = true ∧ zombieLeaves = 0 ∧ epochNext = epochPrev + 1 :=
+  ProofDojo.Labs.RealCodeCve.openMls_treekem_admit_sound_bridge parentHashOk ratchetMono zombieLeaves epochPrev epochNext h
+
+example (parentHashOk ratchetMono : Bool) (zombieLeaves epochPrev epochNext : Nat) (hz : 0 < zombieLeaves) :
+    ConstellationCore.RealCodeCvePedagogy.openMlsTreeKemOk parentHashOk ratchetMono zombieLeaves epochPrev epochNext = false :=
+  ProofDojo.Labs.RealCodeCve.openMls_treekem_rejects_zombie_bridge parentHashOk ratchetMono zombieLeaves epochPrev epochNext hz
+
+example (n f q1 q2 overlap leafTag innerTag : Nat) (payload leftHash rightHash : List Nat)
+    (h : ConstellationCore.RealCodeCvePedagogy.cometBftQuorumMerkleOk n f q1 q2 leafTag innerTag = true)
+    (hInc : q1 + q2 ≤ n + overlap) :
+    f < overlap ∧ leafTag = 0 ∧ innerTag = 1 ∧
+    (0 : Nat) :: payload ≠ (1 : Nat) :: (leftHash ++ rightHash) :=
+  ProofDojo.Labs.RealCodeCve.cometBft_quorum_merkle_sound_bridge n f q1 q2 overlap leafTag innerTag payload leftHash rightHash h hInc
+
+example (t1 t2 ret1Bps ret2Bps stabBps minStabBps maxStabBps : Nat)
+    (h : ConstellationCore.RealCodeCvePedagogy.fsrsRetrievabilityOk t1 t2 ret1Bps ret2Bps stabBps minStabBps maxStabBps = true) :
+    t1 ≤ t2 ∧ ret2Bps ≤ ret1Bps ∧ ret1Bps ≤ 10000 ∧ 1 ≤ minStabBps ∧ minStabBps ≤ stabBps ∧ stabBps ≤ maxStabBps :=
+  ProofDojo.Labs.RealCodeCve.fsrs_retrievability_mono_sound_bridge t1 t2 ret1Bps ret2Bps stabBps minStabBps maxStabBps h
+
+example (prevVer newVer tsExpiry nowTime : Nat) (shaPinned : Bool)
+    (h : ConstellationCore.RealCodeCvePedagogy.tufSnapshotPinOk prevVer newVer tsExpiry nowTime shaPinned = true) :
+    shaPinned = true ∧ prevVer < newVer ∧ nowTime < tsExpiry :=
+  ProofDojo.Labs.RealCodeCve.tuf_snapshot_pin_sound_bridge prevVer newVer tsExpiry nowTime shaPinned h
+
+example (prevVer newVer tsExpiry nowTime : Nat) (shaPinned : Bool) (hroll : newVer ≤ prevVer) :
+    ConstellationCore.RealCodeCvePedagogy.tufSnapshotPinOk prevVer newVer tsExpiry nowTime shaPinned = false :=
+  ProofDojo.Labs.RealCodeCve.tuf_snapshot_rejects_rollback_bridge prevVer newVer tsExpiry nowTime shaPinned hroll
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt)
+    (s : ConstellationCore.RealCodeCvePedagogy.OuterFringeSchedule)
+    (h : ConstellationCore.RealCodeCvePedagogy.realCodeCveSessionAdmit a s = true) :
+    ConstellationCore.RealCodeCvePedagogy.RealCodeCveSessionSpec a s :=
+  ProofDojo.Labs.RealCodeCve.realCodeCveLab_full_admit_sound_bridge a s h
+
+example (a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt)
+    (s : ConstellationCore.RealCodeCvePedagogy.OuterFringeSchedule) (inp : QedLeafInputs)
+    (h : ConstellationCore.RealCodeCvePedagogy.realCodeCveTrustedReleaseAdmit a s inp = true) :
+    ConstellationCore.RealCodeCvePedagogy.RealCodeCveSessionSpec a s ∧
+    inp.smuggledCount = 0 ∧ inp.axiomStubs = 0 ∧
+    inp.incompleteCount = 0 ∧ inp.forbiddenAxioms = 0 :=
+  ProofDojo.Labs.RealCodeCve.realCodeCve_trusted_release_sound_bridge a s inp h
+
+example :
+    ConstellationCore.RealCodeCvePedagogy.realCodeCveSessionAdmit
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule = true ∧
+    ConstellationCore.RealCodeCvePedagogy.cveAwardedMastery
+      ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt = 15 ∧
+    ConstellationCore.RealCodeCvePedagogy.ioUringCheriOk 64 2 5 32 1 = true ∧
+    ConstellationCore.RealCodeCvePedagogy.openMlsTreeKemOk true true 0 7 8 = true ∧
+    ConstellationCore.RealCodeCvePedagogy.cometBftQuorumMerkleOk 7 2 5 5 0 1 = true ∧
+    ConstellationCore.RealCodeCvePedagogy.fsrsRetrievabilityOk 3 7 8800 7900 1400 100 36500 = true ∧
+    ConstellationCore.RealCodeCvePedagogy.tufSnapshotPinOk 11 12 2000 1500 true = true :=
+  ProofDojo.Labs.RealCodeCve.nonvac_lab13_real_code_cve_session_bridge
+
+/-! ## BugInjection H10-H12 Disproofs & Non-Vacuity Separations (12 Theorems) -/
+
+example : coopSybilNoAmplifyCheck ConstellationCore.CoopPoolReciprocity.sybilSplitCredit h10Witness = true :=
+  h10_coop_sybil_clean_holds
+
+example : coopSybilNoAmplifyCheck buggySybilSplitCredit h10Witness = false :=
+  h10_coop_sybil_buggy_amplifies
+
+example : ¬ (∀ c : CoopSybilCase, coopSybilNoAmplifyCheck buggySybilSplitCredit c = true) :=
+  h10_coop_sybil_disproof
+
+example : coopSybilNoAmplifyCheck ConstellationCore.CoopPoolReciprocity.sybilSplitCredit ≠
+    coopSybilNoAmplifyCheck buggySybilSplitCredit :=
+  h10_coop_sybil_nonvacuous
+
+example : memfdRejectsUnsealedExploit ConstellationCore.CertKernelMPC.memfdCodePageAdmit h11Witness = true :=
+  h11_cert_mpc_clean_rejects
+
+example : memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit h11Witness = false :=
+  h11_cert_mpc_buggy_accepts_exploit
+
+example : ¬ (∀ c : MemfdSealCase, memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit c = true) :=
+  h11_cert_mpc_disproof
+
+example : memfdRejectsUnsealedExploit ConstellationCore.CertKernelMPC.memfdCodePageAdmit ≠
+    memfdRejectsUnsealedExploit buggyMemfdCodePageAdmit :=
+  h11_cert_mpc_nonvacuous
+
+example : cvePeekRejectsExploit ConstellationCore.RealCodeCvePedagogy.cveAntiPeekOk h12Witness = true :=
+  h12_cve_peek_clean_rejects
+
+example : cvePeekRejectsExploit buggyCveAntiPeekAllowPeek h12Witness = false :=
+  h12_cve_peek_buggy_accepts_exploit
+
+example : ¬ (∀ a : ConstellationCore.RealCodeCvePedagogy.CveDrillAttempt,
+    cvePeekRejectsExploit buggyCveAntiPeekAllowPeek a = true) :=
+  h12_cve_peek_disproof
+
+example : cvePeekRejectsExploit ConstellationCore.RealCodeCvePedagogy.cveAntiPeekOk ≠
+    cvePeekRejectsExploit buggyCveAntiPeekAllowPeek :=
+  h12_cve_peek_nonvacuous
+
+/-! ## Strict Standard Axiom Pinning (224 Audited Theorems, strictly `<= {propext}`) -/
 
 -- Pedagogy & ZPD (8 theorems)
 
@@ -1066,96 +1484,6 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.Labs.DecentBftQuorum.bft_subquorum_buggy_disproof
 
--- Lab 6: GAR (arXiv:2510.11769) & Reflected Fenchel-Young Calibration (arXiv:2612.30058) (22 theorems)
-
-/-- info: 'ProofDojo.GarReflectedFy.gar_zero_credit_without_kernel_accept' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.gar_zero_credit_without_kernel_accept
-
-/-- info: 'ProofDojo.GarReflectedFy.gar_sorry_detected_zero_credit' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.gar_sorry_detected_zero_credit
-
-/-- info: 'ProofDojo.GarReflectedFy.gar_reward_clamped_in_band' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.gar_reward_clamped_in_band
-
-/-- info: 'ProofDojo.GarReflectedFy.gar_fusion_difficulty_monotone_and_bounded' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.gar_fusion_difficulty_monotone_and_bounded
-
-/-- info: 'ProofDojo.GarReflectedFy.gar_zero_sum_band_conservation' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.gar_zero_sum_band_conservation
-
-/-- info: 'ProofDojo.GarReflectedFy.gar_multi_round_budget_conservation' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.gar_multi_round_budget_conservation
-
-/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg
-
-/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_score_dominates_each_gap' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.reflected_fy_score_dominates_each_gap
-
-/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_spo_plus_symmetric_lambda2' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.reflected_fy_spo_plus_symmetric_lambda2
-
-/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_cures_naive_self_centering_witness' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.reflected_fy_cures_naive_self_centering_witness
-
-/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_universal_refinement_bound' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.reflected_fy_universal_refinement_bound
-
-/-- info: 'ProofDojo.GarReflectedFy.split_conformal_finite_sample_coverage_bound' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.split_conformal_finite_sample_coverage_bound
-
-/-- info: 'ProofDojo.GarReflectedFy.split_conformal_monotone_in_k' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.split_conformal_monotone_in_k
-
-/-- info: 'ProofDojo.GarReflectedFy.split_conformal_rejects_excess_tail' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.split_conformal_rejects_excess_tail
-
-/-- info: 'ProofDojo.GarReflectedFy.nonvac_gar_admissible_round' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.nonvac_gar_admissible_round
-
-/-- info: 'ProofDojo.GarReflectedFy.nonvac_gar_fused_task' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.nonvac_gar_fused_task
-
-/-- info: 'ProofDojo.GarReflectedFy.nonvac_reflected_fy_instance' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.nonvac_reflected_fy_instance
-
-/-- info: 'ProofDojo.GarReflectedFy.nonvac_split_conformal_calibrated' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.nonvac_split_conformal_calibrated
-
-/-- info: 'ProofDojo.GarReflectedFy.disproof_m01_gar_credit_on_sorry' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.disproof_m01_gar_credit_on_sorry
-
-/-- info: 'ProofDojo.GarReflectedFy.disproof_m02_gar_unclamped_reward' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.disproof_m02_gar_unclamped_reward
-
-/-- info: 'ProofDojo.GarReflectedFy.disproof_m03_rfy_dropped_reflection' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.disproof_m03_rfy_dropped_reflection
-
-/-- info: 'ProofDojo.GarReflectedFy.disproof_m04_split_conformal_weakened_denom' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.GarReflectedFy.disproof_m04_split_conformal_weakened_denom
-
 -- Lab 7 (VeriEpoch OS): Confidential Realm + WASI Attenuation (10 theorems)
 
 /-- info: 'ProofDojo.Labs.OsRealmWasi.andBits_comm' depends on axioms: [propext] -/
@@ -1286,125 +1614,7 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound
 
--- Lab 10 (Wave 92 CertKernelMPC): seL4 CDT + memfd_seal 0xF + F_{M_61} SPDZ + VCG DSIC (29 theorems)
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtMint_non_amplifying' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtMint_non_amplifying
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtMint_transitive_non_amplifying' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtMint_transitive_non_amplifying
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtRevoke_preserves_length' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtRevoke_preserves_length
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtRevoke_zero_dangling' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.cdtRevoke_zero_dangling
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_write' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_write
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_resize' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_resize
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_reseal' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_reseal
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_implies_immutable' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_implies_immutable
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_rejects_unsealed' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_rejects_unsealed
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_sound' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_sound
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.m61_eq_pow61_sub1' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.m61_eq_pow61_sub1
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.beaver_triple_mod_sound' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_mod_sound
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_nonzero' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_nonzero
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_m61_forgery_nonzero' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_m61_forgery_nonzero
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_sound' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_sound
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_sound' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_sound
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_sound' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_sound
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_unsealed' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_unsealed
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_no_allow_seal' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_no_allow_seal
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_rejects_forged_mac' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_rejects_forged_mac
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_rejects_inverted_ext' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_rejects_inverted_ext
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_unsealed' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_unsealed
-
-/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_forged_mac' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_forged_mac
-
--- BugInjection H1–H10 (40 theorems)
+-- BugInjection H1–H8 (32 theorems)
 
 /-- info: 'ProofDojo.BugInjection.h1_landlock_clean_safe' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
@@ -1534,39 +1744,7 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.BugInjection.h8_rlvr_nonvacuous
 
-/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_clean_rejects' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_clean_rejects
-
-/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_buggy_accepts_exploit' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_buggy_accepts_exploit
-
-/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_disproof' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_disproof
-
-/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_nonvacuous' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_nonvacuous
-
-/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_clean_rejects' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_clean_rejects
-
-/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_buggy_accepts_exploit' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_buggy_accepts_exploit
-
-/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_disproof' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_disproof
-
-/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_nonvacuous' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_nonvacuous
-
--- Constructive Non-Vacuity Inhabitants (12 theorems)
+-- Constructive Non-Vacuity Inhabitants (11 theorems)
 
 /-- info: 'ProofDojo.NonVacuity.nonvac_pedagogy_mastery' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
@@ -1608,12 +1786,460 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd
 
-/-- info: 'ProofDojo.NonVacuity.nonvac_cert_mpc_cdt' depends on axioms: [propext] -/
+/-- info: 'ProofDojo.NonVacuity.nonvac_veriworld_control' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ProofDojo.NonVacuity.nonvac_cert_mpc_cdt
+#print axioms ProofDojo.NonVacuity.nonvac_veriworld_control
 
 /-- info: 'ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all
+
+-- BugInjection H9 (4 theorems)
+
+/-- info: 'ProofDojo.BugInjection.h9_vwc_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_vwc_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h9_vwc_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_vwc_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h9_vwc_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_vwc_disproof
+
+/-- info: 'ProofDojo.BugInjection.h9_vwc_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_vwc_nonvacuous
+
+-- Lab 6: GAR & Reflected FY Axiom Pins (22 theorems)
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_zero_credit_without_kernel_accept' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_zero_credit_without_kernel_accept
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_sorry_detected_zero_credit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_sorry_detected_zero_credit
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_reward_clamped_in_band' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_reward_clamped_in_band
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_fusion_difficulty_monotone_and_bounded' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_fusion_difficulty_monotone_and_bounded
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_zero_sum_band_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_zero_sum_band_conservation
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_multi_round_budget_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_multi_round_budget_conservation
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_score_dominates_each_gap' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_score_dominates_each_gap
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_spo_plus_symmetric_lambda2' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_spo_plus_symmetric_lambda2
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_cures_naive_self_centering_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_cures_naive_self_centering_witness
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_universal_refinement_bound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_universal_refinement_bound
+
+/-- info: 'ProofDojo.GarReflectedFy.split_conformal_finite_sample_coverage_bound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.split_conformal_finite_sample_coverage_bound
+
+/-- info: 'ProofDojo.GarReflectedFy.split_conformal_monotone_in_k' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.split_conformal_monotone_in_k
+
+/-- info: 'ProofDojo.GarReflectedFy.split_conformal_rejects_excess_tail' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.split_conformal_rejects_excess_tail
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_gar_admissible_round' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_gar_admissible_round
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_gar_fused_task' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_gar_fused_task
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_reflected_fy_instance' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_reflected_fy_instance
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_split_conformal_calibrated' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_split_conformal_calibrated
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m01_gar_credit_on_sorry' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m01_gar_credit_on_sorry
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m02_gar_unclamped_reward' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m02_gar_unclamped_reward
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m03_rfy_dropped_reflection' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m03_rfy_dropped_reflection
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m04_split_conformal_weakened_denom' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m04_split_conformal_weakened_denom
+
+-- Lab 10: VeriWorldControl Six-Pillar Synthesis × Kernel #6 (12 theorems)
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_os_cap_attenuation_and_exhaustion_halt' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_os_cap_attenuation_and_exhaustion_halt
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_os_safe_admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_os_safe_admit_sound
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_heals_quantum_compromise' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_heals_quantum_compromise
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_rejects_incomplete_or_replay' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_rejects_incomplete_or_replay
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_quorum_and_compression' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_quorum_and_compression
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_rejects_dup_or_equivocation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_rejects_dup_or_equivocation
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_learning_cls_rsi_dual_mdl_and_anchor' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_learning_cls_rsi_dual_mdl_and_anchor
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_teaching_world_model_zpd_no_leak' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_teaching_world_model_zpd_no_leak
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_oss_c3a_reproducible_zero_sorry' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_oss_c3a_reproducible_zero_sorry
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_master_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_master_sound
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_trusted_closure_kernel6_composition' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_trusted_closure_kernel6_composition
+
+/-- info: 'ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_non_separable_and_canonical' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_non_separable_and_canonical
+
+-- Lab 11: Decentralized Cooperative Proof-Pool Reciprocity (16 theorems)
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_solo_dominance_breakeven_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_solo_dominance_breakeven_bridge
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_beats_solo_iff_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_beats_solo_iff_bridge
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_single_worker_never_dominates' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_single_worker_never_dominates
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_exact_breakeven_killed' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_exact_breakeven_killed
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_two_way_invariance' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_two_way_invariance
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_nway_invariance' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_nway_invariance
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_pool_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_sybil_pool_conservation
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_credit_deterministic_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_credit_deterministic_sound
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_receipt' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_receipt
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_k7' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_advisor_non_interference_k7
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unverified_zero_credit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unverified_zero_credit
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unclean_axioms_zero_credit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_receipt_unclean_axioms_zero_credit
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_six_pillar_super_convergence_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_six_pillar_super_convergence_bridge
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_os_host_write_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_os_host_write_bridge
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_unverified_receipt_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_unverified_receipt_bridge
+
+/-- info: 'ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_k7_or_k6_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.DecentCoopProofPool.coopPool_super_convergence_rejects_k7_or_k6_bridge
+
+-- Lab 12: CertKernelMPC OS seL4 CDT + F_{M_61} SPDZ + VCG Escrow (18 theorems)
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.cdt_mint_non_amplifying_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.cdt_mint_non_amplifying_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.cdt_revoke_zero_dangling_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.cdt_revoke_zero_dangling_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.memfd_seal_immutable_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.memfd_seal_immutable_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.memfd_seal_rejects_unsealed_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.memfd_seal_rejects_unsealed_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.retype_split_disjoint_and_conserving_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.retype_split_disjoint_and_conserving_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.m61_lucas_primality_cert_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.m61_lucas_primality_cert_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_privacy_bijection_m61_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_privacy_bijection_m61_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.hybrid_combiner_requires_both_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.hybrid_combiner_requires_both_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.escrow_unique_honest_equilibrium_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.escrow_unique_honest_equilibrium_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certkernel_mpc_learning_teaching_oss_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certkernel_mpc_learning_teaching_oss_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certkernel_mpc_six_pillar_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certkernel_mpc_six_pillar_sound_bridge
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certkernel_mpc_fail_closed_disproofs_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certkernel_mpc_fail_closed_disproofs_bridge
+
+-- Lab 13: Real-Code CVE Pedagogy Pillar 52 (21 theorems)
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.cve_anti_peek_commit_before_reveal_sound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_commit_before_reveal_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_hint_peek_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_hint_peek_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_sorry_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_sorry_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_wrong_bug_class_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.cve_anti_peek_rejects_wrong_bug_class_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.cve_mastery_zero_without_mutant_kill_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.cve_mastery_zero_without_mutant_kill_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.cve_mastery_bounded_by_cap_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.cve_mastery_bounded_by_cap_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.conformal_ceil_coverage_ge_target_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.conformal_ceil_coverage_ge_target_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.outer_fringe_schedule_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.outer_fringe_schedule_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_missing_prereq_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_missing_prereq_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_already_mastered_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.outer_fringe_rejects_already_mastered_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.ioUring_cheri_admit_sound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.ioUring_cheri_admit_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.ioUring_cheri_rejects_bad_tag_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.ioUring_cheri_rejects_bad_tag_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.openMls_treekem_admit_sound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.openMls_treekem_admit_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.openMls_treekem_rejects_zombie_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.openMls_treekem_rejects_zombie_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.cometBft_quorum_merkle_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.cometBft_quorum_merkle_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.fsrs_retrievability_mono_sound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.fsrs_retrievability_mono_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.tuf_snapshot_pin_sound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.tuf_snapshot_pin_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.tuf_snapshot_rejects_rollback_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.tuf_snapshot_rejects_rollback_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.realCodeCveLab_full_admit_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.realCodeCveLab_full_admit_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.realCodeCve_trusted_release_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.realCodeCve_trusted_release_sound_bridge
+
+/-- info: 'ProofDojo.Labs.RealCodeCve.nonvac_lab13_real_code_cve_session_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.RealCodeCve.nonvac_lab13_real_code_cve_session_bridge
+
+-- BugInjection H10-H12 (12 theorems)
+
+/-- info: 'ProofDojo.BugInjection.h10_coop_sybil_clean_holds' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_clean_holds
+
+/-- info: 'ProofDojo.BugInjection.h10_coop_sybil_buggy_amplifies' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_buggy_amplifies
+
+/-- info: 'ProofDojo.BugInjection.h10_coop_sybil_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_disproof
+
+/-- info: 'ProofDojo.BugInjection.h10_coop_sybil_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_coop_sybil_nonvacuous
+
+/-- info: 'ProofDojo.BugInjection.h11_cert_mpc_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h11_cert_mpc_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h11_cert_mpc_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_disproof
+
+/-- info: 'ProofDojo.BugInjection.h11_cert_mpc_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h11_cert_mpc_nonvacuous
+
+/-- info: 'ProofDojo.BugInjection.h12_cve_peek_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h12_cve_peek_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h12_cve_peek_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h12_cve_peek_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h12_cve_peek_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h12_cve_peek_disproof
+
+/-- info: 'ProofDojo.BugInjection.h12_cve_peek_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h12_cve_peek_nonvacuous
+
+-- Lab 11-13 NonVacuity Inhabitants (3 theorems)
+
+/-- info: 'ProofDojo.NonVacuity.nonvac_decent_coop_proof_pool' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_decent_coop_proof_pool
+
+/-- info: 'ProofDojo.NonVacuity.nonvac_cert_mpc_cdt' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_cert_mpc_cdt
+
+/-- info: 'ProofDojo.NonVacuity.nonvac_real_code_cve_pedagogy' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_real_code_cve_pedagogy
 
 end ProofDojo.Challenge

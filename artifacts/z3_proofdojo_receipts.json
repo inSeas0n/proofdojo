@@ -5,10 +5,10 @@
   "cuda_visible_devices": "-1",
   "all_passed": true,
   "summary": {
-    "laws_passed": 20,
-    "laws_total": 20,
-    "guards_necessary": 74,
-    "guards_total": 74,
+    "laws_passed": 22,
+    "laws_total": 22,
+    "guards_necessary": 85,
+    "guards_total": 85,
     "implies_used": 0
   },
   "laws": [
@@ -543,35 +543,25 @@
     },
     {
       "law_id": "PD18",
-      "pillar": "OS",
-      "description": "Linux memfd_seal 0xF blocks write & reseal while seL4 CDT mint never amplifies rights",
+      "pillar": "Learning",
+      "description": "GAR kernel-accept zero-sum band conservation & split-conformal (n+1-k)/(n+1) >= 1-alpha",
       "anti_vacuity": "sat",
       "soundness": "unsat",
-      "guards_necessary": 5,
-      "guards_total": 5,
+      "guards_necessary": 3,
+      "guards_total": 3,
       "guard_details": [
         {
-          "guard": "allow_sealing_flag",
+          "guard": "kernel_accept_only",
           "drop_check": "sat",
           "necessary": true
         },
         {
-          "guard": "all_four_seals_0xF",
+          "guard": "zero_sum_band",
           "drop_check": "sat",
           "necessary": true
         },
         {
-          "guard": "payload_positive",
-          "drop_check": "sat",
-          "necessary": true
-        },
-        {
-          "guard": "payload_bounded",
-          "drop_check": "sat",
-          "necessary": true
-        },
-        {
-          "guard": "cdt_attenuated_mint",
+          "guard": "conformal_tail_bound",
           "drop_check": "sat",
           "necessary": true
         }
@@ -580,25 +570,45 @@
     },
     {
       "law_id": "PD19",
-      "pillar": "Cryptography",
-      "description": "SPDZ Beaver-triple reproduces x*y mod p and invertible MAC key catches every non-zero forgery delta",
+      "pillar": "Open Source",
+      "description": "Lab 10 VeriWorldControl: 0 dirty caps, full ML-KEM chunks, BFT honest overlap >= 1, non-regressing anchor, 0 leak, 0 sorry",
       "anti_vacuity": "sat",
       "soundness": "unsat",
-      "guards_necessary": 3,
-      "guards_total": 3,
+      "guards_necessary": 7,
+      "guards_total": 7,
       "guard_details": [
         {
-          "guard": "beaver_triple_valid",
+          "guard": "os_zero_dirty_caps",
           "drop_check": "sat",
           "necessary": true
         },
         {
-          "guard": "mac_key_invertible",
+          "guard": "crypto_complete_chunks",
           "drop_check": "sat",
           "necessary": true
         },
         {
-          "guard": "forgery_delta_nonzero",
+          "guard": "decent_q1_bft",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "decent_q2_bft",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "learning_anchor_nonreg",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "teaching_no_proof_leak",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "oss_c3a_zero_sorry",
           "drop_check": "sat",
           "necessary": true
         }
@@ -608,14 +618,83 @@
     {
       "law_id": "PD20",
       "pillar": "Decentralized",
-      "description": "FormalEcon VCG Clarke-Pivot guarantees truthful bidding maximizes utility (DSIC) and stays >= 0 (IR)",
+      "description": "Lab 11 DecentCoopProofPool: solo-dominance break-even, 2-way floor-division Sybil conservation, and kernel-verified receipt",
       "anti_vacuity": "sat",
       "soundness": "unsat",
-      "guards_necessary": 1,
-      "guards_total": 1,
+      "guards_necessary": 3,
+      "guards_total": 3,
       "guard_details": [
         {
-          "guard": "externality_nonneg",
+          "guard": "overhead_below_breakeven",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "weights_within_denom",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "receipt_kernel_verified",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD21",
+      "pillar": "OS",
+      "description": "Lab 12 CertKernelMPC: memfd_seal >= 15, non-negative Clarke-Pivot externality + VCG DSIC+IR, and strict bond-slashing deterrence",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "memfd_all_seals_latched",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "vcg_externality_nonneg",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "escrow_deterrence_strict",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD22",
+      "pillar": "Teaching",
+      "description": "Lab 13 RealCodeCvePedagogy: zero pre-commit peek, zero sorry, exact split-conformal coverage, and Wilson ZPD",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 4,
+      "guards_total": 4,
+      "guard_details": [
+        {
+          "guard": "anti_peek_zero",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_sorry_submission",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "wilson_lo_in_zpd",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "wilson_hi_in_zpd",
           "drop_check": "sat",
           "necessary": true
         }
