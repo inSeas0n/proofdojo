@@ -1,7 +1,7 @@
 [project]
 name = "proofdojo"
-version = "0.3.0"
-description = "Machine-verified 6-pillar Teaching & Learning engine (Pure-Init Lean 4.37.0 + Z3) with 8 executable BugInjection mastery labs (Landlock, FROST, MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum, VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD)."
+version = "0.4.0"
+description = "Unified 10-lab machine-verified 6-pillar Teaching & Learning engine (Pure-Init Lean 4.37.0 + Z3 + C11) covering Landlock, FROST, MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young Calibration, VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD, and Wave 92 CertKernelMPC (seL4 CDT/memfd_seal/SPDZ-M61/VCG)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"

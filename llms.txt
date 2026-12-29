@@ -1,23 +1,19 @@
-# ProofDojo (`v0.3.0`) — Agent Index
+# ProofDojo (`v0.4.0`) — Agent Index
 
-> Machine-verified 6-pillar Teaching & Learning engine (`OS · Learning · Teaching · Cryptography · Decentralized · Open Source`) in Pure-`Init` Lean `4.37.0` + Z3 (`C3/A` sealed, `5/5 KERNEL_PARANOID`, Kernel #6 `0` smuggled).
+> Unified 10-lab machine-verified 6-pillar Teaching & Learning engine (`OS · Learning · Teaching · Cryptography · Decentralized · Open Source`) in Pure-`Init` Lean `4.37.0` + Z3 + C11 (Palomar `7/7`, Kernel #6 `0` smuggled, `PASS_QED_LEAF`).
 
 - Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X; https://jordanendres.com)
 - License: MIT
-- Toolchain: Lean 4.37.0 (Pure-Init, 0 Mathlib, 0 Classical.choice, <= {propext}), Z3, Python >=3.11 (stdlib)
+- Toolchain: Lean 4.37.0 (Pure-Init, 0 Mathlib, 0 Classical.choice, <= {propext}), Z3, Python >=3.11, C11
 - Key Files:
-  - `lean/ProofDojo/Spec/{SecuritySpec,HoistedSpec}.lean` — Tier-1 TCB spec (<= 5% ex-vendor, 0 smuggled)
-  - `lean/ProofDojo/Proofs/PedagogyProofs.lean` — DAG acyclicity, ZPD frontier, FSRS mastery gate
-  - `lean/ProofDojo/Labs/OsLandlockLab.lean` — Lab 1 OS: Linux Landlock LSM (`H1`)
-  - `lean/ProofDojo/Labs/CryptoFrostLab.lean` — Lab 2 Crypto: RFC 9591 FROST (`H2`)
-  - `lean/ProofDojo/Labs/DecentMlsTreeKemLab.lean` — Lab 3 Decentralized: RFC 9420 MLS TreeKEM (`H3`)
-  - `lean/ProofDojo/Labs/OsEbpfAlu32Lab.lean` — Lab 4 OS: Linux eBPF ALU32 (`H4`)
-  - `lean/ProofDojo/Labs/DecentBftQuorumLab.lean` — Lab 5 Decentralized: BFT 3f+1 Quorum (`H5`)
-  - `lean/ProofDojo/Labs/OsRealmWasiLab.lean` — Lab 7 OS: Confidential Realm + WASI (`H6`)
-  - `lean/ProofDojo/Labs/DecentC2spPeerDasLab.lean` — Lab 8 Crypto/Decent: C2SP Quorum + PeerDAS (`H7`)
-  - `lean/ProofDojo/Labs/LearningRlvrZpdLab.lean` — Lab 9 Learning/Teaching: e-Process RLVR + Q-Matrix ZPD (`H8`)
-  - `lean/ProofDojo/BugInjection/All.lean` & `NonVacuity.lean` — 8 zero-axiom `BugCert` disproofs + 11 inhabitants
-  - `lean/Challenge.lean` & `comparator.json` — Palomar `C3/A` mirror of all 115 theorems (`5/5 KERNEL_PARANOID`)
-  - `assets/proofdojo_interactive_lab.html` — Standalone zero-CDN 8-lab Socratic Proof Playground
-  - `src/proofdojo/engine.py` & `cli.py` — Dojo CLI + 108-vector Diffo (`r=1.0`) + 8/8 TempDir mutants
-  - `scripts/verify_proofdojo_z3_laws.py` & `trust_audit.py` — 17-law Z3 (`PD01-PD17`) & Dual-TCB auditor
+  - `lean/ProofDojo/Spec/{SecuritySpec,HoistedSpec,GarReflectedFySpec}.lean` — Tier-1 TCB spec (<= 5% ex-vendor, 0 smuggled)
+  - `lean/ProofDojo/Proofs/{PedagogyProofs,GarReflectedFyProofs}.lean` — DAG/ZPD/FSRS + Lab 6 GAR (`arXiv:2510.11769`) & Reflected FY (`arXiv:2612.30058`)
+  - `lean/ProofDojo/Labs/OsLandlockLab.lean` & `CryptoFrostLab.lean` & `DecentMlsTreeKemLab.lean` — Labs 1–3 (`H1–H3`)
+  - `lean/ProofDojo/Labs/OsEbpfAlu32Lab.lean` & `DecentBftQuorumLab.lean` — Labs 4–5 (`H4–H5`)
+  - `lean/ProofDojo/Labs/OsRealmWasiLab.lean` & `DecentC2spPeerDasLab.lean` & `LearningRlvrZpdLab.lean` — Labs 7–9 (`H6–H8`)
+  - `lean/ProofDojo/Labs/CertMpcCdtLab.lean` — Lab 10 Wave 92 CertKernelMPC: seL4 CDT + `memfd_seal` `0xF` + `F_{M_61}` SPDZ + FormalEcon VCG (`arXiv:2612.23709`; `H9–H10`)
+  - `lean/ProofDojo/BugInjection/All.lean` & `NonVacuity.lean` — 10 zero-axiom `BugCert` disproofs + 12 inhabitants
+  - `lean/Challenge.lean` & `comparator.json` — Palomar `7/7` mirror of all 175 theorems (`5/5 KERNEL_PARANOID` + K6/K7)
+  - `assets/proofdojo_interactive_lab.html` — Chrome-CDP `6/6` QA'd zero-CDN 10-lab playground (`184/184` JS parity `r=1.0`)
+  - `src/proofdojo/{engine,cli,gar_reflected_fy}.py` & `c_gar_fy/gar_fy_engine.c` — 184-vector Diffo (`r=1.0`) + 10/10 Py & 4/4 C11 TempDir mutants
+  - `scripts/{verify_proofdojo_z3_laws,trust_audit,sync_playground_vectors}.py` — 20-law Z3 (`PD01-PD20`) & Dual-TCB auditor

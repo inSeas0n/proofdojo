@@ -76,4 +76,19 @@ def TeachingZpdSpec (dagOk : Bool) (missingPrereqs theta diff hw : Nat) (repaire
   dagOk = true ∧ missingPrereqs = 0 ∧ theta ≤ diff + hw ∧ diff ≤ theta + hw ∧
   repaired = true ∧ noLeak = true
 
+/-- T1-OS (Lab 10 seL4 CDT + memfd_seal 0xF): Immutability, non-amplifying mint & 0 dangling aliases. -/
+def CdtMemfdSpec (allowSeal : Bool) (payloadLen maxLen : Nat)
+    (writePerm resizePerm resealPerm rightsSubOk noDangling : Bool) : Prop :=
+  allowSeal = true ∧ 0 < payloadLen ∧ payloadLen ≤ maxLen ∧
+  writePerm = false ∧ resizePerm = false ∧ resealPerm = false ∧
+  rightsSubOk = true ∧ noDangling = true
+
+/-- T1-Crypto (Lab 10 F_{M_61} SPDZ): Valid Beaver triple, exact modular multiplication & global-MAC. -/
+def SpdzM61Spec (p a b c x y alpha openedVal openedMac beaverOut : Nat) : Prop :=
+  c % p = (a * b) % p ∧ beaverOut = (x * y) % p ∧ (alpha * openedVal) % p = openedMac % p
+
+/-- T1-Decentralized (Lab 10 FormalEcon VCG): Valid externality, DSIC (uAlt <= uTrue), and IR (0 <= uTrue). -/
+def VcgDsicSpec (wOtherIn wOtherOut : Nat) (uTrue uAlt : Int) : Prop :=
+  wOtherIn ≤ wOtherOut ∧ uAlt ≤ uTrue ∧ (0 : Int) ≤ uTrue
+
 end ProofDojo.Spec

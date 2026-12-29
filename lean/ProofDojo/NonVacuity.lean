@@ -15,6 +15,8 @@ import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.Labs.OsRealmWasiLab
 import ProofDojo.Labs.DecentC2spPeerDasLab
 import ProofDojo.Labs.LearningRlvrZpdLab
+import ProofDojo.Labs.CertMpcCdtLab
+import ProofDojo.Proofs.GarReflectedFyProofs
 
 namespace ProofDojo.NonVacuity
 
@@ -28,6 +30,8 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.CertMpcCdt
+open ProofDojo.GarReflectedFy
 
 /-- Concrete ZPD-ready learner state & lesson witness. -/
 def validLearnerState : LearnerState :=
@@ -105,7 +109,29 @@ theorem nonvac_learning_rlvr_zpd :
     ⟨true, 7, 15, 500, 510, 50, true, true⟩ rfl
   ⟨rfl, hs.1, hs.2⟩
 
-/-- Combined non-vacuity inhabitant certifying Pedagogy ZPD + all 8 security labs simultaneously. -/
+theorem nonvac_cert_mpc_cdt :
+    certMpcCdtAdmit validCertMpcCdtState = true ∧
+    CdtMemfdSpec validCertMpcCdtState.allowSeal validCertMpcCdtState.payloadLen validCertMpcCdtState.maxLen
+      (memfdWritePermitted validCertMpcCdtState.sealMask)
+      (memfdResizePermitted validCertMpcCdtState.sealMask)
+      (memfdResealPermitted validCertMpcCdtState.sealMask)
+      (rightsSubset validCertMpcCdtState.claimedChildRights validCertMpcCdtState.parentRights)
+      (cdtNoDanglingAliases (cdtRevoke validCertMpcCdtState.cdtNodes validCertMpcCdtState.revokeTarget)
+        validCertMpcCdtState.revokeTarget) ∧
+    SpdzM61Spec M61 validCertMpcCdtState.a validCertMpcCdtState.b validCertMpcCdtState.c
+      validCertMpcCdtState.x validCertMpcCdtState.y validCertMpcCdtState.alpha
+      validCertMpcCdtState.openedVal validCertMpcCdtState.openedMac
+      (beaverEvalMod M61 validCertMpcCdtState.a validCertMpcCdtState.b validCertMpcCdtState.c
+        validCertMpcCdtState.x validCertMpcCdtState.y) ∧
+    VcgDsicSpec validCertMpcCdtState.wOtherIn validCertMpcCdtState.wOtherOut
+      (vcgUtilityInt validCertMpcCdtState.trueVal validCertMpcCdtState.trueVal
+        validCertMpcCdtState.wOtherOut validCertMpcCdtState.wOtherIn)
+      (vcgUtilityInt validCertMpcCdtState.trueVal validCertMpcCdtState.altBid
+        validCertMpcCdtState.wOtherOut validCertMpcCdtState.wOtherIn) :=
+  have hs := certMpcCdtAdmit_sound validCertMpcCdtState rfl
+  ⟨rfl, hs.1, hs.2.1, hs.2.2⟩
+
+/-- Combined non-vacuity inhabitant certifying Pedagogy ZPD + all 10 labs (Labs 1-10) simultaneously. -/
 theorem proofdojo_nonvacuity_witness_all :
     MasteryGateSpec true true 9200 8500 ∧
     inZpdFrontier validLearnerState validZpdLesson = true ∧
@@ -114,11 +140,13 @@ theorem proofdojo_nonvacuity_witness_all :
     mlsCommitSafe ⟨0, 1, 4, 3, true, true, true, true⟩ = true ∧
     ebpfAlu32AccessSafe validEbpfBounds 8 64 = true ∧
     bftQuorumSafe 4 1 3 3 = true ∧
+    garRoundSafe validGarRound = true ∧
     realmWasiAdmit ⟨true, true, true, 0, 255, 15, 15, 0⟩ = true ∧
     c2spPeerDasAdmit ⟨7, 2, 5, 5, 0, 1, 100, 120, true, 64, 16, 16, 16⟩ = true ∧
     rlvrZpdMasteryAdmit
       ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩
-      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true :=
+      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true ∧
+    certMpcCdtAdmit validCertMpcCdtState = true :=
   ⟨nonvac_pedagogy_mastery.2,
    nonvac_pedagogy_zpd_ready,
    nonvac_os_landlock_transition.1,
@@ -126,8 +154,10 @@ theorem proofdojo_nonvacuity_witness_all :
    nonvac_decent_mls_commit.1,
    nonvac_os_ebpf_alu32_safe.1,
    nonvac_decent_bft_quorum_safe.1,
+   nonvac_gar_admissible_round.2.1,
    nonvac_os_realm_wasi.1,
    nonvac_decent_c2sp_peerdas.1,
-   nonvac_learning_rlvr_zpd.1⟩
+   nonvac_learning_rlvr_zpd.1,
+   nonvac_cert_mpc_cdt.1⟩
 
 end ProofDojo.NonVacuity

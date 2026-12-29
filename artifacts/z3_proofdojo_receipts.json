@@ -5,10 +5,10 @@
   "cuda_visible_devices": "-1",
   "all_passed": true,
   "summary": {
-    "laws_passed": 17,
-    "laws_total": 17,
-    "guards_necessary": 65,
-    "guards_total": 65,
+    "laws_passed": 20,
+    "laws_total": 20,
+    "guards_necessary": 74,
+    "guards_total": 74,
     "implies_used": 0
   },
   "laws": [
@@ -535,6 +535,87 @@
         },
         {
           "guard": "socratic_no_leak",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD18",
+      "pillar": "OS",
+      "description": "Linux memfd_seal 0xF blocks write & reseal while seL4 CDT mint never amplifies rights",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 5,
+      "guards_total": 5,
+      "guard_details": [
+        {
+          "guard": "allow_sealing_flag",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "all_four_seals_0xF",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "payload_positive",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "payload_bounded",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "cdt_attenuated_mint",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD19",
+      "pillar": "Cryptography",
+      "description": "SPDZ Beaver-triple reproduces x*y mod p and invertible MAC key catches every non-zero forgery delta",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "beaver_triple_valid",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "mac_key_invertible",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "forgery_delta_nonzero",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD20",
+      "pillar": "Decentralized",
+      "description": "FormalEcon VCG Clarke-Pivot guarantees truthful bidding maximizes utility (DSIC) and stays >= 0 (IR)",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 1,
+      "guards_total": 1,
+      "guard_details": [
+        {
+          "guard": "externality_nonneg",
           "drop_check": "sat",
           "necessary": true
         }

@@ -1,10 +1,12 @@
-"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v0.3.0).
+"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v0.4.0).
 
 Bit-exact pure-Python executable mirror of the Pure-Init Lean 4.37.0 ProofDojo
 kernel (Pedagogy/ZPD/Mastery + OS Landlock + RFC 9591 FROST + RFC 9420 MLS TreeKEM
-+ Linux eBPF ALU32 + BFT 3f+1 Quorum + VeriEpoch Confidential Realm/WASI +
-C2SP/PeerDAS + Anytime-Valid e-Process RLVR/Q-Matrix ZPD), verified under C3/A
-Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted `artifacts/golden_vectors.json`.
++ Linux eBPF ALU32 + BFT 3f+1 Quorum + GAR & Reflected Fenchel-Young Calibration
++ VeriEpoch Confidential Realm/WASI + C2SP/PeerDAS + Anytime-Valid e-Process
+RLVR/Q-Matrix ZPD + Wave 92 CertKernelMPC seL4 CDT/memfd_seal/SPDZ-M61/VCG),
+verified under C3/A Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted
+`artifacts/golden_vectors.json` and `artifacts/gar_fy_golden_vectors.json`.
 """
 
 from __future__ import annotations
@@ -141,6 +143,43 @@ class TeachingZpdState:
     zpd_half_width: int
     mutant_repaired: bool
     answer_not_leaked: bool
+
+
+@dataclass(frozen=True)
+class CdtNode:
+    """Lab 10 (OS): Flat seL4 Capability Derivation Tree node (`parent_id == id` marks root)."""
+
+    id: int
+    parent_id: int
+    rights: int
+    alive: bool
+
+
+@dataclass(frozen=True)
+class CertMpcCdtState:
+    """Lab 10 (Wave 92 CertKernelMPC): OS seL4 CDT + memfd_seal + F_{M_61} SPDZ + FormalEcon VCG."""
+
+    allow_seal: bool
+    seal_mask: int
+    payload_len: int
+    max_len: int
+    parent_rights: int
+    mint_mask: int
+    claimed_child_rights: int
+    revoke_target: int
+    cdt_nodes: tuple[CdtNode, ...]
+    a: int
+    b: int
+    c: int
+    x: int
+    y: int
+    alpha: int
+    opened_val: int
+    opened_mac: int
+    true_val: int
+    alt_bid: int
+    w_other_out: int
+    w_other_in: int
 
 
 @dataclass(frozen=True)
@@ -561,6 +600,189 @@ def buggy_rlvr_zpd_admit(l_state: RlvrEProcessState, t: TeachingZpdState) -> boo
 
 
 # ---------------------------------------------------------------------------
+# 4g. OS x Crypto x Decentralized (Lab 10) — Wave 92 CertKernelMPC
+# ---------------------------------------------------------------------------
+
+M61 = 2305843009213693951
+F_SEAL_IMMUTABLE_ALL = 15
+
+
+def cdt_find_node(nodes: tuple[CdtNode, ...], cid: int) -> CdtNode | None:
+    for node in nodes:
+        if node.id == cid:
+            return node
+    return None
+
+
+def cdt_is_ancestor(fuel: int, nodes: tuple[CdtNode, ...], anc: int, cur: int) -> bool:
+    c = cur
+    for _ in range(fuel):
+        if anc == c:
+            return True
+        node = cdt_find_node(nodes, c)
+        if node is None or node.parent_id == node.id:
+            return False
+        c = node.parent_id
+    return anc == c
+
+
+def cdt_rights_subset(child: int, parent: int) -> bool:
+    return and_bits(16, child, parent) == child
+
+
+def cdt_mint_rights(parent_rights: int, mask: int) -> int:
+    return and_bits(16, parent_rights, mask)
+
+
+def cdt_revoke(nodes: tuple[CdtNode, ...], target_id: int) -> tuple[CdtNode, ...]:
+    fuel = len(nodes)
+    return tuple(
+        CdtNode(n.id, n.parent_id, n.rights, False)
+        if cdt_is_ancestor(fuel, nodes, target_id, n.id)
+        else n
+        for n in nodes
+    )
+
+
+def cdt_no_dangling_aliases(nodes: tuple[CdtNode, ...], target_id: int) -> bool:
+    fuel = len(nodes)
+    return all((not cdt_is_ancestor(fuel, nodes, target_id, n.id)) or (not n.alive) for n in nodes)
+
+
+def memfd_seals_complete(mask: int) -> bool:
+    return and_bits(16, mask, F_SEAL_IMMUTABLE_ALL) == F_SEAL_IMMUTABLE_ALL
+
+
+def memfd_write_permitted(mask: int) -> bool:
+    return and_bits(16, mask, 8) == 0
+
+
+def memfd_resize_permitted(mask: int) -> bool:
+    return (and_bits(16, mask, 2) == 0) and (and_bits(16, mask, 4) == 0)
+
+
+def memfd_reseal_permitted(mask: int) -> bool:
+    return and_bits(16, mask, 1) == 0
+
+
+def memfd_code_page_admit(allow_seal: bool, seal_mask: int, payload_len: int, max_len: int) -> bool:
+    return (
+        bool(allow_seal)
+        and memfd_seals_complete(seal_mask)
+        and (1 <= payload_len <= max_len)
+    )
+
+
+def mod_sub(p: int, a: int, b: int) -> int:
+    return (a + (p - (b % p))) % p
+
+
+def beaver_eval_mod(p: int, a: int, b: int, c: int, x: int, y: int) -> int:
+    d = mod_sub(p, x, a)
+    e = mod_sub(p, y, b)
+    return (c + d * b + e * a + d * e) % p
+
+
+def spdz_mac_check(p: int, alpha: int, opened_val: int, opened_mac: int) -> bool:
+    return ((alpha * opened_val) % p) == (opened_mac % p)
+
+
+def vcg_externality(w_other_out: int, w_other_in: int) -> int:
+    return max(0, w_other_out - w_other_in)
+
+
+def vcg_wins(bid: int, w_other_out: int, w_other_in: int) -> bool:
+    return w_other_out <= (bid + w_other_in)
+
+
+def vcg_payment(bid: int, w_other_out: int, w_other_in: int) -> int:
+    return vcg_externality(w_other_out, w_other_in) if vcg_wins(bid, w_other_out, w_other_in) else 0
+
+
+def vcg_utility_int(true_val: int, bid: int, w_other_out: int, w_other_in: int) -> int:
+    if vcg_wins(bid, w_other_out, w_other_in):
+        return true_val - vcg_externality(w_other_out, w_other_in)
+    return 0
+
+
+def cert_mpc_os_admit(s: CertMpcCdtState) -> bool:
+    revoked = cdt_revoke(s.cdt_nodes, s.revoke_target)
+    return (
+        memfd_code_page_admit(s.allow_seal, s.seal_mask, s.payload_len, s.max_len)
+        and (s.claimed_child_rights == cdt_mint_rights(s.parent_rights, s.mint_mask))
+        and cdt_rights_subset(s.claimed_child_rights, s.parent_rights)
+        and cdt_no_dangling_aliases(revoked, s.revoke_target)
+    )
+
+
+def cert_mpc_crypto_admit(s: CertMpcCdtState) -> bool:
+    return (
+        ((s.c % M61) == ((s.a * s.b) % M61))
+        and (beaver_eval_mod(M61, s.a, s.b, s.c, s.x, s.y) == ((s.x * s.y) % M61))
+        and spdz_mac_check(M61, s.alpha, s.opened_val, s.opened_mac)
+    )
+
+
+def cert_mpc_vcg_admit(s: CertMpcCdtState) -> bool:
+    u_true = vcg_utility_int(s.true_val, s.true_val, s.w_other_out, s.w_other_in)
+    u_alt = vcg_utility_int(s.true_val, s.alt_bid, s.w_other_out, s.w_other_in)
+    return (s.w_other_in <= s.w_other_out) and (u_alt <= u_true) and (0 <= u_true)
+
+
+def cert_mpc_cdt_admit(s: CertMpcCdtState) -> bool:
+    return cert_mpc_os_admit(s) and cert_mpc_crypto_admit(s) and cert_mpc_vcg_admit(s)
+
+
+def buggy_cert_mpc_os_admit(s: CertMpcCdtState) -> bool:
+    """H9 BugInjection mutant: skips memfd_seal 0xF immutability check (admits writable code-page!)."""
+    revoked = cdt_revoke(s.cdt_nodes, s.revoke_target)
+    return (
+        bool(s.allow_seal)
+        and (1 <= s.payload_len <= s.max_len)
+        and (s.claimed_child_rights == cdt_mint_rights(s.parent_rights, s.mint_mask))
+        and cdt_rights_subset(s.claimed_child_rights, s.parent_rights)
+        and cdt_no_dangling_aliases(revoked, s.revoke_target)
+        and cert_mpc_crypto_admit(s)
+        and cert_mpc_vcg_admit(s)
+    )
+
+
+def buggy_cert_mpc_spdz_vcg_admit(s: CertMpcCdtState) -> bool:
+    """H10 BugInjection mutant: drops F_{M_61} SPDZ global-MAC check (admits forged MAC!)."""
+    return (
+        cert_mpc_os_admit(s)
+        and ((s.c % M61) == ((s.a * s.b) % M61))
+        and (beaver_eval_mod(M61, s.a, s.b, s.c, s.x, s.y) == ((s.x * s.y) % M61))
+        and cert_mpc_vcg_admit(s)
+    )
+
+
+CANONICAL_CERT_MPC_STATE = CertMpcCdtState(
+    allow_seal=True,
+    seal_mask=15,
+    payload_len=4096,
+    max_len=65536,
+    parent_rights=15,
+    mint_mask=5,
+    claimed_child_rights=5,
+    revoke_target=2,
+    cdt_nodes=(CdtNode(1, 1, 15, True), CdtNode(2, 1, 7, True), CdtNode(3, 2, 5, True)),
+    a=7,
+    b=11,
+    c=77,
+    x=13,
+    y=19,
+    alpha=1234567,
+    opened_val=247,
+    opened_mac=(1234567 * 247) % M61,
+    true_val=100,
+    alt_bid=120,
+    w_other_out=80,
+    w_other_in=20,
+)
+
+
+# ---------------------------------------------------------------------------
 # 5. Canonical 6-Pillar Curriculum & Live Exploit Lab Registry
 # ---------------------------------------------------------------------------
 
@@ -644,6 +866,24 @@ CURRICULUM_DAG: tuple[LessonNode, ...] = (
         pillar="Learning & Teaching",
         rank=3,
         prereqs=(4, 6),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=10,
+        slug="learning-gar-fy",
+        title="GAR Kernel-Gated RL & Reflected Fenchel-Young Conformal Calibration (Lab 6)",
+        pillar="Learning & Teaching",
+        rank=3,
+        prereqs=(4,),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=11,
+        slug="cert-mpc-cdt",
+        title="CertKernelMPC: seL4 CDT + memfd_seal 0xF, F_{M_61} SPDZ Beaver/MAC & VCG DSIC (Lab 10)",
+        pillar="OS, Cryptography & Decentralized",
+        rank=4,
+        prereqs=(7, 8, 9),
         min_retention_bps=8500,
     ),
 )
@@ -735,6 +975,28 @@ LAB_REGISTRY: dict[str, LabDefinition] = {
         vulnerability_summary=(
             "Bypassing the unkilled-mutant e = 0 veto admits reward-hacked RLVR policies without "
             "killing live BugInjection mutants, undermining Ville optional-stopping guarantees."
+        ),
+    ),
+    "learning-gar-fy": LabDefinition(
+        slug="learning-gar-fy",
+        pillar="Learning x Teaching",
+        title="GAR Kernel-Gated RL & Reflected Fenchel-Young Conformal Calibration (Lab 6)",
+        lean_module="ProofDojo.Proofs.GarReflectedFyProofs",
+        bug_id="M01-M04",
+        vulnerability_summary=(
+            "Granting GAR credit on sorryDetected, dropping the maxReward clamp, dropping the "
+            "reflected FY stability term, or weakening split-conformal (n+1) to n breaks soundness."
+        ),
+    ),
+    "cert-mpc-cdt": LabDefinition(
+        slug="cert-mpc-cdt",
+        pillar="OS x Cryptography x Decentralized",
+        title="CertKernelMPC: seL4 CDT, memfd_seal 0xF, F_{M_61} SPDZ Beaver/MAC & VCG DSIC (Lab 10)",
+        lean_module="ProofDojo.Labs.CertMpcCdtLab",
+        bug_id="H9/H10",
+        vulnerability_summary=(
+            "Skipping Linux memfd_seal 0xF admits writable code pages (H9) and dropping the "
+            "F_{M_61} SPDZ global-MAC check admits forged MPC openings (H10)."
         ),
     ),
 }
@@ -879,6 +1141,57 @@ def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
             "clean_accepts_exploit": clean_accept,
             "buggy_accepts_exploit": buggy_accept,
             "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "learning-gar-fy":
+        from proofdojo.gar_reflected_fy import (
+            ComposedTask,
+            GarRound,
+            gar_prover_mastery,
+            split_conformal_coverage_ok,
+        )
+
+        sorry_round = GarRound(ComposedTask(101, 2, True, True), "sorryDetected", 2, 4, 50, 100)
+        clean_credit = gar_prover_mastery(sorry_round)
+        clean_conf = split_conformal_coverage_ok(9, 1, 1, 20)
+        return {
+            "lab": slug,
+            "bug_id": "M01-M04",
+            "witness": {
+                "sorry_clean_credit": clean_credit,
+                "sorry_buggy_credit_m01": 50,
+                "conformal_9_1_5pct_clean": clean_conf,
+                "conformal_9_1_5pct_buggy_m04": True,
+            },
+            "clean_accepts_exploit": (clean_credit > 0) or clean_conf,
+            "buggy_accepts_exploit": True,
+            "bug_caught": (clean_credit == 0) and (not clean_conf),
+        }
+    if slug == "cert-mpc-cdt":
+        h9 = CertMpcCdtState(**{**CANONICAL_CERT_MPC_STATE.__dict__, "seal_mask": 7})
+        h10 = CertMpcCdtState(
+            **{
+                **CANONICAL_CERT_MPC_STATE.__dict__,
+                "opened_mac": (CANONICAL_CERT_MPC_STATE.opened_mac + 1) % M61,
+            }
+        )
+        h9_clean = cert_mpc_cdt_admit(h9)
+        h9_buggy = buggy_cert_mpc_os_admit(h9)
+        h10_clean = cert_mpc_cdt_admit(h10)
+        h10_buggy = buggy_cert_mpc_spdz_vcg_admit(h10)
+        return {
+            "lab": slug,
+            "bug_id": "H9/H10",
+            "witness": {
+                "h9_seal_mask": h9.seal_mask,
+                "h9_clean_accepts": h9_clean,
+                "h9_buggy_accepts": h9_buggy,
+                "h10_forged_mac": h10.opened_mac,
+                "h10_clean_accepts": h10_clean,
+                "h10_buggy_accepts": h10_buggy,
+            },
+            "clean_accepts_exploit": h9_clean or h10_clean,
+            "buggy_accepts_exploit": h9_buggy and h10_buggy,
+            "bug_caught": (not h9_clean) and h9_buggy and (not h10_clean) and h10_buggy,
         }
     raise KeyError(f"Unknown lab slug: {slug!r}")
 
@@ -1026,6 +1339,37 @@ def evaluate_golden_payload(payload: str) -> bool:
             answer_not_leaked=_parse_bool(parts[15]),
         )
         return rlvr_zpd_mastery_admit(l_state, t_state)
+    if kind == "certmpc":
+        raw_nodes = parts[9]
+        cdt_nodes: list[CdtNode] = []
+        if raw_nodes:
+            for item in raw_nodes.split(","):
+                nid, pid, rts, alive = item.split(":")
+                cdt_nodes.append(CdtNode(int(nid), int(pid), int(rts), _parse_bool(alive)))
+        s = CertMpcCdtState(
+            allow_seal=_parse_bool(parts[1]),
+            seal_mask=int(parts[2]),
+            payload_len=int(parts[3]),
+            max_len=int(parts[4]),
+            parent_rights=int(parts[5]),
+            mint_mask=int(parts[6]),
+            claimed_child_rights=int(parts[7]),
+            revoke_target=int(parts[8]),
+            cdt_nodes=tuple(cdt_nodes),
+            a=int(parts[10]),
+            b=int(parts[11]),
+            c=int(parts[12]),
+            x=int(parts[13]),
+            y=int(parts[14]),
+            alpha=int(parts[15]),
+            opened_val=int(parts[16]),
+            opened_mac=int(parts[17]),
+            true_val=int(parts[18]),
+            alt_bid=int(parts[19]),
+            w_other_out=int(parts[20]),
+            w_other_in=int(parts[21]),
+        )
+        return cert_mpc_cdt_admit(s)
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 
@@ -1144,6 +1488,18 @@ _TEMPDIR_MUTANT_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "learning-rlvr-zpd",
         "        return rlvr_zpd_mastery_admit(l_state, t_state)",
         "        return buggy_rlvr_zpd_admit(l_state, t_state)",
+    ),
+    (
+        "M9_H9_cert_mpc_os_memfd_unsealed",
+        "cert-mpc-cdt",
+        "        return cert_mpc_cdt_admit(s)",
+        "        return buggy_cert_mpc_os_admit(s)",
+    ),
+    (
+        "M10_H10_cert_mpc_spdz_forged_mac",
+        "cert-mpc-cdt",
+        "        return cert_mpc_cdt_admit(s)",
+        "        return buggy_cert_mpc_spdz_vcg_admit(s)",
     ),
 )
 

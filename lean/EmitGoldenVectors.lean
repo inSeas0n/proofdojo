@@ -1,6 +1,7 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 108 deterministic accept/reject/boundary/exploit vectors across Pedagogy + all 8 labs.
+  Emits 120 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5 & 7-10.
+  (Lab 6 GAR + Reflected FY emits 64 additional 4-way vectors in `EmitGarFyGoldenVectors.lean` -> 184 total.)
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
@@ -16,6 +17,7 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.CertMpcCdt
 
 def mkPedRow (id : String) (p b : Bool) (r m : Nat) : GoldenVector :=
   let exp := awardMastery p b r m
@@ -72,6 +74,12 @@ def mkRlvrZpdRow (id : String) (l : RlvrEProcessState) (t : TeachingZpdState) : 
   let exp := rlvrZpdMasteryAdmit l t
   let payload := jStr s!"rlvrzpd|{l.verifierBacked}|{l.mutantKilled}|{l.kernel6Clean}|{l.scale}|{l.invAlpha}|{l.wealthPrev}|{l.rawEValue}|{t.dagAcyclic}|{t.prereqMask}|{t.masteredMask}|{t.learnerTheta}|{t.itemDifficulty}|{t.zpdHalfWidth}|{t.mutantRepaired}|{t.answerNotLeaked}"
   mkRow id "learning_rlvr_zpd" exp payload
+
+def mkCertMpcRow (id : String) (s : CertMpcCdtState) : GoldenVector :=
+  let exp := certMpcCdtAdmit s
+  let nStr := String.intercalate "," (s.cdtNodes.map (fun n => s!"{n.id}:{n.parentId}:{n.rights}:{n.alive}"))
+  let payload := jStr s!"certmpc|{s.allowSeal}|{s.sealMask}|{s.payloadLen}|{s.maxLen}|{s.parentRights}|{s.mintMask}|{s.claimedChildRights}|{s.revokeTarget}|{nStr}|{s.a}|{s.b}|{s.c}|{s.x}|{s.y}|{s.alpha}|{s.openedVal}|{s.openedMac}|{s.trueVal}|{s.altBid}|{s.wOtherOut}|{s.wOtherIn}"
+  mkRow id "cert_mpc_cdt" exp payload
 
 def allGoldenVectors : List GoldenVector := [
   -- 12 Pedagogy & ZPD vectors (accept, reject, boundary)
@@ -210,7 +218,36 @@ def allGoldenVectors : List GoldenVector := [
   mkRlvrZpdRow "rlvrzpd-11-reject-out-of-zpd"
     ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 600, 50, true, true⟩,
   mkRlvrZpdRow "rlvrzpd-12-reject-answer-leak"
-    ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, false⟩
+    ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, false⟩,
+
+  -- 12 Lab 10 CertKernelMPC vectors (OS seL4 CDT + memfd_seal 0xF, Crypto F_{M_61} SPDZ, Decent VCG)
+  mkCertMpcRow "certmpc-01-accept-canonical" validCertMpcCdtState,
+  mkCertMpcRow "certmpc-02-accept-large-m61-wrap"
+    { validCertMpcCdtState with
+      a := 1000000007, b := 2000000011, c := (1000000007 * 2000000011) % M61,
+      x := 3000000019, y := 4000000007,
+      alpha := 987654321012345, openedVal := 123456789012345,
+      openedMac := (987654321012345 * 123456789012345) % M61 },
+  mkCertMpcRow "certmpc-03-accept-high-seal-superset"
+    { validCertMpcCdtState with sealMask := 31, payloadLen := 1, maxLen := 1 },
+  mkCertMpcRow "certmpc-04-accept-vcg-loser-zero-util"
+    { validCertMpcCdtState with trueVal := 30, altBid := 100, wOtherOut := 80, wOtherIn := 20 },
+  mkCertMpcRow "certmpc-05-accept-vcg-tie-boundary"
+    { validCertMpcCdtState with trueVal := 60, altBid := 0, wOtherOut := 80, wOtherIn := 20 },
+  mkCertMpcRow "certmpc-06-accept-zero-mint-rights"
+    { validCertMpcCdtState with parentRights := 255, mintMask := 0, claimedChildRights := 0 },
+  mkCertMpcRow "certmpc-07-reject-h9-unsealed-memfd"
+    { validCertMpcCdtState with sealMask := 7 },
+  mkCertMpcRow "certmpc-08-reject-allow-seal-false"
+    { validCertMpcCdtState with allowSeal := false },
+  mkCertMpcRow "certmpc-09-reject-cdt-rights-amplify"
+    { validCertMpcCdtState with parentRights := 5, mintMask := 7, claimedChildRights := 7 },
+  mkCertMpcRow "certmpc-10-reject-h10-forged-spdz-mac"
+    { validCertMpcCdtState with openedMac := (validCertMpcCdtState.openedMac + 1) % M61 },
+  mkCertMpcRow "certmpc-11-reject-bad-beaver-triple"
+    { validCertMpcCdtState with c := 78 },
+  mkCertMpcRow "certmpc-12-reject-vcg-inverted-ext"
+    { validCertMpcCdtState with wOtherOut := 10, wOtherIn := 50 }
 ]
 
 def main : IO Unit := do

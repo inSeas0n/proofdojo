@@ -1,4 +1,4 @@
-"""Unit, CLI, BugInjection, TempDir Mutant, Vendor Pin, Z3 Receipt, and Dual-TCB Tests for ProofDojo v0.3.0."""
+"""Unit, CLI, BugInjection, TempDir Mutant, Vendor Pin, Z3 Receipt, and Dual-TCB Tests for ProofDojo v0.4.0."""
 
 from __future__ import annotations
 
@@ -10,9 +10,13 @@ from pathlib import Path
 
 from proofdojo.cli import main as cli_main
 from proofdojo.engine import (
+    CANONICAL_CERT_MPC_STATE,
     CURRICULUM_DAG,
+    M61,
     U32_MAX_LIMIT,
     C2spPeerDasState,
+    CdtNode,
+    CertMpcCdtState,
     LearnerState,
     MlsCommit,
     PartialShare,
@@ -21,19 +25,31 @@ from proofdojo.engine import (
     RlvrEProcessState,
     TeachingZpdState,
     award_mastery,
+    beaver_eval_mod,
     bft_quorum_safe,
     bft_roster_stats,
     buggy_bft_quorum_safe,
     buggy_c2sp_peerdas_admit,
+    buggy_cert_mpc_os_admit,
+    buggy_cert_mpc_spdz_vcg_admit,
     buggy_ebpf_alu32_access_safe,
     buggy_realm_wasi_admit,
     buggy_rlvr_zpd_admit,
     c2sp_peerdas_admit,
+    cdt_mint_rights,
+    cdt_no_dangling_aliases,
+    cdt_revoke,
+    cdt_rights_subset,
+    cert_mpc_cdt_admit,
     compute_zpd_frontier,
     ebpf_alu32_access_safe,
     effective_e_value,
     find_invalid_signer,
     frost_aggregate_safe,
+    memfd_code_page_admit,
+    memfd_reseal_permitted,
+    memfd_resize_permitted,
+    memfd_write_permitted,
     missing_prereq_mask,
     mk_subquorum_splitbrain,
     mls_commit_safe,
@@ -46,8 +62,11 @@ from proofdojo.engine import (
     rlvr_zpd_mastery_admit,
     run_isolated_tempdir_mutant_checks,
     run_lab_exploit_demo,
+    spdz_mac_check,
     teaching_zpd_admit,
     u32_to_s32,
+    vcg_payment,
+    vcg_utility_int,
     wasi_cap_attenuate,
     wasi_cap_subset,
 )
@@ -59,9 +78,11 @@ ALL_LAB_SLUGS = (
     "decent-mls",
     "os-ebpf-alu32",
     "decent-bft-quorum",
+    "learning-gar-fy",
     "os-realm-wasi",
     "decent-c2sp-peerdas",
     "learning-rlvr-zpd",
+    "cert-mpc-cdt",
 )
 
 
@@ -84,11 +105,22 @@ def test_zpd_frontier_progression_and_fsrs_retention_gate() -> None:
     )
     assert [n.slug for n in f2] == ["decent-mls", "os-ebpf-alu32", "decent-bft-quorum"]
 
-    # Mastering 1..6 above floor unlocks VeriEpoch rank-3 Labs 7-9.
+    # Mastering 1..6 above floor unlocks VeriEpoch rank-3 Labs 7-9 + GAR/FY Lab 6.
     f3 = compute_zpd_frontier(
         LearnerState((1, 2, 3, 4, 5, 6), {i: 9000 for i in range(1, 7)}), CURRICULUM_DAG
     )
-    assert [n.slug for n in f3] == ["os-realm-wasi", "decent-c2sp-peerdas", "learning-rlvr-zpd"]
+    assert [n.slug for n in f3] == [
+        "os-realm-wasi",
+        "decent-c2sp-peerdas",
+        "learning-rlvr-zpd",
+        "learning-gar-fy",
+    ]
+
+    # Mastering 1..10 unlocks rank-4 Lab 10 (CertKernelMPC).
+    f4 = compute_zpd_frontier(
+        LearnerState(tuple(range(1, 11)), {i: 9000 for i in range(1, 11)}), CURRICULUM_DAG
+    )
+    assert [n.slug for n in f4] == ["cert-mpc-cdt"]
 
 
 def test_mastery_non_bypass() -> None:
@@ -131,10 +163,54 @@ def test_ebpf_alu32_refinement_and_bft_quorum_splitbrain() -> None:
         assert stats["honest_overlap"] == 0
 
 
-def test_all_eight_bug_injection_exploit_demos_catch_bugs() -> None:
+def test_all_ten_bug_injection_exploit_demos_catch_bugs() -> None:
     for slug in ALL_LAB_SLUGS:
         res = run_lab_exploit_demo(slug)
         assert res["bug_caught"] is True, res
+
+
+def test_lab10_cert_mpc_cdt_invariants_and_h9_h10() -> None:
+    # OS: seL4 CDT non-amplifying mint & transitive subtree revocation + memfd_seal 0xF
+    child = cdt_mint_rights(0x000F, 0x0005)
+    assert child == 5
+    assert cdt_rights_subset(child, 0x000F) is True
+    nodes = (CdtNode(1, 1, 15, True), CdtNode(2, 1, 7, True), CdtNode(3, 2, 5, True))
+    revoked = cdt_revoke(nodes, 2)
+    assert revoked[0].alive is True and revoked[1].alive is False and revoked[2].alive is False
+    assert cdt_no_dangling_aliases(revoked, 2) is True
+    assert memfd_code_page_admit(True, 15, 4096, 65536) is True
+    assert memfd_write_permitted(15) is False
+    assert memfd_resize_permitted(15) is False
+    assert memfd_reseal_permitted(15) is False
+    assert memfd_code_page_admit(True, 7, 4096, 65536) is False
+
+    # Crypto: F_{M_61} SPDZ Beaver-triple & global-MAC forgery detection
+    assert M61 == (1 << 61) - 1
+    assert beaver_eval_mod(M61, 7, 11, 77, 13, 19) == (13 * 19) % M61
+    mac = (1234567 * 247) % M61
+    assert spdz_mac_check(M61, 1234567, 247, mac) is True
+    assert spdz_mac_check(M61, 1234567, 247, (mac + 1) % M61) is False
+
+    # Decentralized: FormalEcon VCG Clarke-Pivot DSIC & IR
+    assert vcg_utility_int(100, 120, 80, 20) <= vcg_utility_int(100, 100, 80, 20)
+    assert vcg_utility_int(100, 100, 80, 20) == 40
+    assert vcg_payment(100, 80, 20) == 60
+    assert vcg_utility_int(30, 100, 80, 20) == -30
+    assert vcg_utility_int(30, 30, 80, 20) == 0
+
+    # H9 & H10 separation
+    assert cert_mpc_cdt_admit(CANONICAL_CERT_MPC_STATE) is True
+    h9 = CertMpcCdtState(**{**CANONICAL_CERT_MPC_STATE.__dict__, "seal_mask": 7})
+    assert cert_mpc_cdt_admit(h9) is False
+    assert buggy_cert_mpc_os_admit(h9) is True
+    h10 = CertMpcCdtState(
+        **{
+            **CANONICAL_CERT_MPC_STATE.__dict__,
+            "opened_mac": (CANONICAL_CERT_MPC_STATE.opened_mac + 1) % M61,
+        }
+    )
+    assert cert_mpc_cdt_admit(h10) is False
+    assert buggy_cert_mpc_spdz_vcg_admit(h10) is True
 
 
 def test_veriepoch_labs_7_to_9_invariants_and_counterexamples() -> None:
@@ -173,8 +249,8 @@ def test_veriepoch_labs_7_to_9_invariants_and_counterexamples() -> None:
 
 def test_isolated_tempdir_mutants_all_caught_and_live_repo_unchanged() -> None:
     report = run_isolated_tempdir_mutant_checks(ROOT)
-    assert report["mutants_total"] == 8
-    assert report["mutants_caught"] == 8
+    assert report["mutants_total"] == 10
+    assert report["mutants_caught"] == 10
     assert report["all_caught"] is True
     assert report["live_repo_unchanged"] is True
     assert report["live_sha256_before"] == report["live_sha256_after"]
@@ -201,10 +277,10 @@ def test_constellation_core_pin_matches_vendored_file() -> None:
     assert hashlib.sha256(raw).hexdigest() == pin["sha256"]
 
 
-def test_z3_17_law_receipt_and_dual_tcb_audit() -> None:
+def test_z3_20_law_receipt_and_dual_tcb_audit() -> None:
     z3_receipt = json.loads((ROOT / "artifacts" / "z3_proofdojo_receipts.json").read_text("utf-8"))
     assert z3_receipt["all_passed"] is True
-    assert z3_receipt["summary"]["laws_passed"] == 17
+    assert z3_receipt["summary"]["laws_passed"] == 20
     assert z3_receipt["summary"]["guards_necessary"] == z3_receipt["summary"]["guards_total"]
     assert z3_receipt["summary"]["implies_used"] == 0
 

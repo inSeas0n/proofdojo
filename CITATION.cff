@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use ProofDojo or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
+message: "If you use ProofDojo v0.4.0 or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
 type: software
-title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, VeriEpoch Realm+WASI, C2SP+PeerDAS, RLVR+ZPD)"
-version: "0.3.0"
-date-released: "2026-12-28"
+title: "ProofDojo v0.4.0: Unified 10-Lab Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR & Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, CertKernelMPC)"
+version: "0.4.0"
+date-released: "2026-12-29"
 license: "MIT"
 repository-code: "https://github.com/inSeas0n/proofdojo"
 url: "https://jordanendres.com"
@@ -21,20 +21,25 @@ keywords:
   - "RFC 9591 FROST"
   - "RFC 9420 MLS TreeKEM"
   - "Byzantine Fault Tolerance"
+  - "seL4 CDT"
+  - "SPDZ MPC"
+  - "VCG Clarke-Pivot"
   - "ConstellationCore"
   - "Palomar"
 abstract: >-
-  Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly
-  <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning OS,
-  Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a
-  verified Pedagogy/ZPD/FSRS mastery kernel alongside 8 executable BugInjection Socratic labs
-  (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1
-  quorum intersection, plus VeriEpoch Labs 7-9: Confidential Realm+WASI, C2SP+PeerDAS, and
-  Anytime-Valid e-Process RLVR+Q-Matrix ZPD), 115 audited project theorems (62 zero-axiom [],
-  53 [propext]) replayed across 5/5 independent Lean 4 kernels with Kernel #6
-  PASS_TRUSTED_CLOSURE (0 smuggled), 11 concrete NonVacuity inhabitants, 9/9 failing negative
-  controls, 17/17 Z3 laws (65/65 necessary guards), 108/108 C3/A Diffo golden vectors (r = 1.0),
-  8/8 isolated TempDir mutants, and a standalone zero-CDN 8-lab interactive Proof Playground.
+  ProofDojo v0.4.0 is a Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound,
+  0 sorryAx, strictly <= {propext}), Z3, and C11 machine-verified 6-pillar Teaching & Learning
+  engine spanning OS, Learning, Teaching, Cryptography, Decentralized Technologies, and Open
+  Source. Ships a verified Pedagogy/ZPD/FSRS mastery kernel alongside 10 executable BugInjection
+  Socratic labs (Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1
+  Quorum, GAR arXiv:2510.11769 & Reflected Fenchel-Young arXiv:2612.30058, Confidential
+  Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD, and Wave 92 CertKernelMPC
+  seL4 CDT/memfd_seal 0xF/F_{M_61} SPDZ Beaver-MAC/FormalEcon VCG arXiv:2612.23709), 175 audited
+  project theorems (88 zero-axiom [], 87 [propext]) replayed across Palomar 7/7 kernels
+  (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 PASS_QED_LEAF),
+  15/15 failing negative controls, 20/20 Z3 laws (74/74 necessary guards), 184 Lean-emitted
+  golden vectors (120 core + 64 4-way GAR/FY, r = 1.0), 10/10 Python + 4/4 C11 isolated TempDir
+  mutants, and a Chrome-CDP 6/6 QA'd standalone zero-CDN 10-lab Proof Playground.
   Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh;
   not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc.,
   or Springer Nature / Nature Portfolio.

@@ -95,16 +95,72 @@ def count_python_loc(source: str) -> int:
     return count
 
 
+def count_c_loc(source: str) -> int:
+    """Count non-blank, non-comment C11 LOC with string-literal & `/* */` / `//` awareness."""
+    out: list[str] = []
+    i = 0
+    n = len(source)
+    in_block = False
+    in_str = False
+    in_chr = False
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+        if in_str or in_chr:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+                continue
+            if in_str and ch == '"':
+                in_str = False
+            elif in_chr and ch == "'":
+                in_chr = False
+            i += 1
+            continue
+        if in_block:
+            if ch == "*" and nxt == "/":
+                in_block = False
+                i += 2
+            else:
+                if ch == "\n":
+                    out.append("\n")
+                i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+        elif ch == "'":
+            in_chr = True
+            out.append(ch)
+            i += 1
+        elif ch == "/" and nxt == "*":
+            in_block = True
+            i += 2
+        elif ch == "/" and nxt == "/":
+            while i < n and source[i] != "\n":
+                i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return sum(1 for line in "".join(out).splitlines() if line.strip())
+
+
 def audit_repo(root: Path) -> dict[str, Any]:
-    spec_file = root / "lean" / "ProofDojo" / "Spec" / "SecuritySpec.lean"
-    hoisted_file = root / "lean" / "ProofDojo" / "Spec" / "HoistedSpec.lean"
+    spec_dir = root / "lean" / "ProofDojo" / "Spec"
+    spec_file = spec_dir / "SecuritySpec.lean"
+    hoisted_file = spec_dir / "HoistedSpec.lean"
+    gar_fy_spec_file = spec_dir / "GarReflectedFySpec.lean"
     vendor_file = root / "lean" / "Vendor" / "ConstellationCoreSingle.lean"
 
-    security_spec_loc = count_lean_loc(spec_file.read_text(encoding="utf-8"))
-    hoisted_spec_loc = (
-        count_lean_loc(hoisted_file.read_text(encoding="utf-8")) if hoisted_file.exists() else 0
+    spec_files = sorted(spec_dir.glob("*.lean")) if spec_dir.exists() else []
+    security_spec_loc = count_lean_loc(spec_file.read_text(encoding="utf-8")) if spec_file.exists() else 0
+    hoisted_spec_loc = count_lean_loc(hoisted_file.read_text(encoding="utf-8")) if hoisted_file.exists() else 0
+    gar_fy_spec_loc = (
+        count_lean_loc(gar_fy_spec_file.read_text(encoding="utf-8")) if gar_fy_spec_file.exists() else 0
     )
-    tier1_loc = security_spec_loc + hoisted_spec_loc
+    tier1_loc = sum(count_lean_loc(p.read_text(encoding="utf-8")) for p in spec_files)
     vendor_loc = count_lean_loc(vendor_file.read_text(encoding="utf-8")) if vendor_file.exists() else 0
 
     owned_lean_files = [
@@ -123,7 +179,10 @@ def audit_repo(root: Path) -> dict[str, Any]:
     ]
     host_py_loc = sum(count_python_loc(p.read_text(encoding="utf-8")) for p in py_files)
 
-    owned_total = tier1_loc + proofs_and_models_loc + host_py_loc
+    c_files = [p for base in (root / "c_gar_fy",) if base.exists() for p in base.rglob("*.c")]
+    host_c_loc = sum(count_c_loc(p.read_text(encoding="utf-8")) for p in c_files)
+
+    owned_total = tier1_loc + proofs_and_models_loc + host_py_loc + host_c_loc
     inclusive_total = owned_total + vendor_loc
     beta_ex_vendor_pct = round((100.0 * tier1_loc) / owned_total, 4) if owned_total > 0 else 100.0
     beta_inclusive_pct = (
@@ -136,9 +195,11 @@ def audit_repo(root: Path) -> dict[str, Any]:
         "anti_goodhart_vendor_excluded": True,
         "security_spec_loc": security_spec_loc,
         "hoisted_spec_loc": hoisted_spec_loc,
+        "gar_fy_spec_loc": gar_fy_spec_loc,
         "tier1_spec_loc": tier1_loc,
         "proofs_and_models_loc": proofs_and_models_loc,
         "host_python_loc": host_py_loc,
+        "host_c_loc": host_c_loc,
         "owned_total_loc": owned_total,
         "vendor_loc": vendor_loc,
         "inclusive_total_loc": inclusive_total,
@@ -155,6 +216,8 @@ def run_self_test() -> None:
     assert count_lean_loc(lean_sample) == 2, "Lean string-literal comment mask failed"
     py_sample = 'x = "# not a comment"\n# real comment\ny = 2\n'
     assert count_python_loc(py_sample) == 2, "Python string-literal comment mask failed"
+    c_sample = 'const char *s = "// not comment /* still */";\n// real\nint y = 2;\n'
+    assert count_c_loc(c_sample) == 2, "C string-literal comment mask failed"
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -106,5 +106,17 @@
 {"id": "rlvrzpd-09-reject-low-invalpha", "label": "learning_rlvr_zpd", "expected": false, "params": "rlvrzpd|true|true|true|1000000|19|10000000|5000000|true|7|7|500|510|50|true|true"},
 {"id": "rlvrzpd-10-reject-missing-prereq", "label": "learning_rlvr_zpd", "expected": false, "params": "rlvrzpd|true|true|true|1000000|20|10000000|5000000|true|7|3|500|510|50|true|true"},
 {"id": "rlvrzpd-11-reject-out-of-zpd", "label": "learning_rlvr_zpd", "expected": false, "params": "rlvrzpd|true|true|true|1000000|20|10000000|5000000|true|7|7|500|600|50|true|true"},
-{"id": "rlvrzpd-12-reject-answer-leak", "label": "learning_rlvr_zpd", "expected": false, "params": "rlvrzpd|true|true|true|1000000|20|10000000|5000000|true|7|7|500|510|50|true|false"}
+{"id": "rlvrzpd-12-reject-answer-leak", "label": "learning_rlvr_zpd", "expected": false, "params": "rlvrzpd|true|true|true|1000000|20|10000000|5000000|true|7|7|500|510|50|true|false"},
+{"id": "certmpc-01-accept-canonical", "label": "cert_mpc_cdt", "expected": true, "params": "certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},
+{"id": "certmpc-02-accept-large-m61-wrap", "label": "cert_mpc_cdt", "expected": true, "params": "certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|1000000007|2000000011|2000000025000000077|3000000019|4000000007|987654321012345|123456789012345|1442911876189070850|100|120|80|20"},
+{"id": "certmpc-03-accept-high-seal-superset", "label": "cert_mpc_cdt", "expected": true, "params": "certmpc|true|31|1|1|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},
+{"id": "certmpc-04-accept-vcg-loser-zero-util", "label": "cert_mpc_cdt", "expected": true, "params": "certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|30|100|80|20"},
+{"id": "certmpc-05-accept-vcg-tie-boundary", "label": "cert_mpc_cdt", "expected": true, "params": "certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|60|0|80|20"},
+{"id": "certmpc-06-accept-zero-mint-rights", "label": "cert_mpc_cdt", "expected": true, "params": "certmpc|true|15|4096|65536|255|0|0|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},
+{"id": "certmpc-07-reject-h9-unsealed-memfd", "label": "cert_mpc_cdt", "expected": false, "params": "certmpc|true|7|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},
+{"id": "certmpc-08-reject-allow-seal-false", "label": "cert_mpc_cdt", "expected": false, "params": "certmpc|false|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},
+{"id": "certmpc-09-reject-cdt-rights-amplify", "label": "cert_mpc_cdt", "expected": false, "params": "certmpc|true|15|4096|65536|5|7|7|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|80|20"},
+{"id": "certmpc-10-reject-h10-forged-spdz-mac", "label": "cert_mpc_cdt", "expected": false, "params": "certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938050|100|120|80|20"},
+{"id": "certmpc-11-reject-bad-beaver-triple", "label": "cert_mpc_cdt", "expected": false, "params": "certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|78|13|19|1234567|247|304938049|100|120|80|20"},
+{"id": "certmpc-12-reject-vcg-inverted-ext", "label": "cert_mpc_cdt", "expected": false, "params": "certmpc|true|15|4096|65536|15|5|5|2|1:1:15:true,2:1:7:true,3:2:5:true|7|11|77|13|19|1234567|247|304938049|100|120|10|50"}
 ]

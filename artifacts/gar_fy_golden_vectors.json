@@ -1,0 +1,658 @@
+[
+  {
+    "id": "gar-01-accept-balanced",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|101|2|true|true|accept|3|8|60|100",
+    "prover_mastery": 60,
+    "composer_reward": 40
+  },
+  {
+    "id": "gar-02-accept-zero-prover-gain",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|102|3|true|true|accept|0|8|0|100",
+    "prover_mastery": 0,
+    "composer_reward": 100
+  },
+  {
+    "id": "gar-03-accept-exact-max-reward",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|103|4|true|true|accept|8|8|100|100",
+    "prover_mastery": 100,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-04-accept-clamped-overflow-m02",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|104|2|true|true|accept|4|4|250|100",
+    "prover_mastery": 100,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-05-accept-min-difficulty-1",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|105|1|true|true|accept|1|1|5|10",
+    "prover_mastery": 5,
+    "composer_reward": 5
+  },
+  {
+    "id": "gar-06-accept-high-difficulty",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|106|12|true|true|accept|7|16|45|80",
+    "prover_mastery": 45,
+    "composer_reward": 35
+  },
+  {
+    "id": "gar-07-accept-unit-budget",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|107|5|true|true|accept|1|2|1|1",
+    "prover_mastery": 1,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-08-accept-clamped-huge-raw",
+    "label": "gar_round",
+    "expected": true,
+    "params": "gar_round|108|6|true|true|accept|2|4|9999|50",
+    "prover_mastery": 50,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-09-reject-sorry-detected-m01",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|109|2|true|true|sorryDetected|2|4|50|100",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-10-reject-kernel-reject",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|110|3|true|true|reject|0|4|40|100",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-11-reject-vacuous-task",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|111|3|false|true|accept|2|4|50|100",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-12-reject-ill-typed-task",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|112|3|true|false|accept|2|4|50|100",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-13-reject-zero-difficulty",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|113|0|true|true|accept|2|4|50|100",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-14-reject-zero-attempts",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|114|2|true|true|accept|0|0|50|100",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-15-reject-solve-gt-attempts",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|115|2|true|true|accept|5|4|50|100",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "gar-16-reject-zero-max-reward",
+    "label": "gar_round",
+    "expected": false,
+    "params": "gar_round|116|2|true|true|accept|2|4|10|0",
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-01-accept-2-plus-3",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|1|2|true|true|2|3|true|true|201|accept|4|8|55|100",
+    "fused_difficulty": 5,
+    "prover_mastery": 55,
+    "composer_reward": 45
+  },
+  {
+    "id": "fus-02-accept-1-plus-1",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|3|1|true|true|4|1|true|true|202|accept|1|4|20|100",
+    "fused_difficulty": 2,
+    "prover_mastery": 20,
+    "composer_reward": 80
+  },
+  {
+    "id": "fus-03-accept-clamped-m02",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|5|4|true|true|6|5|true|true|203|accept|3|4|300|100",
+    "fused_difficulty": 9,
+    "prover_mastery": 100,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-04-accept-zero-gain",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|7|3|true|true|8|7|true|true|204|accept|0|6|0|120",
+    "fused_difficulty": 10,
+    "prover_mastery": 0,
+    "composer_reward": 120
+  },
+  {
+    "id": "fus-05-accept-exact-cap",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|9|6|true|true|10|4|true|true|205|accept|6|6|75|75",
+    "fused_difficulty": 10,
+    "prover_mastery": 75,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-06-accept-asym-1-20",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|11|1|true|true|12|20|true|true|206|accept|2|10|33|64",
+    "fused_difficulty": 21,
+    "prover_mastery": 33,
+    "composer_reward": 31
+  },
+  {
+    "id": "fus-07-accept-mid-band",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|13|8|true|true|14|9|true|true|207|accept|5|10|50|100",
+    "fused_difficulty": 17,
+    "prover_mastery": 50,
+    "composer_reward": 50
+  },
+  {
+    "id": "fus-08-accept-unit-cap",
+    "label": "gar_fusion",
+    "expected": true,
+    "params": "gar_fusion|15|2|true|true|16|2|true|true|208|accept|1|1|5|1",
+    "fused_difficulty": 4,
+    "prover_mastery": 1,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-09-reject-sorry-m01",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|17|2|true|true|18|3|true|true|209|sorryDetected|2|4|60|100",
+    "fused_difficulty": 5,
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-10-reject-kernel-reject",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|19|2|true|true|20|3|true|true|210|reject|1|4|60|100",
+    "fused_difficulty": 5,
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-11-reject-t1-vacuous",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|21|2|false|true|22|3|true|true|211|accept|2|4|60|100",
+    "fused_difficulty": 5,
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-12-reject-t2-vacuous",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|23|2|true|true|24|3|false|true|212|accept|2|4|60|100",
+    "fused_difficulty": 5,
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-13-reject-t1-zero-diff",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|25|0|true|true|26|3|true|true|213|accept|2|4|60|100",
+    "fused_difficulty": 3,
+    "prover_mastery": 60,
+    "composer_reward": 40
+  },
+  {
+    "id": "fus-14-reject-t2-ill-typed",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|27|2|true|true|28|3|true|false|214|accept|2|4|60|100",
+    "fused_difficulty": 5,
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-15-reject-zero-attempts",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|29|2|true|true|30|3|true|true|215|accept|0|0|60|100",
+    "fused_difficulty": 5,
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "fus-16-reject-zero-budget",
+    "label": "gar_fusion",
+    "expected": false,
+    "params": "gar_fusion|31|2|true|true|32|3|true|true|216|accept|2|4|60|0",
+    "fused_difficulty": 5,
+    "prover_mastery": 0,
+    "composer_reward": 0
+  },
+  {
+    "id": "rfy-01-cal-exact-zero",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|2|1|2|1|2|1|2|1",
+    "score_num": 0,
+    "score_den": 1,
+    "gap3_num": 0,
+    "gap3_den": 1,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-02-cal-theta1-score3half",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|1|1|2|1|2|1|2|1",
+    "score_num": 3,
+    "score_den": 2,
+    "gap3_num": 3,
+    "gap3_den": 2,
+    "primal_num": 1,
+    "primal_den": 2,
+    "dual_num": 1,
+    "dual_den": 1,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-03-cal-theta9tenths-witness",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|9|10|2|1|2|1|2|1",
+    "score_num": 363,
+    "score_den": 200,
+    "gap3_num": 363,
+    "gap3_den": 200,
+    "primal_num": 121,
+    "primal_den": 200,
+    "dual_num": 121,
+    "dual_den": 100,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-04-cal-theta3-refl-pos-m03",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|3|1|2|1|2|1|2|1",
+    "score_num": 1,
+    "score_den": 2,
+    "gap3_num": 1,
+    "gap3_den": 2,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 1,
+    "refl_den": 2
+  },
+  {
+    "id": "rfy-05-cal-theta4-boundary",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|4|1|2|1|2|1|2|1",
+    "score_num": 2,
+    "score_den": 1,
+    "gap3_num": 2,
+    "gap3_den": 1,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 2,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-06-cal-interior-lam2",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|1|1|1|1|2|1|1|2",
+    "score_num": 0,
+    "score_den": 1,
+    "gap3_num": 0,
+    "gap3_den": 1,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-07-cal-lam3-interior",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|3|2|1|1|3|1|2|1",
+    "score_num": 9,
+    "score_den": 16,
+    "gap3_num": 9,
+    "gap3_den": 16,
+    "primal_num": 1,
+    "primal_den": 8,
+    "dual_num": 3,
+    "dual_den": 8,
+    "refl_num": 1,
+    "refl_den": 16
+  },
+  {
+    "id": "rfy-08-cal-lam3half-refl",
+    "label": "rfy_three_gap",
+    "expected": true,
+    "params": "rfy_three_gap|5|2|2|1|3|2|2|1",
+    "score_num": 1,
+    "score_den": 4,
+    "gap3_num": 1,
+    "gap3_den": 4,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 1,
+    "refl_den": 4
+  },
+  {
+    "id": "rfy-09-uncal-theta5-m03-witness",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|5|1|2|1|2|1|2|1",
+    "score_num": 4,
+    "score_den": 1,
+    "gap3_num": 4,
+    "gap3_den": 1,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 4,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-10-uncal-theta12-selfcenter",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|12|1|2|1|2|1|2|1",
+    "score_num": 18,
+    "score_den": 1,
+    "gap3_num": 18,
+    "gap3_den": 1,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 18,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-11-uncal-theta0-score6",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|0|1|2|1|2|1|2|1",
+    "score_num": 6,
+    "score_den": 1,
+    "gap3_num": 6,
+    "gap3_den": 1,
+    "primal_num": 2,
+    "primal_den": 1,
+    "dual_num": 4,
+    "dual_den": 1,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-12-uncal-theta-neg1",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|-1|1|2|1|2|1|2|1",
+    "score_num": 8,
+    "score_den": 1,
+    "gap3_num": 8,
+    "gap3_den": 1,
+    "primal_num": 4,
+    "primal_den": 1,
+    "dual_num": 4,
+    "dual_den": 1,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-13-uncal-tight-eta",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|1|1|2|1|2|1|1|1",
+    "score_num": 3,
+    "score_den": 2,
+    "gap3_num": 3,
+    "gap3_den": 2,
+    "primal_num": 1,
+    "primal_den": 2,
+    "dual_num": 1,
+    "dual_den": 1,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "rfy-14-uncal-lam-eq-1-invalid",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|1|1|2|1|1|1|2|1",
+    "score_num": 0,
+    "score_den": 0,
+    "gap3_num": 0,
+    "gap3_den": 0,
+    "primal_num": 1,
+    "primal_den": 2,
+    "dual_num": 1,
+    "dual_den": 2,
+    "refl_num": 0,
+    "refl_den": 0
+  },
+  {
+    "id": "rfy-15-uncal-lam-lt-1-invalid",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|1|1|2|1|1|2|2|1",
+    "score_num": 0,
+    "score_den": 0,
+    "gap3_num": 0,
+    "gap3_den": 0,
+    "primal_num": 1,
+    "primal_den": 2,
+    "dual_num": 1,
+    "dual_den": 4,
+    "refl_num": 0,
+    "refl_den": 0
+  },
+  {
+    "id": "rfy-16-uncal-eta-neg-invalid",
+    "label": "rfy_three_gap",
+    "expected": false,
+    "params": "rfy_three_gap|2|1|2|1|2|1|-1|1",
+    "score_num": 0,
+    "score_den": 1,
+    "gap3_num": 0,
+    "gap3_den": 1,
+    "primal_num": 0,
+    "primal_den": 1,
+    "dual_num": 0,
+    "dual_den": 1,
+    "refl_num": 0,
+    "refl_den": 1
+  },
+  {
+    "id": "conf-01-cal-n19-k2-a10pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|19|2|1|10",
+    "lhs": 180,
+    "rhs": 180
+  },
+  {
+    "id": "conf-02-cal-n19-k1-a10pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|19|1|1|10",
+    "lhs": 190,
+    "rhs": 180
+  },
+  {
+    "id": "conf-03-cal-n9-k1-a10pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|9|1|1|10",
+    "lhs": 90,
+    "rhs": 90
+  },
+  {
+    "id": "conf-04-cal-n99-k10-a10pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|99|10|1|10",
+    "lhs": 900,
+    "rhs": 900
+  },
+  {
+    "id": "conf-05-cal-n19-k1-a5pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|19|1|1|20",
+    "lhs": 380,
+    "rhs": 380
+  },
+  {
+    "id": "conf-06-cal-n99-k5-a5pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|99|5|1|20",
+    "lhs": 1900,
+    "rhs": 1900
+  },
+  {
+    "id": "conf-07-cal-n1-k0-a5pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|1|0|1|20",
+    "lhs": 40,
+    "rhs": 38
+  },
+  {
+    "id": "conf-08-cal-n39-k2-a5pct",
+    "label": "rfy_conformal",
+    "expected": true,
+    "params": "rfy_conformal|39|2|1|20",
+    "lhs": 760,
+    "rhs": 760
+  },
+  {
+    "id": "conf-09-uncal-n9-k1-a5pct-m04",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|9|1|1|20",
+    "lhs": 180,
+    "rhs": 190
+  },
+  {
+    "id": "conf-10-uncal-n19-k2-a5pct-m04",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|19|2|1|20",
+    "lhs": 360,
+    "rhs": 380
+  },
+  {
+    "id": "conf-11-uncal-n19-k3-a10pct",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|19|3|1|10",
+    "lhs": 170,
+    "rhs": 180
+  },
+  {
+    "id": "conf-12-uncal-n9-k2-a10pct",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|9|2|1|10",
+    "lhs": 80,
+    "rhs": 90
+  },
+  {
+    "id": "conf-13-uncal-n0-invalid",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|0|0|1|10",
+    "lhs": 10,
+    "rhs": 9
+  },
+  {
+    "id": "conf-14-uncal-aden0-invalid",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|19|1|1|0",
+    "lhs": 0,
+    "rhs": 0
+  },
+  {
+    "id": "conf-15-uncal-anum-gt-aden",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|19|1|11|10",
+    "lhs": 190,
+    "rhs": 0
+  },
+  {
+    "id": "conf-16-uncal-k-gt-n",
+    "label": "rfy_conformal",
+    "expected": false,
+    "params": "rfy_conformal|19|20|1|10",
+    "lhs": 0,
+    "rhs": 180
+  }
+]

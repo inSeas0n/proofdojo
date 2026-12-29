@@ -7,18 +7,20 @@
   "kernels_passed": [
     "con-leche",
     "con-ron",
+    "kernel6-trusted-closure",
+    "kernel7-qed-leaf",
     "lean-kernel-challenge",
     "leanchecker-paranoid",
-    "nanoda_bin"
+    "nanoda_bin",
+    "qed-leaf",
+    "qed-leaf-exec-boundary"
   ],
   "kernels_skipped": [
     "lean4lean:incompatible_olean_header_v4.37.0"
   ],
-  "repos_root": ".",
   "site_root": "",
   "include_staging": false,
   "online": false,
-  "duration_ms": 29182,
   "total_repos": 1,
   "failed_repos": 0,
   "repos": [
@@ -29,35 +31,83 @@
       "doi_synced": true,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 59,
+      "sha256_count": 80,
       "sha256_written": true,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 8002,
-      "readme_max_para_words": 39,
-      "llms_txt_bytes": 2055,
+      "readme_bytes": 8100,
+      "readme_max_para_words": 38,
+      "llms_txt_bytes": 2003,
       "lean_lexical_clean": true,
-      "lean_total_files": 28,
-      "lean_pos_files": 19,
-      "lean_neg_files": 9,
-      "lean_pos_theorems": 911,
-      "comparator_hash": "41201236711db75312c3190f345f6fd7ecfdf022d0e7e6684f85c0e7c1583f1b",
+      "lean_total_files": 38,
+      "lean_pos_files": 23,
+      "lean_neg_files": 15,
+      "lean_pos_theorems": 1030,
+      "comparator_hash": "57e364769ba83e413c9a4c87348b76a8b2d8b9b671b876655d422a88bbec4393",
       "kernels_passed": [
         "con-leche",
         "con-ron",
+        "kernel6-trusted-closure",
+        "kernel7-qed-leaf",
         "lean-kernel-challenge",
         "leanchecker-paranoid",
-        "nanoda_bin"
+        "nanoda_bin",
+        "qed-leaf",
+        "qed-leaf-exec-boundary"
       ],
       "kernels_skipped": [
         "lean4lean:incompatible_olean_header_v4.37.0"
       ],
       "paranoid_checked_files": 1,
-      "paranoid_theorems_checked": 115,
+      "paranoid_theorems_checked": 175,
+      "qed_leaf_status": "PASS_QED_LEAF",
+      "qed_leaf_modules_checked": 20,
       "palomar_ready": true,
+      "qed_leaf": {
+        "schema_version": "palomar.kernel7.qed_leaf.dual_ledger.v1",
+        "passed": true,
+        "verdict": "PASS_KERNEL7_QED_LEAF",
+        "outcome": "passed",
+        "pre_import_blocked": false,
+        "pre_import_initialize_clean": true,
+        "lean_env_inspected": true,
+        "lake_dirs_checked": [
+          "lean"
+        ],
+        "modules_scanned_count": 20,
+        "inspected_const_count": 983,
+        "inspected_theorem_count": 271,
+        "comparator_target_theorems": 175,
+        "comparator_found_theorems": 175,
+        "trust_critical_count": 0,
+        "cli_driver_only_count": 0,
+        "readonly_verified": true
+      },
+      "kernel6_trusted_closure": {
+        "status": "PASS_TRUSTED_CLOSURE",
+        "checked_targets": 175,
+        "smuggled_count": 0,
+        "zero_writes": true
+      },
+      "kernel7_qed_leaf": {
+        "schema_version": "palomar.kernel7.qed_leaf.go.v1",
+        "outcome": "passed",
+        "advisor_non_interference": true,
+        "phase1_pre_import_passed": true,
+        "phase2_compiled_scanned": true,
+        "modules_scanned": 20,
+        "decls_scanned": 983,
+        "theorems_scanned": 271
+      },
+      "palomar_7kernel_passed": true,
+      "trust_profile": {
+        "checking_class": "C3",
+        "artifact_boundary": "A",
+        "profile": "C3/A"
+      },
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "0.3.0",
+      "version": "0.4.0",
       "violations": []
     }
   ],

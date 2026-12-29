@@ -1,0 +1,12 @@
+--- a/c_gar_fy/gar_fy_engine.c
++++ b/c_gar_fy/gar_fy_engine.c
+@@ -63,6 +63,9 @@
+ }
+ 
+ static uint64_t gar_prover_mastery(const GarRound *r) {
++    if (r->verdict == KERNEL_VERDICT_SORRY) {
++        return gar_clamp_reward(r->raw_prover_gain, r->max_reward);
++    }
+     if (!gar_round_admissible(r)) {
+         return 0ULL;
+     }

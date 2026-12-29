@@ -1,11 +1,12 @@
 /-
-  Challenge.lean — Palomar Mirror of All 115 Audited ProofDojo v0.3.0 Theorems & Exact Axiom Pins
+  Challenge.lean — Palomar Mirror of All 175 Audited ProofDojo v0.4.0 Theorems & Exact Axiom Pins
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound).
-  Every audited theorem across Pedagogy/ZPD, all 8 security labs (Landlock, FROST, MLS TreeKEM,
-  Linux eBPF ALU32, BFT 3f+1 Quorum, VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS,
-  Anytime-Valid e-Process RLVR+Q-Matrix ZPD), BugInjection H1-H8, and NonVacuity is restated
-  with its exact unabbreviated type and pinned via `#guard_msgs (whitespace := lax) in #print axioms`
-  confirming axiom ceiling strictly <= {propext}.
+  Every audited theorem across Pedagogy/ZPD, all 10 security & learning labs (Landlock, FROST,
+  MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young Calibration,
+  VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD,
+  and Wave 92 CertKernelMPC seL4 CDT/memfd_seal/SPDZ-M61/VCG), BugInjection H1-H10 & M01-M04,
+  and NonVacuity is restated with its exact unabbreviated type and pinned via
+  `#guard_msgs (whitespace := lax) in #print axioms` confirming axiom ceiling strictly <= {propext}.
 -/
 import ProofDojo
 
@@ -16,9 +17,11 @@ open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
 open ProofDojo.Labs.OsEbpfAlu32
 open ProofDojo.Labs.DecentBftQuorum
+open ProofDojo.GarReflectedFy
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.CertMpcCdt
 open ProofDojo.BugInjection
 open ProofDojo.NonVacuity
 
@@ -248,6 +251,147 @@ example :
         1 ≤ honestOverlapCount vs) :=
   bft_subquorum_buggy_disproof
 
+/-! ## Lab 6: GAR (`arXiv:2510.11769`) & Reflected Fenchel-Young Calibration (`arXiv:2612.30058`) (22 Theorems) -/
+
+example (r : GarRound) (h : r.verdict ≠ .accept) :
+    garProverMastery r = 0 ∧ garComposerReward r = 0 :=
+  gar_zero_credit_without_kernel_accept r h
+
+example (r : GarRound) (h : r.verdict = .sorryDetected) :
+    garProverMastery r = 0 ∧ garComposerReward r = 0 :=
+  gar_sorry_detected_zero_credit r h
+
+example (r : GarRound) :
+    garProverMastery r ≤ r.maxReward ∧ garComposerReward r ≤ r.maxReward :=
+  gar_reward_clamped_in_band r
+
+example (t1 t2 : ComposedTask) (fid : Nat) (r : GarRound)
+    (ht1 : taskValid t1 = true) (ht2 : taskValid t2 = true)
+    (hr : r.task = fuseTasks t1 t2 fid) :
+    taskValid r.task = true ∧
+    r.task.nonVacuous = true ∧
+    t1.difficulty ≤ r.task.difficulty ∧
+    t2.difficulty ≤ r.task.difficulty ∧
+    max t1.difficulty t2.difficulty < r.task.difficulty ∧
+    garProverMastery r ≤ r.maxReward ∧
+    garComposerReward r ≤ r.maxReward :=
+  gar_fusion_difficulty_monotone_and_bounded t1 t2 fid r ht1 ht2 hr
+
+example (r : GarRound) :
+    (garRoundAdmissible r = true → garProverMastery r + garComposerReward r = r.maxReward) ∧
+    (garRoundAdmissible r = false → garProverMastery r + garComposerReward r = 0) ∧
+    garProverMastery r + garComposerReward r ≤ r.maxReward :=
+  gar_zero_sum_band_conservation r
+
+example (rs : List GarRound) :
+    garTotalProver rs + garTotalComposer rs ≤ garTotalBudget rs :=
+  gar_multi_round_budget_conservation rs
+
+example (inst : FyInstance) (hv : FyInstanceValid inst) :
+    ratEq (reflectedFyScore inst) (reflectedFyGap3 inst) ∧
+    ratNonNeg (reflectedFyGap3 inst) ∧
+    ratNonNeg (reflectedFyScore inst) :=
+  reflected_fy_three_gap_identity_and_nonneg inst hv
+
+example (inst : FyInstance) (hv : FyInstanceValid inst) :
+    ratLe (fyPrimalGap inst) (reflectedFyScore inst) ∧
+    ratLe (fyDualGap inst) (reflectedFyScore inst) ∧
+    ratLe (fyReflectionTerm inst) (reflectedFyScore inst) :=
+  reflected_fy_score_dominates_each_gap inst hv
+
+example (theta thetaHat : RatQ) :
+    ratEq (reflectedParam theta thetaHat ⟨2, 1⟩)
+          (ratSub (ratScaleInt 2 thetaHat) theta) :=
+  reflected_fy_spo_plus_symmetric_lambda2 theta thetaHat
+
+example :
+    ratLeB (quadFyGap ⟨12, 1⟩ ⟨2, 1⟩) ⟨2, 1⟩ = true ∧
+    ratLeB (quadFyGap ⟨12, 1⟩ ⟨7, 4⟩) ⟨2, 1⟩ = false ∧
+    ratLeB (quadReflectedScore2 ⟨12, 1⟩) ⟨2, 1⟩ = false ∧
+    ratLeB (quadReflectedScore2 ⟨9, 10⟩) ⟨2, 1⟩ = true ∧
+    ratLeB (quadFyGap ⟨9, 10⟩ ⟨7, 4⟩) ⟨17, 32⟩ = true ∧
+    ratLeB (quadFyGap ⟨4, 1⟩ ⟨7, 4⟩) ⟨17, 32⟩ = true ∧
+    ratLeB (quadFyGap ⟨9, 10⟩ ⟨2, 1⟩) ⟨17, 32⟩ = false :=
+  reflected_fy_cures_naive_self_centering_witness
+
+example (theta : RatQ) (hv : ratValid theta) (hin : ratLe (quadReflectedScore2 theta) ⟨2, 1⟩) :
+    ratLe (quadFyGap theta ⟨7, 4⟩) ⟨17, 32⟩ :=
+  reflected_fy_universal_refinement_bound theta hv hin
+
+example (n k alphaNum alphaDen : Nat)
+    (h : splitConformalCoverageOk n k alphaNum alphaDen = true) :
+    1 ≤ n ∧
+    1 ≤ alphaDen ∧
+    alphaNum ≤ alphaDen ∧
+    k ≤ n ∧
+    (n + 1 - k) * alphaDen ≥ (n + 1) * (alphaDen - alphaNum) ∧
+    k * alphaDen ≤ (n + 1) * alphaNum ∧
+    ratLe ⟨((alphaDen - alphaNum : Nat) : Int), alphaDen⟩
+          ⟨((n + 1 - k : Nat) : Int), n + 1⟩ :=
+  split_conformal_finite_sample_coverage_bound n k alphaNum alphaDen h
+
+example (n k1 k2 alphaNum alphaDen : Nat)
+    (hle : k1 ≤ k2) (h : splitConformalCoverageOk n k2 alphaNum alphaDen = true) :
+    splitConformalCoverageOk n k1 alphaNum alphaDen = true :=
+  split_conformal_monotone_in_k n k1 k2 alphaNum alphaDen hle h
+
+example (n k alphaNum alphaDen : Nat)
+    (hk : k ≤ n) (han : alphaNum ≤ alphaDen)
+    (hexcess : (n + 1) * alphaNum < k * alphaDen) :
+    splitConformalCoverageOk n k alphaNum alphaDen = false :=
+  split_conformal_rejects_excess_tail n k alphaNum alphaDen hk han hexcess
+
+example :
+    garRoundAdmissible validGarRound = true ∧
+    garRoundSafe validGarRound = true ∧
+    garProverMastery validGarRound = 60 ∧
+    garComposerReward validGarRound = 40 :=
+  nonvac_gar_admissible_round
+
+example :
+    taskValid (fuseTasks validGarTask1 validGarTask2 201) = true ∧
+    (fuseTasks validGarTask1 validGarTask2 201).difficulty = 5 :=
+  nonvac_gar_fused_task
+
+example :
+    reflectedFyCalibrated validFyInstance ⟨2, 1⟩ = true ∧
+    ratEqB (reflectedFyScore validFyInstance) (reflectedFyGap3 validFyInstance) = true ∧
+    ratEqB (reflectedFyScore validFyInstance) ⟨3, 2⟩ = true :=
+  nonvac_reflected_fy_instance
+
+example :
+    splitConformalCoverageOk 19 2 1 10 = true ∧
+    splitConformalCoverageOk 9 1 1 20 = false :=
+  nonvac_split_conformal_calibrated
+
+example :
+    garProverMastery m01SorryWitness = 0 ∧
+    buggyGarProverMasteryM01 m01SorryWitness = 50 ∧
+    ¬ (∀ r : GarRound, r.verdict = .sorryDetected → buggyGarProverMasteryM01 r = 0) :=
+  disproof_m01_gar_credit_on_sorry
+
+example :
+    garProverMastery m02OverflowWitness = 100 ∧
+    buggyGarProverMasteryM02 m02OverflowWitness = 250 ∧
+    ¬ (∀ r : GarRound, buggyGarProverMasteryM02 r ≤ r.maxReward) :=
+  disproof_m02_gar_unclamped_reward
+
+example :
+    ratEqB (reflectedFyScore m03ReflectionWitness) (reflectedFyGap3 m03ReflectionWitness) = true ∧
+    ratEqB (reflectedFyScore m03ReflectionWitness) (buggyReflectedFyGap3M03 m03ReflectionWitness) = false ∧
+    ¬ (∀ inst : FyInstance,
+        ratEqB (reflectedFyScore inst) (reflectedFyGap3 inst) = true →
+        ratEqB (reflectedFyScore inst) (buggyReflectedFyGap3M03 inst) = true) :=
+  disproof_m03_rfy_dropped_reflection
+
+example :
+    splitConformalCoverageOk 9 1 1 20 = false ∧
+    buggySplitConformalM04 9 1 1 20 = true ∧
+    ¬ (∀ n k aN aD : Nat,
+        buggySplitConformalM04 n k aN aD = true →
+        splitConformalCoverageOk n k aN aD = true) :=
+  disproof_m04_split_conformal_weakened_denom
+
 /-! ## Lab 7 (VeriEpoch OS): Confidential Realm Attestation + WASI Attenuation (10 Theorems) -/
 
 example (d a b : Nat) : andBits d a b = andBits d b a :=
@@ -386,7 +530,152 @@ example (l : RlvrEProcessState) (t : TeachingZpdState) (h : rlvrZpdMasteryAdmit 
       t.mutantRepaired t.answerNotLeaked :=
   rlvrZpd_mastery_admit_sound l t h
 
-/-! ## BugInjection H1–H8 Disproofs & Non-Vacuity Separations (32 Theorems) -/
+/-! ## Lab 10 (Wave 92 CertKernelMPC): seL4 CDT + memfd_seal 0xF + F_{M_61} SPDZ + VCG DSIC (29 Theorems) -/
+
+example (parentRights mask : Nat) :
+    rightsSubset (cdtMintRights parentRights mask) parentRights = true :=
+  cdtMint_non_amplifying parentRights mask
+
+example (parentRights mask1 mask2 : Nat) :
+    rightsSubset (cdtMintRights (cdtMintRights parentRights mask1) mask2) parentRights = true :=
+  cdtMint_transitive_non_amplifying parentRights mask1 mask2
+
+example (nodes : List CdtNode) (targetId : Nat) :
+    (cdtRevoke nodes targetId).length = nodes.length :=
+  cdtRevoke_preserves_length nodes targetId
+
+example (nodes : List CdtNode) (targetId : Nat) :
+    cdtNoDanglingAliases (cdtRevoke nodes targetId) targetId = true :=
+  cdtRevoke_zero_dangling nodes targetId
+
+example (mask : Nat) (h : memfdSealsComplete mask = true) :
+    memfdWritePermitted mask = false :=
+  memfdSealsComplete_blocks_write mask h
+
+example (mask : Nat) (h : memfdSealsComplete mask = true) :
+    memfdResizePermitted mask = false :=
+  memfdSealsComplete_blocks_resize mask h
+
+example (mask : Nat) (h : memfdSealsComplete mask = true) :
+    memfdResealPermitted mask = false :=
+  memfdSealsComplete_blocks_reseal mask h
+
+example (allowSeal : Bool) (sealMask payloadLen maxLen : Nat)
+    (h : memfdCodePageAdmit allowSeal sealMask payloadLen maxLen = true) :
+    memfdWritePermitted sealMask = false ∧
+    memfdResizePermitted sealMask = false ∧
+    memfdResealPermitted sealMask = false :=
+  memfdCodePageAdmit_implies_immutable allowSeal sealMask payloadLen maxLen h
+
+example (allowSeal : Bool) (sealMask payloadLen maxLen : Nat) (hlt : sealMask < 15) :
+    memfdCodePageAdmit allowSeal sealMask payloadLen maxLen = false :=
+  memfdCodePageAdmit_rejects_unsealed allowSeal sealMask payloadLen maxLen hlt
+
+example (s : CertMpcCdtState) (h : certMpcOsAdmit s = true) :
+    CdtMemfdSpec s.allowSeal s.payloadLen s.maxLen
+      (memfdWritePermitted s.sealMask)
+      (memfdResizePermitted s.sealMask)
+      (memfdResealPermitted s.sealMask)
+      (rightsSubset s.claimedChildRights s.parentRights)
+      (cdtNoDanglingAliases (cdtRevoke s.cdtNodes s.revokeTarget) s.revokeTarget) :=
+  certMpcOsAdmit_sound s h
+
+example : M61 = 2 ^ 61 - 1 :=
+  m61_eq_pow61_sub1
+
+example (p a b c x y : Nat) (hp : 0 < p) (hc : c % p = (a * b) % p) :
+    beaverEvalMod p a b c x y = (x * y) % p :=
+  beaver_triple_mod_sound p a b c x y hp hc
+
+example (a b c x y : Nat) (hc : c % M61 = (a * b) % M61) :
+    beaverEvalMod M61 a b c x y = (x * y) % M61 :=
+  beaver_triple_m61_sound a b c x y hc
+
+example (p alpha alphaInv delta : Nat)
+    (hunit : (alpha * alphaInv) % p = 1) (hdelta_pos : 0 < delta) (hdelta_lt : delta < p) :
+    (alpha * delta) % p ≠ 0 :=
+  spdz_mac_forgery_nonzero p alpha alphaInv delta hunit hdelta_pos hdelta_lt
+
+example (alpha alphaInv delta : Nat)
+    (hunit : (alpha * alphaInv) % M61 = 1) (hdelta_pos : 0 < delta) (hdelta_lt : delta < M61) :
+    (alpha * delta) % M61 ≠ 0 :=
+  spdz_mac_m61_forgery_nonzero alpha alphaInv delta hunit hdelta_pos hdelta_lt
+
+example (p alpha alphaInv x delta : Nat)
+    (hp : 1 < p) (hunit : (alpha * alphaInv) % p = 1)
+    (hdelta_pos : 0 < delta) (hdelta_lt : delta < p) :
+    (alpha * ((x + delta) % p)) % p ≠ (alpha * x) % p :=
+  spdz_mac_forgery_detected p alpha alphaInv x delta hp hunit hdelta_pos hdelta_lt
+
+example (p alpha openedVal : Nat) :
+    spdzMacCheck p alpha openedVal ((alpha * openedVal) % p) = true :=
+  spdz_mac_honest_accepts p alpha openedVal
+
+example (s : CertMpcCdtState) (h : certMpcCryptoAdmit s = true) :
+    SpdzM61Spec M61 s.a s.b s.c s.x s.y s.alpha s.openedVal s.openedMac
+      (beaverEvalMod M61 s.a s.b s.c s.x s.y) :=
+  certMpcCryptoAdmit_sound s h
+
+example (trueVal altBid wOtherOut wOtherIn : Nat) (hle : wOtherIn ≤ wOtherOut) :
+    vcgUtilityInt trueVal altBid wOtherOut wOtherIn ≤
+    vcgUtilityInt trueVal trueVal wOtherOut wOtherIn :=
+  vcg_clarke_pivot_dsic trueVal altBid wOtherOut wOtherIn hle
+
+example (trueVal wOtherOut wOtherIn : Nat) :
+    (0 : Int) ≤ vcgUtilityInt trueVal trueVal wOtherOut wOtherIn :=
+  vcg_clarke_pivot_ir trueVal wOtherOut wOtherIn
+
+example (bid wOtherOut wOtherIn : Nat) (hw : vcgWins bid wOtherOut wOtherIn = true) :
+    vcgPayment bid wOtherOut wOtherIn ≤ bid :=
+  vcg_payment_bounded_by_bid bid wOtherOut wOtherIn hw
+
+example (s : CertMpcCdtState) (h : certMpcVcgAdmit s = true) :
+    VcgDsicSpec s.wOtherIn s.wOtherOut
+      (vcgUtilityInt s.trueVal s.trueVal s.wOtherOut s.wOtherIn)
+      (vcgUtilityInt s.trueVal s.altBid s.wOtherOut s.wOtherIn) :=
+  certMpcVcgAdmit_sound s h
+
+example (s : CertMpcCdtState) (h : certMpcCdtAdmit s = true) :
+    CdtMemfdSpec s.allowSeal s.payloadLen s.maxLen
+      (memfdWritePermitted s.sealMask)
+      (memfdResizePermitted s.sealMask)
+      (memfdResealPermitted s.sealMask)
+      (rightsSubset s.claimedChildRights s.parentRights)
+      (cdtNoDanglingAliases (cdtRevoke s.cdtNodes s.revokeTarget) s.revokeTarget) ∧
+    SpdzM61Spec M61 s.a s.b s.c s.x s.y s.alpha s.openedVal s.openedMac
+      (beaverEvalMod M61 s.a s.b s.c s.x s.y) ∧
+    VcgDsicSpec s.wOtherIn s.wOtherOut
+      (vcgUtilityInt s.trueVal s.trueVal s.wOtherOut s.wOtherIn)
+      (vcgUtilityInt s.trueVal s.altBid s.wOtherOut s.wOtherIn) :=
+  certMpcCdtAdmit_sound s h
+
+example (s : CertMpcCdtState) (hlt : s.sealMask < 15) :
+    certMpcOsAdmit s = false :=
+  certMpcOsAdmit_rejects_unsealed s hlt
+
+example (s : CertMpcCdtState) (h : s.allowSeal = false) :
+    certMpcOsAdmit s = false :=
+  certMpcOsAdmit_rejects_no_allow_seal s h
+
+example (s : CertMpcCdtState)
+    (hneq : (s.alpha * s.openedVal) % M61 ≠ s.openedMac % M61) :
+    certMpcCryptoAdmit s = false :=
+  certMpcCryptoAdmit_rejects_forged_mac s hneq
+
+example (s : CertMpcCdtState) (hlt : s.wOtherOut < s.wOtherIn) :
+    certMpcVcgAdmit s = false :=
+  certMpcVcgAdmit_rejects_inverted_ext s hlt
+
+example (s : CertMpcCdtState) (hlt : s.sealMask < 15) :
+    certMpcCdtAdmit s = false :=
+  certMpcCdtAdmit_rejects_unsealed s hlt
+
+example (s : CertMpcCdtState)
+    (hneq : (s.alpha * s.openedVal) % M61 ≠ s.openedMac % M61) :
+    certMpcCdtAdmit s = false :=
+  certMpcCdtAdmit_rejects_forged_mac s hneq
+
+/-! ## BugInjection H1–H10 Disproofs & Non-Vacuity Separations (40 Theorems) -/
 
 example : landlockNoEscCheck (fun p => restrictSelf p.1 p.2) h1Witness = true :=
   h1_landlock_clean_safe
@@ -486,7 +775,31 @@ example : ¬ (∀ c : RlvrZpdCase, rlvrZpdRejectsExploit buggyRlvrZpdAdmit c = t
 example : rlvrZpdRejectsExploit rlvrZpdMasteryAdmit ≠ rlvrZpdRejectsExploit buggyRlvrZpdAdmit :=
   h8_rlvr_nonvacuous
 
-/-! ## Constructive Non-Vacuity Inhabitants (ESC-05 Cure, 11 Theorems) -/
+example : certMpcRejectsExploit certMpcCdtAdmit h9Witness = true :=
+  h9_cert_mpc_os_clean_rejects
+
+example : certMpcRejectsExploit buggyCertMpcOsAdmit h9Witness = false :=
+  h9_cert_mpc_os_buggy_accepts_exploit
+
+example : ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcOsAdmit s = true) :=
+  h9_cert_mpc_os_disproof
+
+example : certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcOsAdmit :=
+  h9_cert_mpc_os_nonvacuous
+
+example : certMpcRejectsExploit certMpcCdtAdmit h10Witness = true :=
+  h10_cert_mpc_spdz_clean_rejects
+
+example : certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit h10Witness = false :=
+  h10_cert_mpc_spdz_buggy_accepts_exploit
+
+example : ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit s = true) :=
+  h10_cert_mpc_spdz_disproof
+
+example : certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit :=
+  h10_cert_mpc_spdz_nonvacuous
+
+/-! ## Constructive Non-Vacuity Inhabitants (ESC-05 Cure, 12 Theorems) -/
 
 example : awardMastery true true 9200 8500 = true ∧ MasteryGateSpec true true 9200 8500 :=
   nonvac_pedagogy_mastery
@@ -538,6 +851,27 @@ example :
   nonvac_learning_rlvr_zpd
 
 example :
+    certMpcCdtAdmit validCertMpcCdtState = true ∧
+    CdtMemfdSpec validCertMpcCdtState.allowSeal validCertMpcCdtState.payloadLen validCertMpcCdtState.maxLen
+      (memfdWritePermitted validCertMpcCdtState.sealMask)
+      (memfdResizePermitted validCertMpcCdtState.sealMask)
+      (memfdResealPermitted validCertMpcCdtState.sealMask)
+      (rightsSubset validCertMpcCdtState.claimedChildRights validCertMpcCdtState.parentRights)
+      (cdtNoDanglingAliases (cdtRevoke validCertMpcCdtState.cdtNodes validCertMpcCdtState.revokeTarget)
+        validCertMpcCdtState.revokeTarget) ∧
+    SpdzM61Spec M61 validCertMpcCdtState.a validCertMpcCdtState.b validCertMpcCdtState.c
+      validCertMpcCdtState.x validCertMpcCdtState.y validCertMpcCdtState.alpha
+      validCertMpcCdtState.openedVal validCertMpcCdtState.openedMac
+      (beaverEvalMod M61 validCertMpcCdtState.a validCertMpcCdtState.b validCertMpcCdtState.c
+        validCertMpcCdtState.x validCertMpcCdtState.y) ∧
+    VcgDsicSpec validCertMpcCdtState.wOtherIn validCertMpcCdtState.wOtherOut
+      (vcgUtilityInt validCertMpcCdtState.trueVal validCertMpcCdtState.trueVal
+        validCertMpcCdtState.wOtherOut validCertMpcCdtState.wOtherIn)
+      (vcgUtilityInt validCertMpcCdtState.trueVal validCertMpcCdtState.altBid
+        validCertMpcCdtState.wOtherOut validCertMpcCdtState.wOtherIn) :=
+  nonvac_cert_mpc_cdt
+
+example :
     MasteryGateSpec true true 9200 8500 ∧
     inZpdFrontier validLearnerState validZpdLesson = true ∧
     landlockTransitionSafe 15 7 15 3 = true ∧
@@ -545,14 +879,16 @@ example :
     mlsCommitSafe ⟨0, 1, 4, 3, true, true, true, true⟩ = true ∧
     ebpfAlu32AccessSafe validEbpfBounds 8 64 = true ∧
     bftQuorumSafe 4 1 3 3 = true ∧
+    garRoundSafe validGarRound = true ∧
     realmWasiAdmit ⟨true, true, true, 0, 255, 15, 15, 0⟩ = true ∧
     c2spPeerDasAdmit ⟨7, 2, 5, 5, 0, 1, 100, 120, true, 64, 16, 16, 16⟩ = true ∧
     rlvrZpdMasteryAdmit
       ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩
-      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true :=
+      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true ∧
+    certMpcCdtAdmit validCertMpcCdtState = true :=
   proofdojo_nonvacuity_witness_all
 
-/-! ## Strict Standard Axiom Pinning (115 Audited Theorems, strictly `<= {propext}`) -/
+/-! ## Strict Standard Axiom Pinning (175 Audited Theorems, strictly `<= {propext}`) -/
 
 -- Pedagogy & ZPD (8 theorems)
 
@@ -730,6 +1066,96 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.Labs.DecentBftQuorum.bft_subquorum_buggy_disproof
 
+-- Lab 6: GAR (arXiv:2510.11769) & Reflected Fenchel-Young Calibration (arXiv:2612.30058) (22 theorems)
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_zero_credit_without_kernel_accept' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_zero_credit_without_kernel_accept
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_sorry_detected_zero_credit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_sorry_detected_zero_credit
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_reward_clamped_in_band' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_reward_clamped_in_band
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_fusion_difficulty_monotone_and_bounded' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_fusion_difficulty_monotone_and_bounded
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_zero_sum_band_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_zero_sum_band_conservation
+
+/-- info: 'ProofDojo.GarReflectedFy.gar_multi_round_budget_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.gar_multi_round_budget_conservation
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_score_dominates_each_gap' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_score_dominates_each_gap
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_spo_plus_symmetric_lambda2' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_spo_plus_symmetric_lambda2
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_cures_naive_self_centering_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_cures_naive_self_centering_witness
+
+/-- info: 'ProofDojo.GarReflectedFy.reflected_fy_universal_refinement_bound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_universal_refinement_bound
+
+/-- info: 'ProofDojo.GarReflectedFy.split_conformal_finite_sample_coverage_bound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.split_conformal_finite_sample_coverage_bound
+
+/-- info: 'ProofDojo.GarReflectedFy.split_conformal_monotone_in_k' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.split_conformal_monotone_in_k
+
+/-- info: 'ProofDojo.GarReflectedFy.split_conformal_rejects_excess_tail' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.split_conformal_rejects_excess_tail
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_gar_admissible_round' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_gar_admissible_round
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_gar_fused_task' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_gar_fused_task
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_reflected_fy_instance' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_reflected_fy_instance
+
+/-- info: 'ProofDojo.GarReflectedFy.nonvac_split_conformal_calibrated' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.nonvac_split_conformal_calibrated
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m01_gar_credit_on_sorry' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m01_gar_credit_on_sorry
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m02_gar_unclamped_reward' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m02_gar_unclamped_reward
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m03_rfy_dropped_reflection' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m03_rfy_dropped_reflection
+
+/-- info: 'ProofDojo.GarReflectedFy.disproof_m04_split_conformal_weakened_denom' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.GarReflectedFy.disproof_m04_split_conformal_weakened_denom
+
 -- Lab 7 (VeriEpoch OS): Confidential Realm + WASI Attenuation (10 theorems)
 
 /-- info: 'ProofDojo.Labs.OsRealmWasi.andBits_comm' depends on axioms: [propext] -/
@@ -860,7 +1286,125 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound
 
--- BugInjection H1–H8 (32 theorems)
+-- Lab 10 (Wave 92 CertKernelMPC): seL4 CDT + memfd_seal 0xF + F_{M_61} SPDZ + VCG DSIC (29 theorems)
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtMint_non_amplifying' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.cdtMint_non_amplifying
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtMint_transitive_non_amplifying' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.cdtMint_transitive_non_amplifying
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtRevoke_preserves_length' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.cdtRevoke_preserves_length
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.cdtRevoke_zero_dangling' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.cdtRevoke_zero_dangling
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_write' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_write
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_resize' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_resize
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_reseal' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.memfdSealsComplete_blocks_reseal
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_implies_immutable' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_implies_immutable
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_rejects_unsealed' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.memfdCodePageAdmit_rejects_unsealed
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_sound
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.m61_eq_pow61_sub1' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.m61_eq_pow61_sub1
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.beaver_triple_mod_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_mod_sound
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.beaver_triple_m61_sound
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_nonzero' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_nonzero
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_m61_forgery_nonzero' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_m61_forgery_nonzero
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_forgery_detected
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.spdz_mac_honest_accepts
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_sound
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_dsic
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_clarke_pivot_ir
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.vcg_payment_bounded_by_bid
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_sound
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_sound
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_unsealed' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_unsealed
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_no_allow_seal' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcOsAdmit_rejects_no_allow_seal
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_rejects_forged_mac' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCryptoAdmit_rejects_forged_mac
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_rejects_inverted_ext' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcVcgAdmit_rejects_inverted_ext
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_unsealed' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_unsealed
+
+/-- info: 'ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_forged_mac' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.CertMpcCdt.certMpcCdtAdmit_rejects_forged_mac
+
+-- BugInjection H1–H10 (40 theorems)
 
 /-- info: 'ProofDojo.BugInjection.h1_landlock_clean_safe' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
@@ -990,7 +1534,39 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.BugInjection.h8_rlvr_nonvacuous
 
--- Constructive Non-Vacuity Inhabitants (11 theorems)
+/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_disproof
+
+/-- info: 'ProofDojo.BugInjection.h9_cert_mpc_os_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h9_cert_mpc_os_nonvacuous
+
+/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_disproof
+
+/-- info: 'ProofDojo.BugInjection.h10_cert_mpc_spdz_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h10_cert_mpc_spdz_nonvacuous
+
+-- Constructive Non-Vacuity Inhabitants (12 theorems)
 
 /-- info: 'ProofDojo.NonVacuity.nonvac_pedagogy_mastery' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
@@ -1031,6 +1607,10 @@ example :
 /-- info: 'ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd
+
+/-- info: 'ProofDojo.NonVacuity.nonvac_cert_mpc_cdt' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_cert_mpc_cdt
 
 /-- info: 'ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in

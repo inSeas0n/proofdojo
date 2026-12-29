@@ -1,10 +1,11 @@
-"""ProofDojo 17-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD17).
+"""ProofDojo 20-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD20).
 
 Verifies all 6 Core Mission Pillars (OS, Learning, Teaching, Cryptography,
 Decentralized Technologies, Open Source) including Linux eBPF ALU32 (PD13),
 Byzantine Fault-Tolerant 3f+1 Quorum Intersection (PD14), Confidential Realm + WASI (PD15),
-C2SP Witness Quorum + EIP-7594 PeerDAS (PD16), and Anytime-Valid e-Process RLVR + ZPD (PD17)
-under 4-layer rigor:
+C2SP Witness Quorum + EIP-7594 PeerDAS (PD16), Anytime-Valid e-Process RLVR + ZPD (PD17),
+seL4 CDT + Linux memfd_seal 0xF (PD18), F_{M_61} SPDZ Beaver/MAC (PD19), and
+FormalEcon VCG Clarke-Pivot DSIC/IR (PD20) under 4-layer rigor:
   1. Direct conjunctions only (0 Implies).
   2. Anti-vacuity: domain + guards + NOT(bad) is SAT.
   3. Soundness: domain + guards + bad is UNSAT.
@@ -560,6 +561,95 @@ def run_all_laws() -> dict[str, Any]:
                 z_diff > z_theta + z_hw,
                 z_noleak == 0,
             ),
+        )
+    )
+
+    # PD18 (OS — Lab 10): seL4 CDT non-amplifying mint & Linux memfd_seal 0xF immutability
+    m_allow, m_len, m_max = z3.Ints("m_allow m_len m_max")
+    m_seal = z3.BitVec("m_seal", 16)
+    c_par = z3.BitVec("c_par", 16)
+    c_msk = z3.BitVec("c_msk", 16)
+    c_child = z3.BitVec("c_child", 16)
+    seal_all = z3.BitVecVal(15, 16)
+    seal_w = z3.BitVecVal(8, 16)
+    seal_s = z3.BitVecVal(1, 16)
+    laws.append(
+        verify_law(
+            "PD18",
+            "OS",
+            "Linux memfd_seal 0xF blocks write & reseal while seL4 CDT mint never amplifies rights",
+            [m_allow >= 0, m_allow <= 1, m_len >= 0, m_max >= 0],
+            [
+                ("allow_sealing_flag", m_allow == 1),
+                ("all_four_seals_0xF", (m_seal & seal_all) == seal_all),
+                ("payload_positive", m_len >= 1),
+                ("payload_bounded", m_len <= m_max),
+                ("cdt_attenuated_mint", c_child == (c_par & c_msk)),
+            ],
+            z3.Or(
+                m_allow == 0,
+                (m_seal & seal_w) == zero16,
+                (m_seal & seal_s) == zero16,
+                m_len == 0,
+                m_len > m_max,
+                (c_child & ~c_par) != zero16,
+            ),
+        )
+    )
+
+    # PD19 (Cryptography — Lab 10): Exact SPDZ Beaver-triple & invertible global-MAC forgery detection
+    bv_a, bv_b, bv_c, bv_x, bv_y, mac_a, mac_ainv, mac_d = z3.Ints(
+        "bv_a bv_b bv_c bv_x bv_y mac_a mac_ainv mac_d"
+    )
+    sp_p = 12
+    bv_d = bv_x - bv_a
+    bv_e = bv_y - bv_b
+    beaver_out = bv_c + bv_d * bv_b + bv_e * bv_a + bv_d * bv_e
+    laws.append(
+        verify_law(
+            "PD19",
+            "Cryptography",
+            "SPDZ Beaver-triple reproduces x*y mod p and invertible MAC key catches every non-zero forgery delta",
+            [
+                bv_a >= 0,
+                bv_b >= 0,
+                bv_c >= 0,
+                bv_x >= 0,
+                bv_y >= 0,
+                mac_a >= 1,
+                mac_a < sp_p,
+                mac_ainv >= 1,
+                mac_ainv < sp_p,
+                mac_d >= 0,
+                mac_d < sp_p,
+            ],
+            [
+                ("beaver_triple_valid", (bv_c % sp_p) == ((bv_a * bv_b) % sp_p)),
+                ("mac_key_invertible", ((mac_a * mac_ainv) % sp_p) == 1),
+                ("forgery_delta_nonzero", mac_d > 0),
+            ],
+            z3.Or(
+                (beaver_out % sp_p) != ((bv_x * bv_y) % sp_p),
+                ((mac_a * mac_d) % sp_p) == 0,
+            ),
+        )
+    )
+
+    # PD20 (Decentralized — Lab 10): FormalEcon VCG Clarke-Pivot DSIC & Individual Rationality
+    v_true, v_alt, v_wout, v_win = z3.Ints("v_true v_alt v_wout v_win")
+    ext = v_wout - v_win
+    u_true = z3.If(v_wout <= v_true + v_win, v_true - ext, 0)
+    u_alt = z3.If(v_wout <= v_alt + v_win, v_true - ext, 0)
+    laws.append(
+        verify_law(
+            "PD20",
+            "Decentralized",
+            "FormalEcon VCG Clarke-Pivot guarantees truthful bidding maximizes utility (DSIC) and stays >= 0 (IR)",
+            [v_true >= 0, v_alt >= 0, v_wout >= 0, v_win >= 0],
+            [
+                ("externality_nonneg", v_win <= v_wout),
+            ],
+            z3.Or(u_alt > u_true, u_true < 0, v_wout < v_win),
         )
     )
 

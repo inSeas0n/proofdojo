@@ -11,6 +11,7 @@ import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.Labs.OsRealmWasiLab
 import ProofDojo.Labs.DecentC2spPeerDasLab
 import ProofDojo.Labs.LearningRlvrZpdLab
+import ProofDojo.Labs.CertMpcCdtLab
 
 namespace ProofDojo.BugInjection
 
@@ -23,6 +24,7 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.CertMpcCdt
 
 /-! ### H1 (OS — Landlock): Bitwise OR Bug Escalates Read-Only Sandbox to Write Access -/
 
@@ -304,5 +306,71 @@ theorem h8_rlvr_nonvacuous :
     (rlvrZpdRejectsExploit rlvrZpdMasteryAdmit)
     (rlvrZpdRejectsExploit buggyRlvrZpdAdmit)
     h8Witness h8_rlvr_clean_rejects h8_rlvr_buggy_accepts_exploit
+
+/-! ### H9 (OS — Lab 10 seL4 CDT + memfd_seal): Missing `0xF` Seal Check Admits Writable Code-Page -/
+
+/-- Buggy Lab 10 OS gate skips `memfdSealsComplete` (`0xF`), admitting writable unsealed pages. -/
+def buggyCertMpcOsAdmit (s : CertMpcCdtState) : Bool :=
+  s.allowSeal && Nat.ble 1 s.payloadLen && Nat.ble s.payloadLen s.maxLen &&
+  Nat.beq s.claimedChildRights (cdtMintRights s.parentRights s.mintMask) &&
+  rightsSubset s.claimedChildRights s.parentRights &&
+  cdtNoDanglingAliases (cdtRevoke s.cdtNodes s.revokeTarget) s.revokeTarget &&
+  certMpcCryptoAdmit s && certMpcVcgAdmit s
+
+/-- Exploit witness: `sealMask = 7` (missing `F_SEAL_WRITE = 8`), leaving code page writable! -/
+def h9Witness : CertMpcCdtState :=
+  { validCertMpcCdtState with sealMask := 7 }
+
+def certMpcRejectsExploit (gate : CertMpcCdtState → Bool) (s : CertMpcCdtState) : Bool :=
+  !(gate s)
+
+theorem h9_cert_mpc_os_clean_rejects :
+    certMpcRejectsExploit certMpcCdtAdmit h9Witness = true := rfl
+
+theorem h9_cert_mpc_os_buggy_accepts_exploit :
+    certMpcRejectsExploit buggyCertMpcOsAdmit h9Witness = false := rfl
+
+theorem h9_cert_mpc_os_disproof :
+    ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcOsAdmit s = true) :=
+  disproof_forall_bool (certMpcRejectsExploit buggyCertMpcOsAdmit)
+    h9Witness h9_cert_mpc_os_buggy_accepts_exploit
+
+theorem h9_cert_mpc_os_nonvacuous :
+    certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcOsAdmit :=
+  clean_ne_buggy_of_bool_witness
+    (certMpcRejectsExploit certMpcCdtAdmit)
+    (certMpcRejectsExploit buggyCertMpcOsAdmit)
+    h9Witness h9_cert_mpc_os_clean_rejects h9_cert_mpc_os_buggy_accepts_exploit
+
+/-! ### H10 (Crypto x Decentralized — Lab 10 SPDZ MAC + VCG): Dropped Global-MAC Check Admits Forgery -/
+
+/-- Buggy Lab 10 Crypto/VCG gate drops `spdzMacCheck`, admitting forged SPDZ openings over `F_{M_61}`. -/
+def buggyCertMpcSpdzVcgAdmit (s : CertMpcCdtState) : Bool :=
+  certMpcOsAdmit s &&
+  Nat.beq (s.c % M61) ((s.a * s.b) % M61) &&
+  Nat.beq (beaverEvalMod M61 s.a s.b s.c s.x s.y) ((s.x * s.y) % M61) &&
+  certMpcVcgAdmit s
+
+/-- Exploit witness: valid OS + Beaver triple + VCG, yet SPDZ global MAC is forged (`+1 mod M61`)! -/
+def h10Witness : CertMpcCdtState :=
+  { validCertMpcCdtState with openedMac := (validCertMpcCdtState.openedMac + 1) % M61 }
+
+theorem h10_cert_mpc_spdz_clean_rejects :
+    certMpcRejectsExploit certMpcCdtAdmit h10Witness = true := rfl
+
+theorem h10_cert_mpc_spdz_buggy_accepts_exploit :
+    certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit h10Witness = false := rfl
+
+theorem h10_cert_mpc_spdz_disproof :
+    ¬ (∀ s : CertMpcCdtState, certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit s = true) :=
+  disproof_forall_bool (certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit)
+    h10Witness h10_cert_mpc_spdz_buggy_accepts_exploit
+
+theorem h10_cert_mpc_spdz_nonvacuous :
+    certMpcRejectsExploit certMpcCdtAdmit ≠ certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit :=
+  clean_ne_buggy_of_bool_witness
+    (certMpcRejectsExploit certMpcCdtAdmit)
+    (certMpcRejectsExploit buggyCertMpcSpdzVcgAdmit)
+    h10Witness h10_cert_mpc_spdz_clean_rejects h10_cert_mpc_spdz_buggy_accepts_exploit
 
 end ProofDojo.BugInjection

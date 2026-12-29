@@ -1,6 +1,8 @@
 import ProofDojo.Spec.SecuritySpec
 import ProofDojo.Spec.HoistedSpec
+import ProofDojo.Spec.GarReflectedFySpec
 import ProofDojo.Proofs.PedagogyProofs
+import ProofDojo.Proofs.GarReflectedFyProofs
 import ProofDojo.Labs.OsLandlockLab
 import ProofDojo.Labs.CryptoFrostLab
 import ProofDojo.Labs.DecentMlsTreeKemLab
@@ -9,5 +11,6 @@ import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.Labs.OsRealmWasiLab
 import ProofDojo.Labs.DecentC2spPeerDasLab
 import ProofDojo.Labs.LearningRlvrZpdLab
+import ProofDojo.Labs.CertMpcCdtLab
 import ProofDojo.BugInjection.All
 import ProofDojo.NonVacuity
