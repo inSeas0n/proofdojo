@@ -1,5 +1,5 @@
 /-
-  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v0.3.0 (strictly <= {propext})
+  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v0.4.0 (strictly <= {propext})
   Zero Mathlib, Zero Classical.choice, Zero Quot.sound, Zero sorryAx, Zero native_decide.
 -/
 import ProofDojo
@@ -57,6 +57,30 @@ import ProofDojo
 #print axioms ProofDojo.Labs.DecentBftQuorum.bft_subquorum_2f_splitbrain_parametric
 #print axioms ProofDojo.Labs.DecentBftQuorum.bft_subquorum_buggy_disproof
 
+-- Lab 6: GAR (arXiv:2510.11769) & Reflected Fenchel-Young Calibration (arXiv:2612.30058) (22 theorems)
+#print axioms ProofDojo.GarReflectedFy.gar_zero_credit_without_kernel_accept
+#print axioms ProofDojo.GarReflectedFy.gar_sorry_detected_zero_credit
+#print axioms ProofDojo.GarReflectedFy.gar_reward_clamped_in_band
+#print axioms ProofDojo.GarReflectedFy.gar_fusion_difficulty_monotone_and_bounded
+#print axioms ProofDojo.GarReflectedFy.gar_zero_sum_band_conservation
+#print axioms ProofDojo.GarReflectedFy.gar_multi_round_budget_conservation
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_score_dominates_each_gap
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_spo_plus_symmetric_lambda2
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_cures_naive_self_centering_witness
+#print axioms ProofDojo.GarReflectedFy.reflected_fy_universal_refinement_bound
+#print axioms ProofDojo.GarReflectedFy.split_conformal_finite_sample_coverage_bound
+#print axioms ProofDojo.GarReflectedFy.split_conformal_monotone_in_k
+#print axioms ProofDojo.GarReflectedFy.split_conformal_rejects_excess_tail
+#print axioms ProofDojo.GarReflectedFy.nonvac_gar_admissible_round
+#print axioms ProofDojo.GarReflectedFy.nonvac_gar_fused_task
+#print axioms ProofDojo.GarReflectedFy.nonvac_reflected_fy_instance
+#print axioms ProofDojo.GarReflectedFy.nonvac_split_conformal_calibrated
+#print axioms ProofDojo.GarReflectedFy.disproof_m01_gar_credit_on_sorry
+#print axioms ProofDojo.GarReflectedFy.disproof_m02_gar_unclamped_reward
+#print axioms ProofDojo.GarReflectedFy.disproof_m03_rfy_dropped_reflection
+#print axioms ProofDojo.GarReflectedFy.disproof_m04_split_conformal_weakened_denom
+
 -- Lab 7 (VeriEpoch OS): Confidential Realm Attestation + WASI Capability Attenuation (10 theorems)
 #print axioms ProofDojo.Labs.OsRealmWasi.andBits_comm
 #print axioms ProofDojo.Labs.OsRealmWasi.andBits_assoc
@@ -94,7 +118,21 @@ import ProofDojo
 #print axioms ProofDojo.Labs.LearningRlvrZpd.teaching_rejects_out_of_zpd_hard
 #print axioms ProofDojo.Labs.LearningRlvrZpd.rlvrZpd_mastery_admit_sound
 
--- BugInjection H1-H8 Disproofs & Non-Vacuity Separations (32 theorems)
+-- Lab 10 (All 6 Mission Pillars × Kernel #6): VeriWorldControl Synthesis (12 theorems)
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_os_cap_attenuation_and_exhaustion_halt
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_os_safe_admit_sound
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_heals_quantum_compromise
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_crypto_pq_pcs_rejects_incomplete_or_replay
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_quorum_and_compression
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_decent_pqc_tlog_rejects_dup_or_equivocation
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_learning_cls_rsi_dual_mdl_and_anchor
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_teaching_world_model_zpd_no_leak
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_oss_c3a_reproducible_zero_sorry
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_master_sound
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_trusted_closure_kernel6_composition
+#print axioms ProofDojo.Labs.VeriWorldControl.vwc_six_pillar_non_separable_and_canonical
+
+-- BugInjection H1-H9 Disproofs & Non-Vacuity Separations (36 theorems)
 #print axioms ProofDojo.BugInjection.h1_landlock_clean_safe
 #print axioms ProofDojo.BugInjection.h1_landlock_buggy_escalates
 #print axioms ProofDojo.BugInjection.h1_landlock_disproof
@@ -127,8 +165,12 @@ import ProofDojo
 #print axioms ProofDojo.BugInjection.h8_rlvr_buggy_accepts_exploit
 #print axioms ProofDojo.BugInjection.h8_rlvr_disproof
 #print axioms ProofDojo.BugInjection.h8_rlvr_nonvacuous
+#print axioms ProofDojo.BugInjection.h9_vwc_clean_rejects
+#print axioms ProofDojo.BugInjection.h9_vwc_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h9_vwc_disproof
+#print axioms ProofDojo.BugInjection.h9_vwc_nonvacuous
 
--- Constructive Non-Vacuity Inhabitants (ESC-05 cure, 11 theorems)
+-- Constructive Non-Vacuity Inhabitants (ESC-05 cure, 12 theorems)
 #print axioms ProofDojo.NonVacuity.nonvac_pedagogy_mastery
 #print axioms ProofDojo.NonVacuity.nonvac_pedagogy_zpd_ready
 #print axioms ProofDojo.NonVacuity.nonvac_os_landlock_transition
@@ -139,4 +181,5 @@ import ProofDojo
 #print axioms ProofDojo.NonVacuity.nonvac_os_realm_wasi
 #print axioms ProofDojo.NonVacuity.nonvac_decent_c2sp_peerdas
 #print axioms ProofDojo.NonVacuity.nonvac_learning_rlvr_zpd
+#print axioms ProofDojo.NonVacuity.nonvac_veriworld_control
 #print axioms ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all

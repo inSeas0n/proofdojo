@@ -5,10 +5,10 @@
   "cuda_visible_devices": "-1",
   "all_passed": true,
   "summary": {
-    "laws_passed": 17,
-    "laws_total": 17,
-    "guards_necessary": 65,
-    "guards_total": 65,
+    "laws_passed": 19,
+    "laws_total": 19,
+    "guards_necessary": 75,
+    "guards_total": 75,
     "implies_used": 0
   },
   "laws": [
@@ -535,6 +535,80 @@
         },
         {
           "guard": "socratic_no_leak",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD18",
+      "pillar": "Learning",
+      "description": "GAR kernel-accept zero-sum band conservation & split-conformal (n+1-k)/(n+1) >= 1-alpha",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 3,
+      "guards_total": 3,
+      "guard_details": [
+        {
+          "guard": "kernel_accept_only",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "zero_sum_band",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "conformal_tail_bound",
+          "drop_check": "sat",
+          "necessary": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "law_id": "PD19",
+      "pillar": "Open Source",
+      "description": "Lab 10 VeriWorldControl: 0 dirty caps, full ML-KEM chunks, BFT honest overlap >= 1, non-regressing anchor, 0 leak, 0 sorry",
+      "anti_vacuity": "sat",
+      "soundness": "unsat",
+      "guards_necessary": 7,
+      "guards_total": 7,
+      "guard_details": [
+        {
+          "guard": "os_zero_dirty_caps",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "crypto_complete_chunks",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "decent_q1_bft",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "decent_q2_bft",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "learning_anchor_nonreg",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "teaching_no_proof_leak",
+          "drop_check": "sat",
+          "necessary": true
+        },
+        {
+          "guard": "oss_c3a_zero_sorry",
           "drop_check": "sat",
           "necessary": true
         }

@@ -1,12 +1,14 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 108 deterministic accept/reject/boundary/exploit vectors across Pedagogy + all 8 labs.
+  Emits 120 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-10.
+  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 184 total.)
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
 
 open ConstellationCore.WireJson
 open ConstellationCore.WireJson.Golden
+open ConstellationCore.VeriWorldControl
 open ProofDojo.Pedagogy
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
@@ -16,6 +18,7 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.VeriWorldControl
 
 def mkPedRow (id : String) (p b : Bool) (r m : Nat) : GoldenVector :=
   let exp := awardMastery p b r m
@@ -72,6 +75,17 @@ def mkRlvrZpdRow (id : String) (l : RlvrEProcessState) (t : TeachingZpdState) : 
   let exp := rlvrZpdMasteryAdmit l t
   let payload := jStr s!"rlvrzpd|{l.verifierBacked}|{l.mutantKilled}|{l.kernel6Clean}|{l.scale}|{l.invAlpha}|{l.wealthPrev}|{l.rawEValue}|{t.dagAcyclic}|{t.prereqMask}|{t.masteredMask}|{t.learnerTheta}|{t.itemDifficulty}|{t.zpdHalfWidth}|{t.mutantRepaired}|{t.answerNotLeaked}"
   mkRow id "learning_rlvr_zpd" exp payload
+
+def mkVwcRow (id : String) (b : VeriWorldBundle) : GoldenVector :=
+  let exp := veriWorldControlAdmit b
+  let o := b.os
+  let c := b.crypto
+  let d := b.decent
+  let l := b.learning
+  let t := b.teaching
+  let s := b.oss
+  let payload := jStr s!"vwc|{o.capMask}|{o.maxRetries}|{o.denials}|{o.halted}|{o.cleanRoot}|{o.liveRoot}|{o.dirtyCaps}|{b.allowMask}|{b.reqMask}|{c.epoch}|{c.chunksReceived}|{c.chunksTotal}|{c.freshKemEntropy}|{c.oldSlotZeroized}|{c.dhCompromisedByQuantum}|{c.priorStateStolen}|{c.macTagOk}|{c.advKnowsKey}|{b.msgEpoch}|{d.pqcSigBytes}|{d.leafDigestBytes}|{d.maxLeafBytes}|{d.oldTreeSize}|{d.newTreeSize}|{d.prefixConsistent}|{d.validatorCount}|{d.maxByzantine}|{d.witnessCount}|{d.duplicateWitnesses}|{l.wakeFixes}|{l.wakeRegressions}|{l.anchorBefore}|{l.anchorAfter}|{l.mdlBefore}|{l.penaltyBefore}|{l.mdlAfter}|{l.penaltyAfter}|{t.errorMeasureBefore}|{t.errorMeasureAfter}|{t.stepsRemaining}|{t.hintLevel}|{t.fullProofLevel}|{t.answerLeaked}|{s.buildHashA}|{s.buildHashB}|{s.sorryCount}|{s.customAxiomCount}|{s.nativeDecideCount}|{s.comparatorPinned}"
+  mkRow id "veriworld_control" exp payload
 
 def allGoldenVectors : List GoldenVector := [
   -- 12 Pedagogy & ZPD vectors (accept, reject, boundary)
@@ -210,7 +224,34 @@ def allGoldenVectors : List GoldenVector := [
   mkRlvrZpdRow "rlvrzpd-11-reject-out-of-zpd"
     ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 600, 50, true, true⟩,
   mkRlvrZpdRow "rlvrzpd-12-reject-answer-leak"
-    ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, false⟩
+    ⟨true, true, true, 1000000, 20, 10000000, 5000000⟩ ⟨true, 7, 7, 500, 510, 50, true, false⟩,
+
+  -- 12 All-6-Pillars VeriWorldControl vectors (Lab 10: 6 accept + 6 reject across OS/Crypto/Decent/Learning/Teaching/OSS)
+  mkVwcRow "vwc-01-accept-canonical" canonicalBundle,
+  mkVwcRow "vwc-02-accept-tight-os-cap"
+    { canonicalBundle with allowMask := 5, reqMask := 5, os := { canonicalBundle.os with denials := 2, maxRetries := 3 } },
+  mkVwcRow "vwc-03-accept-higher-epoch-kem"
+    { canonicalBundle with crypto := { canonicalBundle.crypto with epoch := 41, chunksReceived := 8, chunksTotal := 8 }, msgEpoch := 42 },
+  mkVwcRow "vwc-04-accept-f1-n4-tlog"
+    { canonicalBundle with decent := { canonicalBundle.decent with pqcSigBytes := 2420, validatorCount := 4, maxByzantine := 1, witnessCount := 3 } },
+  mkVwcRow "vwc-05-accept-tight-mdl-zpd"
+    { canonicalBundle with
+      learning := { canonicalBundle.learning with wakeFixes := 2, wakeRegressions := 1, anchorBefore := 10, anchorAfter := 10, mdlBefore := 100, penaltyBefore := 10, mdlAfter := 99, penaltyAfter := 10 },
+      teaching := { canonicalBundle.teaching with errorMeasureBefore := 2, errorMeasureAfter := 1, stepsRemaining := 1, hintLevel := 1, fullProofLevel := 2 } },
+  mkVwcRow "vwc-06-accept-exact-leaf-max"
+    { canonicalBundle with decent := { canonicalBundle.decent with maxLeafBytes := 32, oldTreeSize := 1, newTreeSize := 1 }, oss := { canonicalBundle.oss with buildHashA := 1, buildHashB := 1 } },
+  mkVwcRow "vwc-07-reject-os-dirty-caps"
+    { canonicalBundle with os := { canonicalBundle.os with dirtyCaps := 1 } },
+  mkVwcRow "vwc-08-reject-h9-incomplete-chunks"
+    { canonicalBundle with crypto := { canonicalBundle.crypto with chunksReceived := 2, chunksTotal := 4 } },
+  mkVwcRow "vwc-09-reject-decent-dup-witness"
+    { canonicalBundle with decent := { canonicalBundle.decent with duplicateWitnesses := 1 } },
+  mkVwcRow "vwc-10-reject-learning-anchor-drop"
+    { canonicalBundle with learning := { canonicalBundle.learning with anchorAfter := 42 } },
+  mkVwcRow "vwc-11-reject-teaching-proof-leak"
+    { canonicalBundle with teaching := { canonicalBundle.teaching with answerLeaked := true } },
+  mkVwcRow "vwc-12-reject-oss-nonzero-sorry"
+    { canonicalBundle with oss := { canonicalBundle.oss with sorryCount := 1 } }
 ]
 
 def main : IO Unit := do

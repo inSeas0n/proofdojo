@@ -1,0 +1,11 @@
+--- a/c_gar_fy/gar_fy_engine.c
++++ b/c_gar_fy/gar_fy_engine.c
+@@ -291,7 +291,7 @@
+ }
+ 
+ static RatQ reflected_fy_gap3(const FyInstance *inst) {
+-    return rat_add(rat_add(fy_primal_gap(inst), fy_dual_gap(inst)), fy_reflection_term(inst));
++    return rat_add(fy_primal_gap(inst), fy_dual_gap(inst));
+ }
+ 
+ static RatQ reflected_fy_score(const FyInstance *inst) {

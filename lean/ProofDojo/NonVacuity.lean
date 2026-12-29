@@ -1,12 +1,14 @@
 /-
-  ProofDojo.NonVacuity — Constructive Non-Vacuity Inhabitants Across Pedagogy & All 8 Labs
+  ProofDojo.NonVacuity — Constructive Non-Vacuity Inhabitants Across Pedagogy & All 10 Labs
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, <= {propext}).
   Cures ESC-05 (CTCM-S1-02): every Tier-1 security & pedagogy predicate is inhabited by a
   concrete machine-checked witness pinned in `VerifyAxioms.lean` and `Challenge.lean`.
 -/
 import ProofDojo.Spec.SecuritySpec
 import ProofDojo.Spec.HoistedSpec
+import ProofDojo.Spec.GarReflectedFySpec
 import ProofDojo.Proofs.PedagogyProofs
+import ProofDojo.Proofs.GarReflectedFyProofs
 import ProofDojo.Labs.OsLandlockLab
 import ProofDojo.Labs.CryptoFrostLab
 import ProofDojo.Labs.DecentMlsTreeKemLab
@@ -15,11 +17,13 @@ import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.Labs.OsRealmWasiLab
 import ProofDojo.Labs.DecentC2spPeerDasLab
 import ProofDojo.Labs.LearningRlvrZpdLab
+import ProofDojo.Labs.VeriWorldControlLab
 
 namespace ProofDojo.NonVacuity
 
 open ProofDojo.Spec
 open ProofDojo.Pedagogy
+open ProofDojo.GarReflectedFy
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
@@ -28,6 +32,8 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.VeriWorldControl
+open ConstellationCore.VeriWorldControl
 
 /-- Concrete ZPD-ready learner state & lesson witness. -/
 def validLearnerState : LearnerState :=
@@ -105,7 +111,15 @@ theorem nonvac_learning_rlvr_zpd :
     ⟨true, 7, 15, 500, 510, 50, true, true⟩ rfl
   ⟨rfl, hs.1, hs.2⟩
 
-/-- Combined non-vacuity inhabitant certifying Pedagogy ZPD + all 8 security labs simultaneously. -/
+theorem nonvac_veriworld_control :
+    veriWorldControlAdmit canonicalBundle = true ∧
+    (advanceChunkedKemRatchet canonicalBundle.crypto canonicalBundle.msgEpoch).advKnowsKey = false ∧
+    canonicalBundle.decent.leafDigestBytes < canonicalBundle.decent.pqcSigBytes ∧
+    canonicalBundle.teaching.answerLeaked = false :=
+  have hs := vwc_six_pillar_master_sound canonicalBundle veriWorldControl_canonical_nonvacuous
+  ⟨veriWorldControl_canonical_nonvacuous, hs.2.1.1, hs.2.2.1.2.1, hs.2.2.2.2.1.2.2⟩
+
+/-- Combined non-vacuity inhabitant certifying Pedagogy ZPD + all 10 unified labs simultaneously. -/
 theorem proofdojo_nonvacuity_witness_all :
     MasteryGateSpec true true 9200 8500 ∧
     inZpdFrontier validLearnerState validZpdLesson = true ∧
@@ -114,11 +128,13 @@ theorem proofdojo_nonvacuity_witness_all :
     mlsCommitSafe ⟨0, 1, 4, 3, true, true, true, true⟩ = true ∧
     ebpfAlu32AccessSafe validEbpfBounds 8 64 = true ∧
     bftQuorumSafe 4 1 3 3 = true ∧
+    garRoundSafe validGarRound = true ∧
     realmWasiAdmit ⟨true, true, true, 0, 255, 15, 15, 0⟩ = true ∧
     c2spPeerDasAdmit ⟨7, 2, 5, 5, 0, 1, 100, 120, true, 64, 16, 16, 16⟩ = true ∧
     rlvrZpdMasteryAdmit
       ⟨true, true, true, 1000000, 20, 4000000, 5000000⟩
-      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true :=
+      ⟨true, 7, 15, 500, 510, 50, true, true⟩ = true ∧
+    veriWorldControlAdmit canonicalBundle = true :=
   ⟨nonvac_pedagogy_mastery.2,
    nonvac_pedagogy_zpd_ready,
    nonvac_os_landlock_transition.1,
@@ -126,8 +142,10 @@ theorem proofdojo_nonvacuity_witness_all :
    nonvac_decent_mls_commit.1,
    nonvac_os_ebpf_alu32_safe.1,
    nonvac_decent_bft_quorum_safe.1,
+   nonvac_gar_admissible_round.2.1,
    nonvac_os_realm_wasi.1,
    nonvac_decent_c2sp_peerdas.1,
-   nonvac_learning_rlvr_zpd.1⟩
+   nonvac_learning_rlvr_zpd.1,
+   nonvac_veriworld_control.1⟩
 
 end ProofDojo.NonVacuity

@@ -1,10 +1,12 @@
-"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v0.3.0).
+"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v0.4.0).
 
 Bit-exact pure-Python executable mirror of the Pure-Init Lean 4.37.0 ProofDojo
 kernel (Pedagogy/ZPD/Mastery + OS Landlock + RFC 9591 FROST + RFC 9420 MLS TreeKEM
-+ Linux eBPF ALU32 + BFT 3f+1 Quorum + VeriEpoch Confidential Realm/WASI +
-C2SP/PeerDAS + Anytime-Valid e-Process RLVR/Q-Matrix ZPD), verified under C3/A
-Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted `artifacts/golden_vectors.json`.
++ Linux eBPF ALU32 + BFT 3f+1 Quorum + GAR & Reflected Fenchel-Young + VeriEpoch
+Confidential Realm/WASI + C2SP/PeerDAS + Anytime-Valid e-Process RLVR/Q-Matrix ZPD
++ VeriWorldControl Six-Pillar Synthesis), verified under C3/A Diffo parity
+(`r = 1.0`, 0 mismatches) against Lean-emitted `artifacts/golden_vectors.json`
+and `artifacts/gar_fy_golden_vectors.json`.
 """
 
 from __future__ import annotations
@@ -141,6 +143,103 @@ class TeachingZpdState:
     zpd_half_width: int
     mutant_repaired: bool
     answer_not_leaked: bool
+
+
+@dataclass(frozen=True)
+class VwcOsCapState:
+    """Lab 10 (OS): Rewrite-resistant capability state with runtime rollback."""
+
+    cap_mask: int
+    max_retries: int
+    denials: int
+    halted: bool
+    clean_root: int
+    live_root: int
+    dirty_caps: int
+
+
+@dataclass(frozen=True)
+class VwcPqPcsState:
+    """Lab 10 (Cryptography): Post-Quantum Post-Compromise Security chunked ML-KEM ratchet."""
+
+    epoch: int
+    chunks_received: int
+    chunks_total: int
+    fresh_kem_entropy: bool
+    old_slot_zeroized: bool
+    dh_compromised_by_quantum: bool
+    prior_state_stolen: bool
+    mac_tag_ok: bool
+    adv_knows_key: bool
+
+
+@dataclass(frozen=True)
+class VwcPqcTLogState:
+    """Lab 10 (Decentralized): PQC C2SP transparency log & 2f+1 witness quorum state."""
+
+    pqc_sig_bytes: int
+    leaf_digest_bytes: int
+    max_leaf_bytes: int
+    old_tree_size: int
+    new_tree_size: int
+    prefix_consistent: bool
+    validator_count: int
+    max_byzantine: int
+    witness_count: int
+    duplicate_witnesses: int
+
+
+@dataclass(frozen=True)
+class VwcClsRsiState:
+    """Lab 10 (Learning): CLS-RSI fast-wake non-regression & slow-sleep MDL contraction state."""
+
+    wake_fixes: int
+    wake_regressions: int
+    anchor_before: int
+    anchor_after: int
+    mdl_before: int
+    penalty_before: int
+    mdl_after: int
+    penalty_after: int
+
+
+@dataclass(frozen=True)
+class VwcTutorState:
+    """Lab 10 (Teaching): Lean world-model error diagnosis & zero-leakage ZPD tutor state."""
+
+    error_measure_before: int
+    error_measure_after: int
+    steps_remaining: int
+    hint_level: int
+    full_proof_level: int
+    answer_leaked: bool
+
+
+@dataclass(frozen=True)
+class VwcOssC3AArtifact:
+    """Lab 10 (Open Source): Reproducible C3/A artifact provenance state."""
+
+    build_hash_a: int
+    build_hash_b: int
+    sorry_count: int
+    custom_axiom_count: int
+    native_decide_count: int
+    comparator_pinned: bool
+
+
+@dataclass(frozen=True)
+class VeriWorldBundle:
+    """Lab 10 (All 6 Core Mission Pillars): Compositional VeriWorldControl bundle."""
+
+    os: VwcOsCapState
+    allow_mask: int
+    req_mask: int
+    crypto: VwcPqPcsState
+    msg_epoch: int
+    decent: VwcPqcTLogState
+    learning: VwcClsRsiState
+    teaching: VwcTutorState
+    oss: VwcOssC3AArtifact
 
 
 @dataclass(frozen=True)
@@ -561,6 +660,165 @@ def buggy_rlvr_zpd_admit(l_state: RlvrEProcessState, t: TeachingZpdState) -> boo
 
 
 # ---------------------------------------------------------------------------
+# 4f. All 6 Core Mission Pillars — VeriWorldControl (Lab 10, ConstellationCore v4.0.0)
+# ---------------------------------------------------------------------------
+
+
+def vwc_bit_and16(a: int, b: int) -> int:
+    return (a & b) & 0xFFFF
+
+
+def vwc_os_safe_admit(st: VwcOsCapState, allow_mask: int, req_mask: int) -> bool:
+    eff = vwc_bit_and16(st.cap_mask, allow_mask)
+    return (
+        (not st.halted)
+        and (0 < st.max_retries)
+        and (st.denials < st.max_retries)
+        and (0 < st.clean_root)
+        and (st.live_root == st.clean_root)
+        and (st.dirty_caps == 0)
+        and (vwc_bit_and16(req_mask, eff) == req_mask)
+    )
+
+
+def vwc_pq_pcs_transition_admit(st: VwcPqPcsState, msg_epoch: int) -> bool:
+    return (
+        (0 < st.chunks_total)
+        and (st.chunks_received == st.chunks_total)
+        and (msg_epoch == st.epoch + 1)
+        and bool(st.fresh_kem_entropy)
+        and bool(st.old_slot_zeroized)
+        and bool(st.mac_tag_ok)
+    )
+
+
+def vwc_buggy_pq_pcs_incomplete(st: VwcPqPcsState, msg_epoch: int) -> bool:
+    """H9 BugInjection mutant (M03): admits incomplete ML-KEM chunks (0 < received < total)."""
+    return (
+        (0 < st.chunks_total)
+        and (0 < st.chunks_received)
+        and (msg_epoch == st.epoch + 1)
+        and bool(st.fresh_kem_entropy)
+        and bool(st.old_slot_zeroized)
+        and bool(st.mac_tag_ok)
+    )
+
+
+def vwc_advance_chunked_kem_ratchet(st: VwcPqPcsState, msg_epoch: int) -> VwcPqPcsState:
+    if vwc_pq_pcs_transition_admit(st, msg_epoch):
+        return VwcPqPcsState(
+            epoch=msg_epoch,
+            chunks_received=st.chunks_received,
+            chunks_total=st.chunks_total,
+            fresh_kem_entropy=st.fresh_kem_entropy,
+            old_slot_zeroized=st.old_slot_zeroized,
+            dh_compromised_by_quantum=st.dh_compromised_by_quantum,
+            prior_state_stolen=False,
+            mac_tag_ok=st.mac_tag_ok,
+            adv_knows_key=False,
+        )
+    return st
+
+
+def vwc_honest_quorum_overlap(n: int, f: int, q1: int, q2: int) -> int:
+    return max(0, (q1 + q2) - n - f)
+
+
+def vwc_pqc_tlog_admit(st: VwcPqcTLogState) -> bool:
+    return (
+        (2420 <= st.pqc_sig_bytes)
+        and (st.leaf_digest_bytes == 32)
+        and (st.leaf_digest_bytes <= st.max_leaf_bytes)
+        and (0 < st.old_tree_size)
+        and (st.old_tree_size <= st.new_tree_size)
+        and bool(st.prefix_consistent)
+        and (st.validator_count == 3 * st.max_byzantine + 1)
+        and (st.duplicate_witnesses == 0)
+        and (2 * st.max_byzantine + 1 <= st.witness_count)
+        and (st.witness_count <= st.validator_count)
+    )
+
+
+def vwc_cls_rsi_fast_wake_admit(st: VwcClsRsiState) -> bool:
+    return (
+        (st.wake_regressions < st.wake_fixes)
+        and (0 < st.anchor_before)
+        and (st.anchor_before <= st.anchor_after)
+    )
+
+
+def vwc_cls_rsi_slow_sleep_admit(st: VwcClsRsiState) -> bool:
+    return (
+        ((st.mdl_after + st.penalty_after) < (st.mdl_before + st.penalty_before))
+        and (0 < st.anchor_before)
+        and (st.anchor_before <= st.anchor_after)
+    )
+
+
+def vwc_cls_rsi_dual_admit(st: VwcClsRsiState) -> bool:
+    return vwc_cls_rsi_fast_wake_admit(st) and vwc_cls_rsi_slow_sleep_admit(st)
+
+
+def vwc_world_model_tutor_admit(st: VwcTutorState) -> bool:
+    return (
+        (0 < st.steps_remaining)
+        and (st.error_measure_after < st.error_measure_before)
+        and (0 < st.hint_level)
+        and (st.hint_level < st.full_proof_level)
+        and (not st.answer_leaked)
+    )
+
+
+def vwc_oss_c3a_admit(art: VwcOssC3AArtifact) -> bool:
+    return (
+        (0 < art.build_hash_a)
+        and (art.build_hash_a == art.build_hash_b)
+        and (art.sorry_count == 0)
+        and (art.custom_axiom_count == 0)
+        and (art.native_decide_count == 0)
+        and bool(art.comparator_pinned)
+    )
+
+
+def veriworld_control_admit(b: VeriWorldBundle) -> bool:
+    return (
+        vwc_os_safe_admit(b.os, b.allow_mask, b.req_mask)
+        and vwc_pq_pcs_transition_admit(b.crypto, b.msg_epoch)
+        and vwc_pqc_tlog_admit(b.decent)
+        and vwc_cls_rsi_dual_admit(b.learning)
+        and vwc_world_model_tutor_admit(b.teaching)
+        and vwc_oss_c3a_admit(b.oss)
+    )
+
+
+def buggy_veriworld_control_admit(b: VeriWorldBundle) -> bool:
+    """H9 BugInjection mutant: swaps strict PQ-PCS chunk equality for incomplete-chunk mutant."""
+    return (
+        vwc_os_safe_admit(b.os, b.allow_mask, b.req_mask)
+        and vwc_buggy_pq_pcs_incomplete(b.crypto, b.msg_epoch)
+        and vwc_pqc_tlog_admit(b.decent)
+        and vwc_cls_rsi_dual_admit(b.learning)
+        and vwc_world_model_tutor_admit(b.teaching)
+        and vwc_oss_c3a_admit(b.oss)
+    )
+
+
+def canonical_veriworld_bundle() -> VeriWorldBundle:
+    """Canonical compliant witness matching ConstellationCore.VeriWorldControl.canonicalBundle."""
+    return VeriWorldBundle(
+        os=VwcOsCapState(15, 3, 1, False, 9001, 9001, 0),
+        allow_mask=7,
+        req_mask=5,
+        crypto=VwcPqPcsState(7, 4, 4, True, True, True, True, True, True),
+        msg_epoch=8,
+        decent=VwcPqcTLogState(3309, 32, 64, 128, 132, True, 7, 2, 5, 0),
+        learning=VwcClsRsiState(6, 1, 50, 52, 1200, 80, 950, 40),
+        teaching=VwcTutorState(5, 2, 4, 2, 5, False),
+        oss=VwcOssC3AArtifact(777123, 777123, 0, 0, 0, True),
+    )
+
+
+# ---------------------------------------------------------------------------
 # 5. Canonical 6-Pillar Curriculum & Live Exploit Lab Registry
 # ---------------------------------------------------------------------------
 
@@ -644,6 +902,24 @@ CURRICULUM_DAG: tuple[LessonNode, ...] = (
         pillar="Learning & Teaching",
         rank=3,
         prereqs=(4, 6),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=10,
+        slug="gar-reflected-fy",
+        title="GAR Adversarial Proof Curriculum & Reflected Fenchel-Young Conformal Calibration",
+        pillar="Learning, Teaching & Open Source",
+        rank=3,
+        prereqs=(1, 4),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=11,
+        slug="veriworld-control",
+        title="VeriWorldControl Six-Pillar World-Model Control & Kernel #6 Synthesis",
+        pillar="All 6 Core Mission Pillars",
+        rank=4,
+        prereqs=(7, 8, 9, 10),
         min_retention_bps=8500,
     ),
 )
@@ -735,6 +1011,28 @@ LAB_REGISTRY: dict[str, LabDefinition] = {
         vulnerability_summary=(
             "Bypassing the unkilled-mutant e = 0 veto admits reward-hacked RLVR policies without "
             "killing live BugInjection mutants, undermining Ville optional-stopping guarantees."
+        ),
+    ),
+    "gar-reflected-fy": LabDefinition(
+        slug="gar-reflected-fy",
+        pillar="Learning x Teaching x Open Source",
+        title="GAR Curriculum & Reflected Fenchel-Young Conformal Calibration (Lab 6)",
+        lean_module="ProofDojo.Proofs.GarReflectedFyProofs",
+        bug_id="M01-M04",
+        vulnerability_summary=(
+            "Crediting sorryDetected rollouts, dropping reward clamps, omitting the reflected FY "
+            "term, or using n instead of n+1 in split-conformal coverage breaks soundness."
+        ),
+    ),
+    "veriworld-control": LabDefinition(
+        slug="veriworld-control",
+        pillar="OS x Crypto x Decentralized x Learning x Teaching x Open Source",
+        title="VeriWorldControl Six-Pillar Synthesis & Kernel #6 Closure (Lab 10)",
+        lean_module="ProofDojo.Labs.VeriWorldControlLab",
+        bug_id="H9",
+        vulnerability_summary=(
+            "Accepting incomplete chunked ML-KEM handshakes (chunksReceived < chunksTotal) "
+            "or ablating any of the 6 core mission pillars breaches post-quantum healing and safety."
         ),
     ),
 }
@@ -875,6 +1173,73 @@ def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
                 "effective_e_value": effective_e_value(l_state),
                 "rlvr_wealth_next": rlvr_wealth_next(l_state),
                 "missing_prereq_mask": missing_prereq_mask(t_state),
+            },
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug == "gar-reflected-fy":
+        from proofdojo.gar_reflected_fy import (
+            ComposedTask,
+            GarRound,
+            gar_prover_mastery,
+            gar_round_admissible,
+        )
+
+        sorry_round = GarRound(
+            task=ComposedTask(task_id=101, difficulty=3, non_vacuous=True, well_typed=True),
+            verdict="sorryDetected",
+            solve_count=1,
+            attempts=2,
+            raw_prover_gain=50,
+            max_reward=100,
+        )
+        clean_mastery = gar_prover_mastery(sorry_round)
+        clean_admit = gar_round_admissible(sorry_round)
+        buggy_mastery = min(sorry_round.raw_prover_gain, sorry_round.max_reward)
+        return {
+            "lab": slug,
+            "bug_id": "M01",
+            "witness": {"verdict": "sorryDetected", "raw_prover_gain": 50, "max_reward": 100},
+            "clean_admissible": clean_admit,
+            "clean_prover_mastery": clean_mastery,
+            "buggy_prover_mastery": buggy_mastery,
+            "bug_caught": (clean_mastery == 0) and (buggy_mastery == 50),
+        }
+    if slug == "veriworld-control":
+        base = canonical_veriworld_bundle()
+        exploit = VeriWorldBundle(
+            os=base.os,
+            allow_mask=base.allow_mask,
+            req_mask=base.req_mask,
+            crypto=VwcPqPcsState(
+                epoch=base.crypto.epoch,
+                chunks_received=2,
+                chunks_total=4,
+                fresh_kem_entropy=base.crypto.fresh_kem_entropy,
+                old_slot_zeroized=base.crypto.old_slot_zeroized,
+                dh_compromised_by_quantum=base.crypto.dh_compromised_by_quantum,
+                prior_state_stolen=base.crypto.prior_state_stolen,
+                mac_tag_ok=base.crypto.mac_tag_ok,
+                adv_knows_key=base.crypto.adv_knows_key,
+            ),
+            msg_epoch=base.msg_epoch,
+            decent=base.decent,
+            learning=base.learning,
+            teaching=base.teaching,
+            oss=base.oss,
+        )
+        clean_accept = veriworld_control_admit(exploit)
+        buggy_accept = buggy_veriworld_control_admit(exploit)
+        return {
+            "lab": slug,
+            "bug_id": "H9",
+            "witness": {
+                "chunks_received": exploit.crypto.chunks_received,
+                "chunks_total": exploit.crypto.chunks_total,
+                "epoch": exploit.crypto.epoch,
+                "msg_epoch": exploit.msg_epoch,
+                "dh_compromised_by_quantum": exploit.crypto.dh_compromised_by_quantum,
             },
             "clean_accepts_exploit": clean_accept,
             "buggy_accepts_exploit": buggy_accept,
@@ -1026,6 +1391,71 @@ def evaluate_golden_payload(payload: str) -> bool:
             answer_not_leaked=_parse_bool(parts[15]),
         )
         return rlvr_zpd_mastery_admit(l_state, t_state)
+    if kind == "vwc":
+        bundle = VeriWorldBundle(
+            os=VwcOsCapState(
+                cap_mask=int(parts[1]),
+                max_retries=int(parts[2]),
+                denials=int(parts[3]),
+                halted=_parse_bool(parts[4]),
+                clean_root=int(parts[5]),
+                live_root=int(parts[6]),
+                dirty_caps=int(parts[7]),
+            ),
+            allow_mask=int(parts[8]),
+            req_mask=int(parts[9]),
+            crypto=VwcPqPcsState(
+                epoch=int(parts[10]),
+                chunks_received=int(parts[11]),
+                chunks_total=int(parts[12]),
+                fresh_kem_entropy=_parse_bool(parts[13]),
+                old_slot_zeroized=_parse_bool(parts[14]),
+                dh_compromised_by_quantum=_parse_bool(parts[15]),
+                prior_state_stolen=_parse_bool(parts[16]),
+                mac_tag_ok=_parse_bool(parts[17]),
+                adv_knows_key=_parse_bool(parts[18]),
+            ),
+            msg_epoch=int(parts[19]),
+            decent=VwcPqcTLogState(
+                pqc_sig_bytes=int(parts[20]),
+                leaf_digest_bytes=int(parts[21]),
+                max_leaf_bytes=int(parts[22]),
+                old_tree_size=int(parts[23]),
+                new_tree_size=int(parts[24]),
+                prefix_consistent=_parse_bool(parts[25]),
+                validator_count=int(parts[26]),
+                max_byzantine=int(parts[27]),
+                witness_count=int(parts[28]),
+                duplicate_witnesses=int(parts[29]),
+            ),
+            learning=VwcClsRsiState(
+                wake_fixes=int(parts[30]),
+                wake_regressions=int(parts[31]),
+                anchor_before=int(parts[32]),
+                anchor_after=int(parts[33]),
+                mdl_before=int(parts[34]),
+                penalty_before=int(parts[35]),
+                mdl_after=int(parts[36]),
+                penalty_after=int(parts[37]),
+            ),
+            teaching=VwcTutorState(
+                error_measure_before=int(parts[38]),
+                error_measure_after=int(parts[39]),
+                steps_remaining=int(parts[40]),
+                hint_level=int(parts[41]),
+                full_proof_level=int(parts[42]),
+                answer_leaked=_parse_bool(parts[43]),
+            ),
+            oss=VwcOssC3AArtifact(
+                build_hash_a=int(parts[44]),
+                build_hash_b=int(parts[45]),
+                sorry_count=int(parts[46]),
+                custom_axiom_count=int(parts[47]),
+                native_decide_count=int(parts[48]),
+                comparator_pinned=_parse_bool(parts[49]),
+            ),
+        )
+        return veriworld_control_admit(bundle)
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 
@@ -1144,6 +1574,12 @@ _TEMPDIR_MUTANT_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "learning-rlvr-zpd",
         "        return rlvr_zpd_mastery_admit(l_state, t_state)",
         "        return buggy_rlvr_zpd_admit(l_state, t_state)",
+    ),
+    (
+        "M9_H9_vwc_pq_pcs_incomplete",
+        "veriworld-control",
+        "        return veriworld_control_admit(bundle)",
+        "        return buggy_veriworld_control_admit(bundle)",
     ),
 )
 

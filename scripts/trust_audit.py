@@ -1,8 +1,8 @@
 """Anti-Goodhart Dual-TCB Auditor for ProofDojo.
 
 Reports both:
-  - 4-strata project-owned TCB (Tier-1 Spec/SecuritySpec.lean <= 5.0% ex-vendor), and
-  - 5-strata inclusive TCB (including vendored ConstellationCoreSingle.lean v2.4.0).
+  - 4-strata project-owned TCB (all Tier-1 `Spec/*.lean` <= 5.0% ex-vendor), and
+  - 5-strata inclusive TCB (including vendored ConstellationCoreSingle.lean v4.0.0).
 
 Uses string-literal-aware Lean and Python comment stripping so embedded comment
 tokens inside string literals never corrupt LOC counts (enforced via --self-test).
@@ -96,15 +96,21 @@ def count_python_loc(source: str) -> int:
 
 
 def audit_repo(root: Path) -> dict[str, Any]:
-    spec_file = root / "lean" / "ProofDojo" / "Spec" / "SecuritySpec.lean"
-    hoisted_file = root / "lean" / "ProofDojo" / "Spec" / "HoistedSpec.lean"
+    spec_dir = root / "lean" / "ProofDojo" / "Spec"
+    spec_file = spec_dir / "SecuritySpec.lean"
+    hoisted_file = spec_dir / "HoistedSpec.lean"
+    gar_spec_file = spec_dir / "GarReflectedFySpec.lean"
     vendor_file = root / "lean" / "Vendor" / "ConstellationCoreSingle.lean"
 
     security_spec_loc = count_lean_loc(spec_file.read_text(encoding="utf-8"))
     hoisted_spec_loc = (
         count_lean_loc(hoisted_file.read_text(encoding="utf-8")) if hoisted_file.exists() else 0
     )
-    tier1_loc = security_spec_loc + hoisted_spec_loc
+    gar_fy_spec_loc = (
+        count_lean_loc(gar_spec_file.read_text(encoding="utf-8")) if gar_spec_file.exists() else 0
+    )
+    all_spec_files = sorted(spec_dir.glob("*.lean")) if spec_dir.exists() else []
+    tier1_loc = sum(count_lean_loc(p.read_text(encoding="utf-8")) for p in all_spec_files)
     vendor_loc = count_lean_loc(vendor_file.read_text(encoding="utf-8")) if vendor_file.exists() else 0
 
     owned_lean_files = [
@@ -136,6 +142,7 @@ def audit_repo(root: Path) -> dict[str, Any]:
         "anti_goodhart_vendor_excluded": True,
         "security_spec_loc": security_spec_loc,
         "hoisted_spec_loc": hoisted_spec_loc,
+        "gar_fy_spec_loc": gar_fy_spec_loc,
         "tier1_spec_loc": tier1_loc,
         "proofs_and_models_loc": proofs_and_models_loc,
         "host_python_loc": host_py_loc,

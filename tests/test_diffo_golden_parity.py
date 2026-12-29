@@ -16,14 +16,14 @@ GOLDEN = ROOT / "artifacts" / "golden_vectors.json"
 
 
 def test_c3a_diffo_live_golden_parity() -> None:
-    """All >= 108 Lean-emitted WireJson.Golden vectors must match Python engine with r = 1.0."""
+    """All >= 120 Lean-emitted WireJson.Golden vectors must match Python engine with r = 1.0."""
     report = verify_golden_parity(GOLDEN)
-    assert report["total_vectors"] >= 108
+    assert report["total_vectors"] >= 120
     assert report["mismatch_count"] == 0, report["mismatches"]
     assert report["pearson_r"] == 1.0
     assert report["passed"] is True
 
-    # Ensure every mission pillar & all 8 labs are covered with both accept and reject rows.
+    # Ensure every mission pillar & all labs in golden_vectors.json have both accept and reject rows.
     rows = json.loads(GOLDEN.read_text(encoding="utf-8"))
     by_label: dict[str, set[bool]] = {}
     for row in rows:
@@ -39,6 +39,7 @@ def test_c3a_diffo_live_golden_parity() -> None:
         "os_realm_wasi",
         "decent_c2sp_peerdas",
         "learning_rlvr_zpd",
+        "veriworld_control",
     ):
         assert by_label.get(expected_label) == {True, False}, f"Missing accept/reject on {expected_label}"
 

@@ -1,0 +1,11 @@
+--- a/c_gar_fy/gar_fy_engine.c
++++ b/c_gar_fy/gar_fy_engine.c
+@@ -322,7 +322,7 @@
+     if (n < 1ULL || alpha_den < 1ULL || alpha_num > alpha_den || k > n) {
+         return false;
+     }
+-    return (n + 1ULL - k) * alpha_den >= (n + 1ULL) * (alpha_den - alpha_num);
++    return (n + 1ULL - k) * alpha_den >= n * (alpha_den - alpha_num);
+ }
+ 
+ /* ---------------- Minimal Deterministic JSON Vector Verifier ---------------- */

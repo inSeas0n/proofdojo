@@ -1,6 +1,6 @@
 /-
   ProofDojo.BugInjection.All — Constructive BugCert Disproofs & Non-Vacuity Separations
-  Consumes vendored `ConstellationCore.BugCert` (v2.4.0, strictly zero-axiom `[]`).
+  Consumes vendored `ConstellationCore.BugCert` & `ConstellationCore.VeriWorldControl` (v4.0.0, strictly zero-axiom `[]`).
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo.Labs.OsLandlockLab
@@ -11,10 +11,12 @@ import ProofDojo.Labs.DecentBftQuorumLab
 import ProofDojo.Labs.OsRealmWasiLab
 import ProofDojo.Labs.DecentC2spPeerDasLab
 import ProofDojo.Labs.LearningRlvrZpdLab
+import ProofDojo.Labs.VeriWorldControlLab
 
 namespace ProofDojo.BugInjection
 
 open ConstellationCore.BugCert
+open ConstellationCore.VeriWorldControl
 open ProofDojo.Labs.OsLandlock
 open ProofDojo.Labs.CryptoFrost
 open ProofDojo.Labs.DecentMls
@@ -23,6 +25,7 @@ open ProofDojo.Labs.DecentBftQuorum
 open ProofDojo.Labs.OsRealmWasi
 open ProofDojo.Labs.DecentC2spPeerDas
 open ProofDojo.Labs.LearningRlvrZpd
+open ProofDojo.Labs.VeriWorldControl
 
 /-! ### H1 (OS — Landlock): Bitwise OR Bug Escalates Read-Only Sandbox to Write Access -/
 
@@ -304,5 +307,37 @@ theorem h8_rlvr_nonvacuous :
     (rlvrZpdRejectsExploit rlvrZpdMasteryAdmit)
     (rlvrZpdRejectsExploit buggyRlvrZpdAdmit)
     h8Witness h8_rlvr_clean_rejects h8_rlvr_buggy_accepts_exploit
+
+/-! ### H9 (Lab 10 — VeriWorldControl 6-Pillar Synthesis): Incomplete ML-KEM Chunks Bypass PQ-PCS -/
+
+structure VwcPqPcsCase where
+  state : PqPcsState
+  msgEpoch : Nat
+
+/-- Exploit witness: quantum-compromised PQ-PCS ratchet with only 2 of 4 ML-KEM chunks received. -/
+def h9Witness : VwcPqPcsCase :=
+  ⟨{ canonicalBundle.crypto with chunksReceived := 2, chunksTotal := 4 }, 8⟩
+
+def vwcPqPcsRejectsExploit (gate : PqPcsState → Nat → Bool) (c : VwcPqPcsCase) : Bool :=
+  !(gate c.state c.msgEpoch)
+
+theorem h9_vwc_clean_rejects :
+    vwcPqPcsRejectsExploit pqPcsTransitionAdmit h9Witness = true := rfl
+
+theorem h9_vwc_buggy_accepts_exploit :
+    vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks h9Witness = false := rfl
+
+theorem h9_vwc_disproof :
+    ¬ (∀ c : VwcPqPcsCase, vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks c = true) :=
+  disproof_forall_bool (vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks)
+    h9Witness h9_vwc_buggy_accepts_exploit
+
+theorem h9_vwc_nonvacuous :
+    vwcPqPcsRejectsExploit pqPcsTransitionAdmit ≠
+    vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks :=
+  clean_ne_buggy_of_bool_witness
+    (vwcPqPcsRejectsExploit pqPcsTransitionAdmit)
+    (vwcPqPcsRejectsExploit mutantM03CryptoAcceptIncompleteChunks)
+    h9Witness h9_vwc_clean_rejects h9_vwc_buggy_accepts_exploit
 
 end ProofDojo.BugInjection

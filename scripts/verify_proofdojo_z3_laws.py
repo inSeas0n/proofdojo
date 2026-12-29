@@ -1,9 +1,10 @@
-"""ProofDojo 17-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD17).
+"""ProofDojo 19-Law Z3 Formal Pre-Lock Verification Suite (PD01-PD19).
 
 Verifies all 6 Core Mission Pillars (OS, Learning, Teaching, Cryptography,
 Decentralized Technologies, Open Source) including Linux eBPF ALU32 (PD13),
 Byzantine Fault-Tolerant 3f+1 Quorum Intersection (PD14), Confidential Realm + WASI (PD15),
-C2SP Witness Quorum + EIP-7594 PeerDAS (PD16), and Anytime-Valid e-Process RLVR + ZPD (PD17)
+C2SP Witness Quorum + EIP-7594 PeerDAS (PD16), Anytime-Valid e-Process RLVR + ZPD (PD17),
+GAR + Split-Conformal Calibration (PD18), and Lab 10 VeriWorldControl Six-Pillar Synthesis (PD19)
 under 4-layer rigor:
   1. Direct conjunctions only (0 Implies).
   2. Anti-vacuity: domain + guards + NOT(bad) is SAT.
@@ -559,6 +560,85 @@ def run_all_laws() -> dict[str, Any]:
                 z_theta > z_diff + z_hw,
                 z_diff > z_theta + z_hw,
                 z_noleak == 0,
+            ),
+        )
+    )
+
+    # PD18 (Learning x Open Source — Lab 6): GAR zero-sum band + split-conformal finite-sample coverage
+    gar_accept, gar_max, gar_pm, gar_cr, sc_n, sc_k, sc_an, sc_ad = z3.Ints(
+        "gar_accept gar_max gar_pm gar_cr sc_n sc_k sc_an sc_ad"
+    )
+    laws.append(
+        verify_law(
+            "PD18",
+            "Learning",
+            "GAR kernel-accept zero-sum band conservation & split-conformal (n+1-k)/(n+1) >= 1-alpha",
+            [
+                gar_accept >= 0,
+                gar_accept <= 1,
+                gar_max >= 1,
+                gar_pm >= 0,
+                gar_cr >= 0,
+                sc_n >= 1,
+                sc_k >= 0,
+                sc_k <= sc_n,
+                sc_ad >= 1,
+                sc_an >= 0,
+                sc_an <= sc_ad,
+            ],
+            [
+                ("kernel_accept_only", gar_accept == 1),
+                ("zero_sum_band", gar_pm + gar_cr == gar_max),
+                ("conformal_tail_bound", sc_k * sc_ad <= (sc_n + 1) * sc_an),
+            ],
+            z3.Or(
+                gar_accept == 0,
+                gar_pm > gar_max,
+                gar_pm + gar_cr != gar_max,
+                (sc_n + 1 - sc_k) * sc_ad < (sc_n + 1) * (sc_ad - sc_an),
+            ),
+        )
+    )
+
+    # PD19 (All 6 Mission Pillars — Lab 10 VeriWorldControl): Six-pillar compositional invariant
+    vw_dirty, vw_ch_rx, vw_ch_tot, vw_f, vw_q1, vw_q2, vw_n, vw_anc0, vw_anc1, vw_leak, vw_sorry = z3.Ints(
+        "vw_dirty vw_ch_rx vw_ch_tot vw_f vw_q1 vw_q2 vw_n vw_anc0 vw_anc1 vw_leak vw_sorry"
+    )
+    laws.append(
+        verify_law(
+            "PD19",
+            "Open Source",
+            "Lab 10 VeriWorldControl: 0 dirty caps, full ML-KEM chunks, BFT honest overlap >= 1, non-regressing anchor, 0 leak, 0 sorry",
+            [
+                vw_dirty >= 0,
+                vw_ch_rx >= 0,
+                vw_ch_tot >= 1,
+                vw_f >= 0,
+                vw_n == 3 * vw_f + 1,
+                vw_q1 >= 0,
+                vw_q2 >= 0,
+                vw_anc0 >= 1,
+                vw_anc1 >= 0,
+                vw_leak >= 0,
+                vw_leak <= 1,
+                vw_sorry >= 0,
+            ],
+            [
+                ("os_zero_dirty_caps", vw_dirty == 0),
+                ("crypto_complete_chunks", vw_ch_rx == vw_ch_tot),
+                ("decent_q1_bft", vw_q1 >= 2 * vw_f + 1),
+                ("decent_q2_bft", vw_q2 >= 2 * vw_f + 1),
+                ("learning_anchor_nonreg", vw_anc0 <= vw_anc1),
+                ("teaching_no_proof_leak", vw_leak == 0),
+                ("oss_c3a_zero_sorry", vw_sorry == 0),
+            ],
+            z3.Or(
+                vw_dirty > 0,
+                vw_ch_rx != vw_ch_tot,
+                (vw_q1 + vw_q2 - vw_n - vw_f) < 1,
+                vw_anc1 < vw_anc0,
+                vw_leak == 1,
+                vw_sorry > 0,
             ),
         )
     )

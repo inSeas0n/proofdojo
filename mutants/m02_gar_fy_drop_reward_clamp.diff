@@ -1,0 +1,11 @@
+--- a/c_gar_fy/gar_fy_engine.c
++++ b/c_gar_fy/gar_fy_engine.c
+@@ -66,7 +66,7 @@
+     if (!gar_round_admissible(r)) {
+         return 0ULL;
+     }
+-    return gar_clamp_reward(r->raw_prover_gain, r->max_reward);
++    return r->raw_prover_gain;
+ }
+ 
+ static uint64_t gar_composer_reward(const GarRound *r) {

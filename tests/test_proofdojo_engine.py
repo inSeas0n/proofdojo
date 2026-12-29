@@ -1,4 +1,4 @@
-"""Unit, CLI, BugInjection, TempDir Mutant, Vendor Pin, Z3 Receipt, and Dual-TCB Tests for ProofDojo v0.3.0."""
+"""Unit, CLI, BugInjection, TempDir Mutant, Vendor Pin, Z3 Receipt, and Dual-TCB Tests for ProofDojo v0.4.0."""
 
 from __future__ import annotations
 
@@ -20,6 +20,8 @@ from proofdojo.engine import (
     RegBounds32,
     RlvrEProcessState,
     TeachingZpdState,
+    VeriWorldBundle,
+    VwcPqPcsState,
     award_mastery,
     bft_quorum_safe,
     bft_roster_stats,
@@ -28,7 +30,9 @@ from proofdojo.engine import (
     buggy_ebpf_alu32_access_safe,
     buggy_realm_wasi_admit,
     buggy_rlvr_zpd_admit,
+    buggy_veriworld_control_admit,
     c2sp_peerdas_admit,
+    canonical_veriworld_bundle,
     compute_zpd_frontier,
     ebpf_alu32_access_safe,
     effective_e_value,
@@ -48,6 +52,9 @@ from proofdojo.engine import (
     run_lab_exploit_demo,
     teaching_zpd_admit,
     u32_to_s32,
+    veriworld_control_admit,
+    vwc_advance_chunked_kem_ratchet,
+    vwc_honest_quorum_overlap,
     wasi_cap_attenuate,
     wasi_cap_subset,
 )
@@ -59,9 +66,11 @@ ALL_LAB_SLUGS = (
     "decent-mls",
     "os-ebpf-alu32",
     "decent-bft-quorum",
+    "gar-reflected-fy",
     "os-realm-wasi",
     "decent-c2sp-peerdas",
     "learning-rlvr-zpd",
+    "veriworld-control",
 )
 
 
@@ -84,11 +93,22 @@ def test_zpd_frontier_progression_and_fsrs_retention_gate() -> None:
     )
     assert [n.slug for n in f2] == ["decent-mls", "os-ebpf-alu32", "decent-bft-quorum"]
 
-    # Mastering 1..6 above floor unlocks VeriEpoch rank-3 Labs 7-9.
+    # Mastering 1..6 above floor unlocks rank-3 Labs 7-9 + GAR/Reflected FY.
     f3 = compute_zpd_frontier(
         LearnerState((1, 2, 3, 4, 5, 6), {i: 9000 for i in range(1, 7)}), CURRICULUM_DAG
     )
-    assert [n.slug for n in f3] == ["os-realm-wasi", "decent-c2sp-peerdas", "learning-rlvr-zpd"]
+    assert [n.slug for n in f3] == [
+        "os-realm-wasi",
+        "decent-c2sp-peerdas",
+        "learning-rlvr-zpd",
+        "gar-reflected-fy",
+    ]
+
+    # Mastering 1..10 above floor unlocks Capstone Lab 10 (VeriWorldControl 6-Pillar Synthesis).
+    f4 = compute_zpd_frontier(
+        LearnerState(tuple(range(1, 11)), {i: 9000 for i in range(1, 11)}), CURRICULUM_DAG
+    )
+    assert [n.slug for n in f4] == ["veriworld-control"]
 
 
 def test_mastery_non_bypass() -> None:
@@ -131,10 +151,34 @@ def test_ebpf_alu32_refinement_and_bft_quorum_splitbrain() -> None:
         assert stats["honest_overlap"] == 0
 
 
-def test_all_eight_bug_injection_exploit_demos_catch_bugs() -> None:
+def test_all_ten_bug_injection_exploit_demos_catch_bugs() -> None:
     for slug in ALL_LAB_SLUGS:
         res = run_lab_exploit_demo(slug)
         assert res["bug_caught"] is True, res
+
+
+def test_lab10_veriworld_control_invariants_and_pq_pcs_healing() -> None:
+    canon = canonical_veriworld_bundle()
+    assert veriworld_control_admit(canon) is True
+    healed = vwc_advance_chunked_kem_ratchet(canon.crypto, canon.msg_epoch)
+    assert healed.adv_knows_key is False
+    assert healed.prior_state_stolen is False
+    assert healed.epoch == canon.crypto.epoch + 1
+    assert vwc_honest_quorum_overlap(7, 2, 5, 5) == 1
+
+    bad_chunks = VeriWorldBundle(
+        os=canon.os,
+        allow_mask=canon.allow_mask,
+        req_mask=canon.req_mask,
+        crypto=VwcPqPcsState(7, 2, 4, True, True, True, True, True, True),
+        msg_epoch=8,
+        decent=canon.decent,
+        learning=canon.learning,
+        teaching=canon.teaching,
+        oss=canon.oss,
+    )
+    assert veriworld_control_admit(bad_chunks) is False
+    assert buggy_veriworld_control_admit(bad_chunks) is True
 
 
 def test_veriepoch_labs_7_to_9_invariants_and_counterexamples() -> None:
@@ -173,8 +217,8 @@ def test_veriepoch_labs_7_to_9_invariants_and_counterexamples() -> None:
 
 def test_isolated_tempdir_mutants_all_caught_and_live_repo_unchanged() -> None:
     report = run_isolated_tempdir_mutant_checks(ROOT)
-    assert report["mutants_total"] == 8
-    assert report["mutants_caught"] == 8
+    assert report["mutants_total"] == 9
+    assert report["mutants_caught"] == 9
     assert report["all_caught"] is True
     assert report["live_repo_unchanged"] is True
     assert report["live_sha256_before"] == report["live_sha256_after"]
@@ -201,10 +245,10 @@ def test_constellation_core_pin_matches_vendored_file() -> None:
     assert hashlib.sha256(raw).hexdigest() == pin["sha256"]
 
 
-def test_z3_17_law_receipt_and_dual_tcb_audit() -> None:
+def test_z3_19_law_receipt_and_dual_tcb_audit() -> None:
     z3_receipt = json.loads((ROOT / "artifacts" / "z3_proofdojo_receipts.json").read_text("utf-8"))
     assert z3_receipt["all_passed"] is True
-    assert z3_receipt["summary"]["laws_passed"] == 17
+    assert z3_receipt["summary"]["laws_passed"] == 19
     assert z3_receipt["summary"]["guards_necessary"] == z3_receipt["summary"]["guards_total"]
     assert z3_receipt["summary"]["implies_used"] == 0
 

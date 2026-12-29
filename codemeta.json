@@ -1,19 +1,20 @@
 {
   "@context": "https://w3id.org/codemeta/3.0",
   "@type": "SoftwareSourceCode",
-  "name": "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, VeriEpoch Realm+WASI, C2SP+PeerDAS, RLVR+ZPD)",
-  "version": "0.3.0",
-  "datePublished": "2026-12-28",
-  "dateModified": "2026-12-28",
+  "name": "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (10 Unified Socratic Labs: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl)",
+  "version": "0.4.0",
+  "datePublished": "2026-12-29",
+  "dateModified": "2026-12-29",
   "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/inSeas0n/proofdojo",
   "url": "https://jordanendres.com",
   "programmingLanguage": [
     "Lean 4",
     "Python",
+    "C",
     "HTML/JavaScript"
   ],
-  "runtimePlatform": "Lean 4.37.0 (Pure Init) + Python >=3.11 + Z3 (0 B GPU)",
+  "runtimePlatform": "Lean 4.37.0 (Pure Init) + Python >=3.11 + C11 + Z3 (0 B GPU)",
   "author": [
     {
       "@type": "Person",
@@ -36,5 +37,5 @@
     "ConstellationCore",
     "Palomar"
   ],
-  "description": "Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning Pedagogy/ZPD plus 8 executable BugInjection Socratic labs (Landlock, FROST, MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum, VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD): 115 audited theorems replayed across 5/5 Palomar kernels with Kernel #6 PASS_TRUSTED_CLOSURE (0 smuggled), 11 NonVacuity inhabitants, 9/9 failing negative controls, 17/17 Z3 laws, 108/108 C3/A Diffo golden vectors (r = 1.0), 8/8 isolated TempDir mutants, and standalone zero-CDN 8-lab interactive playground. Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio."
+  "description": "Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning Pedagogy/ZPD plus 10 unified BugInjection Socratic labs (Landlock, FROST, MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young with C11 parity, VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD, and Lab 10 VeriWorldControl six-pillar synthesis consuming vendored ConstellationCore v4.0.0): 154 audited theorems passing Palomar 7/7 (5/5 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 QED_LEAF 0 violations), 12 NonVacuity inhabitants, 14/14 failing negative controls, 19/19 Z3 laws, 184/184 C3/A Diffo golden vectors (r = 1.0), 13/13 isolated TempDir mutants, and standalone zero-CDN 10-lab interactive playground. Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio."
 }

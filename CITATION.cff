@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use ProofDojo or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
 type: software
-title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (Pedagogy, Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, VeriEpoch Realm+WASI, C2SP+PeerDAS, RLVR+ZPD)"
-version: "0.3.0"
-date-released: "2026-12-28"
+title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (10 Unified Socratic Labs: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl)"
+version: "0.4.0"
+date-released: "2026-12-29"
 license: "MIT"
 repository-code: "https://github.com/inSeas0n/proofdojo"
 url: "https://jordanendres.com"
@@ -27,14 +27,16 @@ abstract: >-
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly
   <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning OS,
   Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a
-  verified Pedagogy/ZPD/FSRS mastery kernel alongside 8 executable BugInjection Socratic labs
+  verified Pedagogy/ZPD/FSRS mastery kernel alongside 10 unified BugInjection Socratic labs
   (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1
-  quorum intersection, plus VeriEpoch Labs 7-9: Confidential Realm+WASI, C2SP+PeerDAS, and
-  Anytime-Valid e-Process RLVR+Q-Matrix ZPD), 115 audited project theorems (62 zero-axiom [],
-  53 [propext]) replayed across 5/5 independent Lean 4 kernels with Kernel #6
-  PASS_TRUSTED_CLOSURE (0 smuggled), 11 concrete NonVacuity inhabitants, 9/9 failing negative
-  controls, 17/17 Z3 laws (65/65 necessary guards), 108/108 C3/A Diffo golden vectors (r = 1.0),
-  8/8 isolated TempDir mutants, and a standalone zero-CDN 8-lab interactive Proof Playground.
+  quorum intersection, GAR & Reflected Fenchel-Young conformal calibration with C11 parity,
+  VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD,
+  and Lab 10 VeriWorldControl six-pillar synthesis consuming vendored ConstellationCore v4.0.0),
+  154 audited project theorems (82 zero-axiom [], 72 [propext]) passing Palomar 7/7 (5/5
+  independent Lean 4 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 QED_LEAF
+  0 violations), 12 NonVacuity inhabitants, 14/14 failing negative controls, 19/19 Z3 laws
+  (75/75 necessary guards), 184/184 C3/A Diffo golden vectors (r = 1.0), 13/13 isolated TempDir
+  mutants (9 engine + 4 C11), and a standalone zero-CDN 10-lab interactive Proof Playground.
   Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh;
   not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc.,
   or Springer Nature / Nature Portfolio.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProofDojo v0.3.0 — Interactive 8-Lab Socratic Proof Playground</title>
+<title>ProofDojo v0.4.0 — Unified 10-Lab Socratic Proof Playground</title>
 <style>
 :root {
   --bg: #0c111b;
@@ -73,8 +73,9 @@ header {
   font-size: 1.38rem;
   letter-spacing: -0.02em;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .pill {
   display: inline-block;
@@ -132,7 +133,7 @@ button, select, input[type="number"] {
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -143,6 +144,8 @@ button, select, input[type="number"] {
   border: 1px solid var(--border);
   border-radius: 12px;
   cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
   transition: border-color 0.15s, background 0.15s;
 }
 .tab:hover { border-color: var(--accent); }
@@ -180,6 +183,7 @@ button, select, input[type="number"] {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 18px;
+  min-width: 0;
   box-shadow: var(--shadow);
 }
 .card h2 {
@@ -246,7 +250,7 @@ button, select, input[type="number"] {
 }
 .controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 11px;
   margin-bottom: 14px;
 }
@@ -255,6 +259,7 @@ button, select, input[type="number"] {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
+  min-width: 0;
 }
 .ctrl label {
   display: flex;
@@ -357,6 +362,26 @@ pre.trace {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+.pbadge {
+  border-radius: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+.pbadge.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.pbadge.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+@media (max-width: 480px) {
+  .wrap { padding: 12px 12px 32px; }
+  .bit-grid { grid-template-columns: repeat(4, 1fr); }
 }
 .ax-badge {
   padding: 1px 7px;
@@ -440,12 +465,12 @@ pre.trace {
     <div class="brand">
       <h1>
         ProofDojo
-        <span class="pill">v0.3.0</span>
+        <span class="pill">v0.4.0</span>
         <span class="pill">Lean 4.37.0 Pure-Init</span>
         <span class="pill">0 Classical.choice · &lt;= {propext}</span>
-        <span class="pill">Kernel #6 · 0 Smuggled</span>
+        <span class="pill">Palomar 7/7 · Kernel #6/#7</span>
       </h1>
-      <p>Interactive 8-Lab Socratic Proof Playground (Labs 1–5 + VeriEpoch Labs 7–9) — bit-exact mirror of 115 Lean kernel theorems, BugInjection H1–H8 counterexamples, and 108 C3/A Diffo golden vectors.</p>
+      <p>Unified 10-Lab Socratic Proof Playground across all 6 Core Mission Pillars (Labs 1–10: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl) — bit-exact mirror of 154 Lean theorems, BugInjection H1–H9 + M01–M04, and 184 Diffo golden vectors.</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn" id="themeToggle" aria-label="Toggle light or dark theme">Switch to Light Theme</button>
@@ -461,7 +486,7 @@ pre.trace {
 
   <footer class="footer-meta">
     <span><strong>Zero-CDN Standalone Artifact:</strong> 0 external scripts, 0 external stylesheets, 0 network calls.</span>
-    <span><strong>Verification Seal:</strong> 5/5 Palomar KERNEL_PARANOID · Kernel #6 PASS_TRUSTED_CLOSURE · 17/17 Z3 PD01–PD17 · 9/9 Failing Neg Controls.</span>
+    <span><strong>Verification Seal:</strong> Palomar 7/7 (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE + Kernel #7 QED_LEAF) · 19/19 Z3 PD01–PD19 · 14/14 Neg Controls · ConstellationCore v4.0.0.</span>
   </footer>
 </div>
 
@@ -718,6 +743,80 @@ function rlvrZpdEval(l, t, buggy) {
   };
 }
 
+function garFyEval(g, buggy) {
+  const taskOk = Boolean(g.nonVacuous) && Boolean(g.wellTyped) && (g.difficulty >= 1);
+  const countsOk = (g.attempts >= 1) && (g.solveCount <= g.attempts);
+  const cleanAdmit = (g.verdict === "accept") && taskOk && countsOk;
+  const clamped = Math.min(g.rawProverGain, g.maxReward);
+  const cleanProver = cleanAdmit ? clamped : 0;
+  const cleanComposer = cleanAdmit ? (g.maxReward - clamped) : 0;
+  const buggyProver = (g.verdict === "sorryDetected")
+    ? clamped
+    : (cleanAdmit ? clamped : 0);
+  const conformalClean = (g.confN >= 1) && (g.confAlphaDen >= 1) && (g.confAlphaNum <= g.confAlphaDen) &&
+    (g.confK <= g.confN) && ((g.confN + 1 - g.confK) * g.confAlphaDen >= (g.confN + 1) * (g.confAlphaDen - g.confAlphaNum));
+  const conformalBuggy = (g.confN >= 1) && (g.confAlphaDen >= 1) && (g.confAlphaNum <= g.confAlphaDen) &&
+    (g.confK <= g.confN) && ((g.confN + 1 - g.confK) * g.confAlphaDen >= g.confN * (g.confAlphaDen - g.confAlphaNum));
+  const cleanAccepted = cleanAdmit && (g.maxReward >= 1) && conformalClean;
+  const buggyAccepted = ((g.verdict === "sorryDetected") || cleanAdmit) && (g.maxReward >= 1) && conformalBuggy;
+  return {
+    cleanAdmit,
+    cleanProver,
+    cleanComposer,
+    buggyProver,
+    conformalClean,
+    conformalBuggy,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
+function veriWorldEval(v, buggy) {
+  const effMask = andBits(16, v.capMask, v.allowMask);
+  const osOk = (!v.halted) && (v.maxRetries > 0) && (v.denials < v.maxRetries) &&
+    (v.cleanRoot > 0) && (v.liveRoot === v.cleanRoot) && (v.dirtyCaps === 0) &&
+    (andBits(16, v.reqMask, effMask) === v.reqMask);
+  const cryptoClean = (v.chunksTotal > 0) && (v.chunksReceived === v.chunksTotal) &&
+    (v.msgEpoch === v.epoch + 1) && Boolean(v.freshKemEntropy) &&
+    Boolean(v.oldSlotZeroized) && Boolean(v.macTagOk);
+  const cryptoBuggy = (v.chunksTotal > 0) && (v.chunksReceived > 0) &&
+    (v.msgEpoch === v.epoch + 1) && Boolean(v.freshKemEntropy) &&
+    Boolean(v.oldSlotZeroized) && Boolean(v.macTagOk);
+  const decentOk = (v.pqcSigBytes >= 2420) && (v.leafDigestBytes === 32) &&
+    (v.leafDigestBytes <= v.maxLeafBytes) && (v.oldTreeSize > 0) &&
+    (v.oldTreeSize <= v.newTreeSize) && Boolean(v.prefixConsistent) &&
+    (v.validatorCount === 3 * v.maxByzantine + 1) && (v.duplicateWitnesses === 0) &&
+    (v.witnessCount >= 2 * v.maxByzantine + 1) && (v.witnessCount <= v.validatorCount);
+  const honestOverlap = Math.max(0, (v.witnessCount + v.witnessCount) - v.validatorCount - v.maxByzantine);
+  const learnOk = (v.wakeRegressions < v.wakeFixes) && (v.anchorBefore > 0) &&
+    (v.anchorBefore <= v.anchorAfter) &&
+    ((v.mdlAfter + v.penaltyAfter) < (v.mdlBefore + v.penaltyBefore));
+  const teachOk = (v.stepsRemaining > 0) && (v.errorMeasureAfter < v.errorMeasureBefore) &&
+    (v.hintLevel > 0) && (v.hintLevel < v.fullProofLevel) && (!v.answerLeaked);
+  const ossOk = (v.buildHashA > 0) && (v.buildHashA === v.buildHashB) &&
+    (v.sorryCount === 0) && (v.customAxiomCount === 0) &&
+    (v.nativeDecideCount === 0) && Boolean(v.comparatorPinned);
+  const cleanAccepted = osOk && cryptoClean && decentOk && learnOk && teachOk && ossOk;
+  const buggyAccepted = osOk && cryptoBuggy && decentOk && learnOk && teachOk && ossOk;
+  return {
+    effMask,
+    osOk,
+    cryptoClean,
+    cryptoBuggy,
+    cryptoActive: buggy ? cryptoBuggy : cryptoClean,
+    decentOk,
+    honestOverlap,
+    learnOk,
+    teachOk,
+    ossOk,
+    healedAdvKnowsKey: (buggy ? cryptoBuggy : cryptoClean) ? false : v.advKnowsKey,
+    cleanAccepted,
+    buggyAccepted,
+    accepted: buggy ? buggyAccepted : cleanAccepted
+  };
+}
+
 const LABS = [
   {
     id: "landlock",
@@ -834,6 +933,29 @@ const LABS = [
     ]
   },
   {
+    id: "garfy",
+    short: "Lab 6 · GAR + Reflected FY",
+    title: "GAR Adversarial Proof Curriculum & Reflected Fenchel-Young Calibration",
+    pillar: "Learning × Teaching × OSS",
+    module: "ProofDojo.Proofs.GarReflectedFyProofs",
+    bugId: "M01–M04",
+    negFile: "lean/neg/neg_gar_fy_01_sorry_credit.lean",
+    summary: "Enforces Lean-kernel-only GAR mastery credit (`sorryDetected -> 0` reward), zero-sum `[0, maxReward]` band conservation, 3-gap Reflected Fenchel-Young calibration, and exact finite-sample split-conformal coverage `(n+1-k)/(n+1) >= 1-alpha`.",
+    theorems: [
+      { name: "GarReflectedFy.gar_sorry_detected_zero_credit", ax: "[] (0 axioms)" },
+      { name: "GarReflectedFy.gar_zero_sum_band_conservation", ax: "[propext]" },
+      { name: "GarReflectedFy.reflected_fy_three_gap_identity_and_nonneg", ax: "[propext]" },
+      { name: "GarReflectedFy.split_conformal_finite_sample_coverage_bound", ax: "[propext]" },
+      { name: "GarReflectedFy.disproof_m01_gar_credit_on_sorry", ax: "[] (0 axioms)" },
+      { name: "GarReflectedFy.disproof_m04_split_conformal_weakened_denom", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (M01 sorry credit): In GAR, granting prover mastery on `sorryDetected` lets an RL policy harvest max reward from fake proofs.",
+      "Hint 2 (M03 reflection gap): Dropping the reflection term breaks the 3-gap identity and fails to cure naive self-centering under distribution shift.",
+      "Hint 3 (M04 finite-sample n+1): Replacing `n + 1` with `n` in split-conformal coverage wrongly accepts `n=9, k=1` for `95%` coverage (`9/10 < 19/20`)."
+    ]
+  },
+  {
     id: "realm",
     short: "Lab 7 · OS Realm + WASI",
     title: "Confidential Realm Attestation & WASI 16-Bit Attenuation",
@@ -900,6 +1022,30 @@ const LABS = [
       "Hint 1 (Reward-hacking veto): If `mutantKilled = false`, `effectiveEValue` clamps to `0`, wiping `rlvrWealthNext` to `0` so a gaming policy cannot promote on raw reward alone.",
       "Hint 2 (Ville optional stopping): When `wealthPrev <= scale` and `rawEValue <= scale`, integer floor wealth stays `<= scale < 20 * scale <= scale * invAlpha` at every stopping time.",
       "Hint 3 (Diagnostic blame mask): `missingPrereqMask = andNotBits 16 prereq mastered` pinpoints the exact unmastered skill bits blocking ZPD entry."
+    ]
+  },
+  {
+    id: "veriworld",
+    short: "Lab 10 · VeriWorldControl",
+    title: "VeriWorldControl Six-Pillar Synthesis × Kernel #6 Closure",
+    pillar: "All 6 Core Mission Pillars",
+    module: "ProofDojo.Labs.VeriWorldControlLab",
+    bugId: "H9",
+    negFile: "lean/neg/neg_10_vwc_pq_pcs_incomplete.lean",
+    summary: "Consumes vendored `ConstellationCoreSingle.lean v4.0.0` (`ConstellationCore.VeriWorldControl` × `TrustedClosure`) to unify OS capability attenuation & rollback, PQ-PCS chunked ML-KEM healing, PQC C2SP TLog quorum, CLS-RSI wake/sleep MDL, world-model ZPD, and C3/A provenance.",
+    theorems: [
+      { name: "VeriWorldControl.vwc_os_safe_admit_sound", ax: "[] (0 axioms)" },
+      { name: "VeriWorldControl.vwc_crypto_pq_pcs_heals_quantum_compromise", ax: "[] (0 axioms)" },
+      { name: "VeriWorldControl.vwc_decent_pqc_tlog_quorum_and_compression", ax: "[propext]" },
+      { name: "VeriWorldControl.vwc_six_pillar_master_sound", ax: "[propext]" },
+      { name: "VeriWorldControl.vwc_trusted_closure_kernel6_composition", ax: "[propext]" },
+      { name: "VeriWorldControl.vwc_six_pillar_non_separable_and_canonical", ax: "[] (0 axioms)" },
+      { name: "BugInjection.h9_vwc_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (H9 PQ-PCS breach): Accepting `0 < chunksReceived < chunksTotal` (e.g. 2/4 ML-KEM chunks) ratchets without full post-quantum encapsulation, leaving the session vulnerable to quantum harvest-now decrypt-later.",
+      "Hint 2 (6-pillar non-separability): `vwc_six_pillar_non_separable_and_canonical` proves ablating ANY one of OS, Crypto, Decentralized, Learning, Teaching, or Open Source admits a concrete safety breach.",
+      "Hint 3 (Kernel #6 cross-canon): `vwc_trusted_closure_kernel6_composition` proves statement closure is invariant under proof-body replacement (`replaceProofDeps`), sealing all 6 pillars with 0 smuggled defs."
     ]
   }
 ];
@@ -988,6 +1134,71 @@ const state = {
     zpdHalfWidth: 50,
     mutantRepaired: true,
     answerNotLeaked: true
+  },
+  garfy: {
+    difficulty: 3,
+    nonVacuous: true,
+    wellTyped: true,
+    verdict: "sorryDetected",
+    solveCount: 1,
+    attempts: 2,
+    rawProverGain: 50,
+    maxReward: 100,
+    confN: 9,
+    confK: 1,
+    confAlphaNum: 1,
+    confAlphaDen: 20
+  },
+  veriworld: {
+    capMask: 15,
+    maxRetries: 3,
+    denials: 1,
+    halted: false,
+    cleanRoot: 9001,
+    liveRoot: 9001,
+    dirtyCaps: 0,
+    allowMask: 7,
+    reqMask: 5,
+    epoch: 7,
+    chunksReceived: 2,
+    chunksTotal: 4,
+    freshKemEntropy: true,
+    oldSlotZeroized: true,
+    dhCompromisedByQuantum: true,
+    priorStateStolen: true,
+    macTagOk: true,
+    advKnowsKey: true,
+    msgEpoch: 8,
+    pqcSigBytes: 3309,
+    leafDigestBytes: 32,
+    maxLeafBytes: 64,
+    oldTreeSize: 128,
+    newTreeSize: 132,
+    prefixConsistent: true,
+    validatorCount: 7,
+    maxByzantine: 2,
+    witnessCount: 5,
+    duplicateWitnesses: 0,
+    wakeFixes: 6,
+    wakeRegressions: 1,
+    anchorBefore: 50,
+    anchorAfter: 52,
+    mdlBefore: 1200,
+    penaltyBefore: 80,
+    mdlAfter: 950,
+    penaltyAfter: 40,
+    errorMeasureBefore: 5,
+    errorMeasureAfter: 2,
+    stepsRemaining: 4,
+    hintLevel: 2,
+    fullProofLevel: 5,
+    answerLeaked: false,
+    buildHashA: 777123,
+    buildHashB: 777123,
+    sorryCount: 0,
+    customAxiomCount: 0,
+    nativeDecideCount: 0,
+    comparatorPinned: true
   }
 };
 
@@ -1744,6 +1955,168 @@ function renderRlvrZpdBody() {
   };
 }
 
+function renderGarFyBody() {
+  const s = state.garfy;
+  const res = garFyEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "SORRY CREDIT / CONFORMAL COVERAGE BREACH ADMITTED UNDER BUGGY GATE!"
+    : (res.accepted
+      ? "CLEAN GAR KERNEL CREDIT + SPLIT-CONFORMAL COVERAGE VERIFIED"
+      : "CLEAN KERNEL BLOCKED SORRY CREDIT OR UNCALIBRATED TAIL");
+  const verdictDesc = exploitSlip
+    ? `verdict=${s.verdict}: buggy M01/M04 gate granted prover=${res.buggyProver} (conformal=${res.conformalBuggy}) while clean Lean kernel clamped prover=${res.cleanProver} (conformal=${res.conformalClean})!`
+    : `verdict=${s.verdict}, cleanProver=${res.cleanProver}, cleanComposer=${res.cleanComposer}, bandSum=${res.cleanProver + res.cleanComposer}/${s.maxReward}, conformal(n=${s.confN},k=${s.confK},alpha=${s.confAlphaNum}/${s.confAlphaDen})=${res.conformalClean}.`;
+
+  const trace = [
+    `gar_round       = verdict=${s.verdict}, diff=${s.difficulty}, gain=${s.rawProverGain}/${s.maxReward} -> clean(prover=${res.cleanProver}, composer=${res.cleanComposer}) | buggy_m01(prover=${res.buggyProver})`,
+    `split_conformal = (n+1-k)*alphaDen=${(s.confN + 1 - s.confK) * s.confAlphaDen} vs (n+1)*(alphaDen-alphaNum)=${(s.confN + 1) * (s.confAlphaDen - s.confAlphaNum)} -> clean=${res.conformalClean} | buggy_m04=${res.conformalBuggy}`,
+    `clean_verdict   = ${res.cleanAccepted} | buggy_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="gfPresetM01">Load M01/M04 Exploit (sorryDetected + n=9, 95%)</button>
+        <button type="button" class="btn ok" id="gfPresetSafe">Load Verified GAR + Conformal (n=19, k=2, 90%)</button>
+        <button type="button" class="btn" id="gfPresetClamp">Load Reward Overflow Clamp (gain=250, max=100)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>KernelVerdict <span class="val">${s.verdict}</span></label>
+          <select id="gfVerdict">
+            <option value="accept" ${s.verdict === "accept" ? "selected" : ""}>accept</option>
+            <option value="sorryDetected" ${s.verdict === "sorryDetected" ? "selected" : ""}>sorryDetected</option>
+            <option value="reject" ${s.verdict === "reject" ? "selected" : ""}>reject</option>
+          </select></div>
+        <div class="ctrl"><label>rawProverGain / maxReward <span class="val">${s.rawProverGain} / ${s.maxReward}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="500" value="${s.rawProverGain}" id="gfGain"><input type="number" min="1" max="500" value="${s.maxReward}" id="gfMax"></div></div>
+        <div class="ctrl"><label>Conformal n / k <span class="val">n=${s.confN}, k=${s.confK}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="200" value="${s.confN}" id="gfN"><input type="number" min="0" max="50" value="${s.confK}" id="gfK"></div></div>
+        <div class="ctrl"><label>alpha = num / den <span class="val">${s.confAlphaNum}/${s.confAlphaDen}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="20" value="${s.confAlphaNum}" id="gfAn"><input type="number" min="1" max="100" value="${s.confAlphaDen}" id="gfAd"></div></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>prover=${state.buggyMode ? res.buggyProver : res.cleanProver}/${s.maxReward}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      document.getElementById("gfPresetM01").onclick = () => {
+        Object.assign(s, { verdict: "sorryDetected", rawProverGain: 50, maxReward: 100, confN: 9, confK: 1, confAlphaNum: 1, confAlphaDen: 20 });
+        renderAll();
+      };
+      document.getElementById("gfPresetSafe").onclick = () => {
+        Object.assign(s, { verdict: "accept", rawProverGain: 60, maxReward: 100, confN: 19, confK: 2, confAlphaNum: 1, confAlphaDen: 10 });
+        renderAll();
+      };
+      document.getElementById("gfPresetClamp").onclick = () => {
+        Object.assign(s, { verdict: "accept", rawProverGain: 250, maxReward: 100, confN: 19, confK: 2, confAlphaNum: 1, confAlphaDen: 10 });
+        renderAll();
+      };
+      document.getElementById("gfVerdict").onchange = (e) => { s.verdict = e.target.value; renderAll(); };
+      document.getElementById("gfGain").onchange = (e) => { s.rawProverGain = Number(e.target.value); renderAll(); };
+      document.getElementById("gfMax").onchange = (e) => { s.maxReward = Number(e.target.value); renderAll(); };
+      document.getElementById("gfN").onchange = (e) => { s.confN = Number(e.target.value); renderAll(); };
+      document.getElementById("gfK").onchange = (e) => { s.confK = Number(e.target.value); renderAll(); };
+      document.getElementById("gfAn").onchange = (e) => { s.confAlphaNum = Number(e.target.value); renderAll(); };
+      document.getElementById("gfAd").onchange = (e) => { s.confAlphaDen = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
+function renderVeriWorldBody() {
+  const s = state.veriworld;
+  const res = veriWorldEval(s, state.buggyMode);
+  const exploitSlip = state.buggyMode && res.buggyAccepted && !res.cleanAccepted;
+
+  const verdictCls = exploitSlip ? "bad" : (res.accepted ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "INCOMPLETE ML-KEM PQ-PCS RATCHET ADMITTED UNDER H9 BUGGY GATE!"
+    : (res.accepted
+      ? "ALL 6 CORE MISSION PILLARS VERIFIED (PQ-PCS HEALED, OVERLAP >= 1, C3/A SEALED)"
+      : "CLEAN KERNEL REJECTED UNSAFE SIX-PILLAR BUNDLE");
+  const verdictDesc = exploitSlip
+    ? `Only ${s.chunksReceived}/${s.chunksTotal} ML-KEM chunks received, yet buggy M03 gate accepted epoch ${s.epoch}->${s.msgEpoch} while clean Lean kernel rejected the incomplete handshake!`
+    : `OS=${res.osOk} (eff=0x${res.effMask.toString(16)}, dirty=${s.dirtyCaps}), Crypto=${res.cryptoClean} (chunks=${s.chunksReceived}/${s.chunksTotal}, postAdvKnows=${res.healedAdvKnowsKey}), Decent=${res.decentOk} (overlap>=${res.honestOverlap}), Learn=${res.learnOk}, Teach=${res.teachOk}, OSS=${res.ossOk}.`;
+
+  const pillars = [
+    { name: "1. OS Cap/Rollback", ok: res.osOk, detail: `dirty=${s.dirtyCaps} eff=${res.effMask}` },
+    { name: "2. Crypto PQ-PCS", ok: res.cryptoActive, detail: `chunks=${s.chunksReceived}/${s.chunksTotal}` },
+    { name: "3. Decent PQC TLog", ok: res.decentOk, detail: `dup=${s.duplicateWitnesses} ov>=${res.honestOverlap}` },
+    { name: "4. Learn CLS-RSI", ok: res.learnOk, detail: `anc ${s.anchorBefore}->${s.anchorAfter}` },
+    { name: "5. Teach WM ZPD", ok: res.teachOk, detail: `leak=${s.answerLeaked}` },
+    { name: "6. OSS C3/A Pin", ok: res.ossOk, detail: `sorry=${s.sorryCount}` }
+  ];
+
+  const trace = [
+    `golden_payload = "vwc|${s.capMask}|${s.maxRetries}|${s.denials}|${s.halted}|${s.cleanRoot}|${s.liveRoot}|${s.dirtyCaps}|${s.allowMask}|${s.reqMask}|${s.epoch}|${s.chunksReceived}|${s.chunksTotal}|${s.freshKemEntropy}|${s.oldSlotZeroized}|${s.dhCompromisedByQuantum}|${s.priorStateStolen}|${s.macTagOk}|${s.advKnowsKey}|${s.msgEpoch}|${s.pqcSigBytes}|${s.leafDigestBytes}|${s.maxLeafBytes}|${s.oldTreeSize}|${s.newTreeSize}|${s.prefixConsistent}|${s.validatorCount}|${s.maxByzantine}|${s.witnessCount}|${s.duplicateWitnesses}|${s.wakeFixes}|${s.wakeRegressions}|${s.anchorBefore}|${s.anchorAfter}|${s.mdlBefore}|${s.penaltyBefore}|${s.mdlAfter}|${s.penaltyAfter}|${s.errorMeasureBefore}|${s.errorMeasureAfter}|${s.stepsRemaining}|${s.hintLevel}|${s.fullProofLevel}|${s.answerLeaked}|${s.buildHashA}|${s.buildHashB}|${s.sorryCount}|${s.customAxiomCount}|${s.nativeDecideCount}|${s.comparatorPinned}"`,
+    `pillars        = OS:${res.osOk} Crypto:${res.cryptoClean} Decent:${res.decentOk} Learn:${res.learnOk} Teach:${res.teachOk} OSS:${res.ossOk}`,
+    `clean_verdict  = ${res.cleanAccepted} | buggy_h9_verdict = ${res.buggyAccepted}`
+  ].join("\n");
+
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="vwPresetH9">Load H9 Incomplete ML-KEM (2/4 chunks)</button>
+        <button type="button" class="btn ok" id="vwPresetCanon">Load Canonical 6-Pillar Witness (vwc-01)</button>
+        <button type="button" class="btn" id="vwPresetDirty">Load OS Dirty Caps Breach (vwc-07)</button>
+        <button type="button" class="btn" id="vwPresetLeak">Load Teaching Proof Leak (vwc-11)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>OS dirtyCaps (must be 0) <span class="val">${s.dirtyCaps}</span></label>
+          <input type="number" min="0" max="8" value="${s.dirtyCaps}" id="vwDirty"></div>
+        <div class="ctrl"><label>PQ-PCS chunksReceived / Total <span class="val">${s.chunksReceived} / ${s.chunksTotal}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="8" value="${s.chunksReceived}" id="vwChRx"><input type="number" min="1" max="8" value="${s.chunksTotal}" id="vwChTot"></div></div>
+        <div class="ctrl"><label>Decent duplicateWitnesses <span class="val">${s.duplicateWitnesses}</span></label>
+          <input type="number" min="0" max="5" value="${s.duplicateWitnesses}" id="vwDupW"></div>
+        <div class="ctrl"><label>CLS-RSI anchorBefore -> After <span class="val">${s.anchorBefore} -> ${s.anchorAfter}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="1" max="100" value="${s.anchorBefore}" id="vwAnc0"><input type="number" min="0" max="100" value="${s.anchorAfter}" id="vwAnc1"></div></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="vwLeak" ${s.answerLeaked ? "checked" : ""}> Teaching answerLeaked</label></div>
+        <div class="ctrl"><label>OSS C3/A sorryCount <span class="val">${s.sorryCount}</span></label>
+          <input type="number" min="0" max="5" value="${s.sorryCount}" id="vwSorry"></div>
+      </div>
+      <div class="verdict ${verdictCls}">
+        <div class="verdict-title"><span>${escHtml(verdictTitle)}</span><span>${pillars.filter((p) => p.ok).length}/6 Pillars OK</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Six-Pillar Compositional Health Matrix (ConstellationCore v4.0.0)</h3>
+      <div class="viz-box"><div class="pillar-grid">${pillars.map((p) => `<div class="pbadge ${p.ok ? "ok" : "bad"}"><div>${escHtml(p.name)}</div><div>${p.ok ? "PASS" : "BLOCK"} · ${escHtml(p.detail)}</div></div>`).join("")}</div></div>
+      <h3>Executable Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      const resetCanon = () => Object.assign(s, {
+        capMask: 15, maxRetries: 3, denials: 1, halted: false, cleanRoot: 9001, liveRoot: 9001, dirtyCaps: 0,
+        allowMask: 7, reqMask: 5, epoch: 7, chunksReceived: 4, chunksTotal: 4, freshKemEntropy: true,
+        oldSlotZeroized: true, dhCompromisedByQuantum: true, priorStateStolen: true, macTagOk: true,
+        advKnowsKey: true, msgEpoch: 8, pqcSigBytes: 3309, leafDigestBytes: 32, maxLeafBytes: 64,
+        oldTreeSize: 128, newTreeSize: 132, prefixConsistent: true, validatorCount: 7, maxByzantine: 2,
+        witnessCount: 5, duplicateWitnesses: 0, wakeFixes: 6, wakeRegressions: 1, anchorBefore: 50,
+        anchorAfter: 52, mdlBefore: 1200, penaltyBefore: 80, mdlAfter: 950, penaltyAfter: 40,
+        errorMeasureBefore: 5, errorMeasureAfter: 2, stepsRemaining: 4, hintLevel: 2, fullProofLevel: 5,
+        answerLeaked: false, buildHashA: 777123, buildHashB: 777123, sorryCount: 0, customAxiomCount: 0,
+        nativeDecideCount: 0, comparatorPinned: true
+      });
+      document.getElementById("vwPresetH9").onclick = () => { resetCanon(); s.chunksReceived = 2; renderAll(); };
+      document.getElementById("vwPresetCanon").onclick = () => { resetCanon(); renderAll(); };
+      document.getElementById("vwPresetDirty").onclick = () => { resetCanon(); s.dirtyCaps = 1; renderAll(); };
+      document.getElementById("vwPresetLeak").onclick = () => { resetCanon(); s.answerLeaked = true; renderAll(); };
+      document.getElementById("vwDirty").onchange = (e) => { s.dirtyCaps = Number(e.target.value); renderAll(); };
+      document.getElementById("vwChRx").onchange = (e) => { s.chunksReceived = Number(e.target.value); renderAll(); };
+      document.getElementById("vwChTot").onchange = (e) => { s.chunksTotal = Number(e.target.value); renderAll(); };
+      document.getElementById("vwDupW").onchange = (e) => { s.duplicateWitnesses = Number(e.target.value); renderAll(); };
+      document.getElementById("vwAnc0").onchange = (e) => { s.anchorBefore = Number(e.target.value); renderAll(); };
+      document.getElementById("vwAnc1").onchange = (e) => { s.anchorAfter = Number(e.target.value); renderAll(); };
+      document.getElementById("vwLeak").onchange = (e) => { s.answerLeaked = e.target.checked; renderAll(); };
+      document.getElementById("vwSorry").onchange = (e) => { s.sorryCount = Number(e.target.value); renderAll(); };
+    }
+  };
+}
+
 function renderAll() {
   renderTabs();
   const lab = LABS.find((x) => x.id === state.activeLab) || LABS[0];
@@ -1753,9 +2126,11 @@ function renderAll() {
   else if (lab.id === "mls") body = renderMlsBody();
   else if (lab.id === "ebpf") body = renderEbpfBody();
   else if (lab.id === "bft") body = renderBftBody();
+  else if (lab.id === "garfy") body = renderGarFyBody();
   else if (lab.id === "realm") body = renderRealmBody();
   else if (lab.id === "c2sp") body = renderC2spBody();
-  else body = renderRlvrZpdBody();
+  else if (lab.id === "rlvrzpd") body = renderRlvrZpdBody();
+  else body = renderVeriWorldBody();
 
   const left = document.getElementById("interactivePanel");
   left.innerHTML = `
