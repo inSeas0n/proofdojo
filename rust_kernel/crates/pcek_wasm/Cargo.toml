@@ -1,0 +1,12 @@
+[package]
+name = "pcek_wasm"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "WebAssembly C-ABI bindings for Proof-Carrying Execution Kernel (pcek_core)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pcek_core = { path = "../pcek_core" }

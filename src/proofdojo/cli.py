@@ -9,6 +9,7 @@ from pathlib import Path
 
 from proofdojo.engine import (
     CURRICULUM_DAG,
+    LAB_ALIASES,
     LAB_REGISTRY,
     LearnerState,
     compute_zpd_frontier,
@@ -35,10 +36,11 @@ def _cmd_curriculum(args: argparse.Namespace) -> int:
 
 
 def _cmd_lab(args: argparse.Namespace) -> int:
-    if args.slug not in LAB_REGISTRY:
+    slug = LAB_ALIASES.get(args.slug, args.slug)
+    if slug not in LAB_REGISTRY:
         print(f"ERROR: unknown lab '{args.slug}'. Choose from: {sorted(LAB_REGISTRY)}", file=sys.stderr)
         return 2
-    lab = LAB_REGISTRY[args.slug]
+    lab = LAB_REGISTRY[slug]
     out: dict[str, object] = {
         "slug": lab.slug,
         "pillar": lab.pillar,
@@ -48,7 +50,7 @@ def _cmd_lab(args: argparse.Namespace) -> int:
         "vulnerability": lab.vulnerability_summary,
     }
     if args.demo_exploit:
-        out["exploit_demo"] = run_lab_exploit_demo(args.slug)
+        out["exploit_demo"] = run_lab_exploit_demo(slug)
     print(json.dumps(out, indent=2))
     return 0
 
@@ -79,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     p_cur.set_defaults(func=_cmd_curriculum)
 
     p_lab = sub.add_parser("lab", help="Inspect or run a verified mission-pillar BugInjection lab.")
-    p_lab.add_argument("slug", choices=sorted(LAB_REGISTRY.keys()))
+    p_lab.add_argument("slug", choices=sorted(set(LAB_REGISTRY.keys()) | set(LAB_ALIASES.keys())))
     p_lab.add_argument("--demo-exploit", action="store_true", help="Run clean-vs-buggy witness.")
     p_lab.set_defaults(func=_cmd_lab)
 

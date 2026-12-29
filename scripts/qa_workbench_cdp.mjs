@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Zero-dep Headless Chrome CDP QA for ProofDojo v0.4.0 13-Lab Zero-CDN Playground.
+ * Zero-dep Headless Chrome CDP QA for ProofDojo v1.0.0 14-Lab Live-.wasm Zero-CDN Playground.
  *
  * Audits `assets/proofdojo_interactive_lab.html` across 6 viewport x theme combinations:
  *   (1440x900, 1024x768, 390x844) x (light, dark)
@@ -8,7 +8,13 @@
  *   - 0 external http(s):// URLs inside HTML
  *   - 0 px horizontal overflow (scrollWidth <= clientWidth)
  *   - 0 console errors, 0 uncaught page errors, 0 external network requests
- *   - 13/13 interactive lab tabs rendered & clickable + Clean/Buggy toggle responsive
+ *   - 14/14 interactive lab tabs rendered & clickable + Clean/Buggy toggle + Tab 14 Counterexample-Before-Proof DOM flow
+ *   - Live headless Chrome V8 `await window.proofdojoWasmAudit()` executing embedded Rust `.wasm`
+ *
+ * Usage:
+ *   node scripts/qa_workbench_cdp.mjs           # Run QA and write artifacts/chrome_qa_receipt.json
+ *   node scripts/qa_workbench_cdp.mjs --check   # Read-only QA verifying match against receipt
+ *   node scripts/qa_workbench_cdp.mjs --no-write # Read-only QA printing JSON without writing
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -21,10 +27,15 @@ import { fileURLToPath } from 'node:url';
 process.env.NO_PROXY = '127.0.0.1,localhost';
 process.env.no_proxy = '127.0.0.1,localhost';
 
+const args = new Set(process.argv.slice(2));
+const checkMode = args.has('--check');
+const noWriteMode = checkMode || args.has('--no-write');
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const HTML_PATH = path.join(REPO_ROOT, 'assets', 'proofdojo_interactive_lab.html');
+const RECEIPT_PATH = path.join(REPO_ROOT, 'artifacts', 'chrome_qa_receipt.json');
 
 const CHROME_CANDIDATES = [
   path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
@@ -53,7 +64,7 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const { port } = server.address();
 const localUrl = `http://127.0.0.1:${port}/`;
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'proofdojo-v04-cdp-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'proofdojo-v100-cdp-'));
 const chrome = spawn(CHROME_BIN, [
   '--headless=new',
   '--disable-gpu',
@@ -125,8 +136,8 @@ function send(method, params = {}) {
   });
 }
 
-async function evalJs(expression) {
-  const res = await send('Runtime.evaluate', { expression, returnByValue: true });
+async function evalJs(expression, awaitPromise = false) {
+  const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise });
   if (res.exceptionDetails) {
     throw new Error(`JS exception: ${JSON.stringify(res.exceptionDetails)}`);
   }
@@ -142,6 +153,7 @@ const THEMES = ['light', 'dark'];
 
 const checks = [];
 let interactiveOk = false;
+let wasmAudit = null;
 
 try {
   await send('Page.enable');
@@ -161,17 +173,33 @@ try {
   await send('Page.navigate', { url: localUrl });
   await loadDone;
 
+  // Execute live embedded Rust .wasm audit inside Chrome V8
+  wasmAudit = await evalJs('window.proofdojoWasmAudit()', true);
+
+  // Verify 14/14 tabs + Clean/Buggy toggle + Tab 14 Counterexample-Before-Proof 0 -> 15 UI flow
   interactiveOk = await evalJs(`(() => {
     const tabs = document.querySelectorAll('#labTabs button');
-    if (tabs.length !== 13) return false;
-    tabs[10].click();
+    if (tabs.length !== 14) return false;
+    for (let i = 0; i < tabs.length; i++) {
+      tabs[i].click();
+    }
     const btnBuggy = document.getElementById('btnBuggy');
     const btnClean = document.getElementById('btnClean');
     if (!btnBuggy || !btnClean) return false;
     btnBuggy.click();
     btnClean.click();
-    tabs[12].click();
-    return true;
+    // Tab 14 is now active: attempt Proof Unlock BEFORE counterexample -> Credit: 0
+    const unlockBtn1 = document.getElementById('pkProofUnlock');
+    if (!unlockBtn1) return false;
+    unlockBtn1.click();
+    const badgeBefore = document.getElementById('pkCreditBadge')?.textContent || '';
+    if (!badgeBefore.includes('Credit: 0')) return false;
+    // Trigger Malleable S+L counterexample -> Clean Repair -> Proof Unlock -> Credit: 15
+    document.getElementById('pkCeMal')?.click();
+    document.getElementById('pkCleanRepair')?.click();
+    document.getElementById('pkProofUnlock')?.click();
+    const badgeAfter = document.getElementById('pkCreditBadge')?.textContent || '';
+    return badgeAfter.includes('Credit: 15');
   })()`);
 
   for (const vp of VIEWPORTS) {
@@ -197,7 +225,7 @@ try {
         client_width: metrics.clientWidth,
         overflow_px: metrics.overflowPx,
         lab_tab_count: metrics.labTabCount,
-        passed: metrics.overflowPx === 0 && metrics.labTabCount === 13 && metrics.theme === theme,
+        passed: metrics.overflowPx === 0 && metrics.labTabCount === 14 && metrics.theme === theme,
       });
     }
   }
@@ -215,24 +243,49 @@ try {
 }
 
 const allMatrixPassed = checks.length === 6 && checks.every((c) => c.passed);
+const wasmOk = Boolean(wasmAudit && wasmAudit.wasm_live_verified && wasmAudit.all_passed);
 const allPassed =
   allMatrixPassed &&
   consoleErrors.length === 0 &&
   pageErrors.length === 0 &&
   externalRequests.length === 0 &&
-  interactiveOk;
+  interactiveOk &&
+  wasmOk;
 
-console.log(JSON.stringify({
+const receipt = {
+  schema: 'proofdojo_chrome_cdp_qa.v2',
+  version: '1.0.0',
   passed: allPassed,
+  html_path: 'assets/proofdojo_interactive_lab.html',
   html_sha256: htmlSha256,
   html_bytes: htmlBytes.length,
+  external_http_urls: 0,
   matrix: `${checks.filter((c) => c.passed).length}/${checks.length}`,
   console_errors: consoleErrors.length,
   page_errors: pageErrors.length,
   external_network_requests: externalRequests.length,
   interactive_dom_verified: interactiveOk,
+  wasm_live_verified: wasmOk,
+  wasm_audit: wasmAudit,
   checks,
-}, null, 2));
+};
+
+const serialized = JSON.stringify(receipt, null, 2) + '\n';
+if (checkMode) {
+  if (!fs.existsSync(RECEIPT_PATH)) {
+    console.error('FAIL: missing artifacts/chrome_qa_receipt.json');
+    process.exit(1);
+  }
+  const disk = fs.readFileSync(RECEIPT_PATH, 'utf8');
+  if (disk !== serialized) {
+    console.error('FAIL: chrome_qa_receipt.json drift detected');
+    process.exit(1);
+  }
+} else if (!noWriteMode) {
+  fs.writeFileSync(RECEIPT_PATH, serialized, 'utf8');
+}
+
+process.stdout.write(serialized);
 if (!allPassed) {
   process.exit(1);
 }

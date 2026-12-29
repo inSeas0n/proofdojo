@@ -1,4 +1,4 @@
-"""ProofDojo v0.4.0 Real-Code Phase-2 Harnesses, Upstream Pins, Seed-1 Falsifier & Mutant Spec Tests."""
+"""ProofDojo v1.0.0 Real-Code Phase-2 Harnesses, Upstream Pins, Seed-1 Falsifier & Mutant Spec Tests."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_upstream_pins_and_52_pillar_constellation_core_verified() -> None:
+def test_upstream_pins_and_53_pillar_constellation_core_verified() -> None:
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "pin_upstream.py"), "--verify"],
         cwd=str(ROOT),
@@ -27,8 +27,8 @@ def test_upstream_pins_and_52_pillar_constellation_core_verified() -> None:
     assert res["total_pinned_files"] == 48
     assert res["frost_sha"] == "2016e44ba4a4757a996300350063b937a2ad33e8"
     assert res["openmls_sha"] == "a5570bdc75b07a8a35a870eceea53704c1d5bc1b"
-    assert res["core_pillars"] == 52
-    assert res["core_sha"] == "254d4dced65b49a44fae79696865f715530bba1b79931b31fa88fe1bc0b5d87d"
+    assert res["core_pillars"] == 53
+    assert res["core_sha"] == "fb5c407b738ab9291078619e7762ac58ad79c81db5e910fa3162d0876b3927f8"
     assert res["landlock_abi"] >= 1
 
 

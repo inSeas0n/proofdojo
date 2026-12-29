@@ -15,5 +15,6 @@ import ProofDojo.Labs.VeriWorldControlLab
 import ProofDojo.Labs.DecentCoopProofPoolLab
 import ProofDojo.Labs.CertMpcCdtLab
 import ProofDojo.Labs.RealCodeCvePedagogyLab
+import ProofDojo.Labs.ProofCarryingExecKernelLab
 import ProofDojo.BugInjection.All
 import ProofDojo.NonVacuity

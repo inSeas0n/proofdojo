@@ -1,0 +1,76 @@
+{
+  "schema": "proofdojo_pcek_4way_parity.v1",
+  "version": "1.0.0",
+  "pillar": "ConstellationCore.ProofCarryingExecKernel",
+  "runtimes": [
+    "lean-4.37.0-pure-init",
+    "rust-native-pcek-cli-zero-crate",
+    "wasm32-pcek-wasm-node",
+    "wsl2-linux-c11-asan-ubsan"
+  ],
+  "python_crosscheck_included": true,
+  "golden_vectors_path": "artifacts/golden_vectors.json",
+  "golden_vectors_sha256": "f7eb9112d4728099854fc813cb0cdaabd022d9a96a19b8cc227ef085772cb581",
+  "v1_cases_total": 8,
+  "v1_cases_matched_4way": 8,
+  "bundle_cases_total": 16,
+  "bundle_cases_matched_4runtime": 16,
+  "accept_cases": [
+    "pcek-os-01-accept-canonical",
+    "pcek-os-02-accept-exact-attenuated",
+    "pcek-sha-07-fips180-4-abc",
+    "pcek-sha-08-domain-pcek-v1-abc"
+  ],
+  "reject_cases": [
+    "pcek-os-03-reject-unsealed-memfd",
+    "pcek-os-04-reject-cap-escalation",
+    "pcek-os-05-reject-no-seccomp",
+    "pcek-os-06-reject-sealed-write-allowed"
+  ],
+  "mismatch_count": 0,
+  "pearson_r": 1.0,
+  "diffo_check7_mutation_control": {
+    "mutated_case_id": "pcek-os-01-accept-canonical",
+    "mismatch_detected": true,
+    "mismatch_count": 1,
+    "token": "FAIL_PARITY_MISMATCH"
+  },
+  "rust_native": {
+    "zero_external_crates": true,
+    "forbid_unsafe": true,
+    "sha256_fips180_4": true,
+    "ed25519_rfc8032_tv1": true,
+    "ed25519_rfc8032_tv2": true,
+    "ed25519_rfc8032_tv3": true,
+    "ed25519_neg_controls": true,
+    "tlog_c2sp_quorum": true,
+    "bundle_16_scenarios": true,
+    "passed": true
+  },
+  "wasm_runtime": {
+    "bytes": 43539,
+    "sha256": "f284e822b17d4cae7cc741a95f70c0f15dba4031b7e3539be52ef0cb26efde5f",
+    "exports_count": 17,
+    "ed25519_tv1_verified": true,
+    "ed25519_malleable_rejected": true,
+    "fsrs_next_1200_7000_18000": 1849,
+    "teaching_credit_before_ce": 0,
+    "teaching_credit_after_ce": 15
+  },
+  "wsl2_c11_sandbox": {
+    "compiler": "clang -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined",
+    "asan_ubsan_clean": true,
+    "memfd_seals_hex": "0xf",
+    "memfd_seals_0xf_ok": true,
+    "sealed_write_denied": true,
+    "no_new_privs": true,
+    "seccomp_enabled": true,
+    "socket_denied_eperm": true,
+    "execve_denied_eperm": true,
+    "os_sandbox_admit_live": true,
+    "sha256_nist_fips180_4": true,
+    "payload_sha256": "fe02c23e0c793af753b1a3fb4a8d740ff87623cb2c924591ea53bd33525b2ed9",
+    "payload_domain_sha256": "63c793ec06f732bb1a618146fefc4c7f79749304dd1b160b8bf3e775df600448"
+  },
+  "passed": true
+}

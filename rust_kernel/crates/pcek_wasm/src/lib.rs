@@ -1,0 +1,343 @@
+#![deny(unsafe_op_in_unsafe_fn)]
+
+//! WebAssembly C-ABI exports for `pcek_core` (Proof-Carrying Execution Kernel).
+//! Zero unsafe blocks; all I/O flows through safe atomic byte buffers in `pcek_core`.
+
+use pcek_core::ed25519::ed25519_verify;
+use pcek_core::pcek::{
+    crypto_receipt_admit, effective_cap_mask, eval_canonical_scenario, fsrs_lapse_stability_bps,
+    fsrs_next_stability_bps, io_in_read, io_in_set, io_out_get, io_out_write,
+    learning_mastery_admit, os_sandbox_admit, oss_palomar7_admit, pcek_teaching_credit as core_credit,
+    teaching_gate_admit, tlog_quorum_admit, IO_IN_CAP,
+};
+use pcek_core::sha256::{pcek_domain_hash, sha256};
+use pcek_core::tlog::{verify_consistency_proof, verify_inclusion_proof};
+
+#[no_mangle]
+pub extern "C" fn pcek_in_set(idx: u32, byte: u32) {
+    io_in_set(idx as usize, (byte & 0xff) as u8);
+}
+
+#[no_mangle]
+pub extern "C" fn pcek_out_get(idx: u32) -> u32 {
+    io_out_get(idx as usize) as u32
+}
+
+/// Hash `IN_BUF[0..len]` with FIPS 180-4 SHA-256 and write 32-byte digest into `OUT_BUF[0..32]`.
+/// Returns `32` on success or `0` if `len > 4096`.
+#[no_mangle]
+pub extern "C" fn pcek_sha256(len: u32) -> u32 {
+    let Some(data) = io_in_read(len as usize) else {
+        return 0;
+    };
+    let digest = sha256(&data);
+    io_out_write(&digest) as u32
+}
+
+/// Hash `"PCEK_V1\0" || IN_BUF[0..len]` with FIPS 180-4 SHA-256 into `OUT_BUF[0..32]`.
+/// Returns `32` on success or `0` if `len > 4096`.
+#[no_mangle]
+pub extern "C" fn pcek_domain_sha256(len: u32) -> u32 {
+    let Some(data) = io_in_read(len as usize) else {
+        return 0;
+    };
+    let digest = pcek_domain_hash(&data);
+    io_out_write(&digest) as u32
+}
+
+/// Strict RFC 8032 Ed25519 verification reading `IN_BUF`:
+/// `[0..32]` = pubkey, `[32..96]` = signature, `[96..96 + msg_len]` = message.
+/// Returns bitmask: bit0=verified, bit1=s_canonical, bit2=point_on_curve,
+/// bit3=cofactor_clear, bit4=sig_len_ok, bit5=pubkey_len_ok.
+#[no_mangle]
+pub extern "C" fn pcek_ed25519_verify(msg_len: u32) -> u32 {
+    let Some(total) = 96usize.checked_add(msg_len as usize) else {
+        return 0;
+    };
+    if total > IO_IN_CAP {
+        return 0;
+    }
+    let Some(buf) = io_in_read(total) else {
+        return 0;
+    };
+    let pubkey = &buf[0..32];
+    let sig = &buf[32..96];
+    let msg = &buf[96..total];
+    ed25519_verify(pubkey, msg, sig).to_bitmask()
+}
+
+/// Verify RFC 6962 Merkle inclusion proof reading `IN_BUF`:
+/// `[0..leaf_len]` = leaf_data, `[leaf_len..leaf_len+32]` = expected_root,
+/// `[leaf_len+32..leaf_len+32+proof_count*32]` = proof hashes.
+/// Returns `1` if valid, `0` otherwise.
+#[no_mangle]
+pub extern "C" fn pcek_tlog_verify_inclusion(
+    leaf_len: u32,
+    leaf_index: u32,
+    tree_size: u32,
+    proof_count: u32,
+) -> u32 {
+    let ll = leaf_len as usize;
+    let pc = proof_count as usize;
+    let Some(proof_bytes) = pc.checked_mul(32) else {
+        return 0;
+    };
+    let Some(root_end) = ll.checked_add(32) else {
+        return 0;
+    };
+    let Some(total) = root_end.checked_add(proof_bytes) else {
+        return 0;
+    };
+    if total > IO_IN_CAP {
+        return 0;
+    }
+    let Some(buf) = io_in_read(total) else {
+        return 0;
+    };
+    let leaf = &buf[0..ll];
+    let mut expected_root = [0u8; 32];
+    expected_root.copy_from_slice(&buf[ll..root_end]);
+    let mut proof = Vec::with_capacity(pc);
+    for i in 0..pc {
+        let mut h = [0u8; 32];
+        let start = root_end + i * 32;
+        h.copy_from_slice(&buf[start..start + 32]);
+        proof.push(h);
+    }
+    verify_inclusion_proof(leaf, leaf_index as u64, tree_size as u64, &proof, &expected_root) as u32
+}
+
+/// Verify RFC 6962 Merkle consistency proof reading `IN_BUF`:
+/// `[0..32]` = old_root, `[32..64]` = new_root, `[64..64+proof_count*32]` = proof hashes.
+/// Returns `1` if valid, `0` otherwise.
+#[no_mangle]
+pub extern "C" fn pcek_tlog_verify_consistency(
+    old_size: u32,
+    new_size: u32,
+    proof_count: u32,
+) -> u32 {
+    let pc = proof_count as usize;
+    let Some(proof_bytes) = pc.checked_mul(32) else {
+        return 0;
+    };
+    let Some(total) = 64usize.checked_add(proof_bytes) else {
+        return 0;
+    };
+    if total > IO_IN_CAP {
+        return 0;
+    }
+    let Some(buf) = io_in_read(total) else {
+        return 0;
+    };
+    let mut old_root = [0u8; 32];
+    let mut new_root = [0u8; 32];
+    old_root.copy_from_slice(&buf[0..32]);
+    new_root.copy_from_slice(&buf[32..64]);
+    let mut proof = Vec::with_capacity(pc);
+    for i in 0..pc {
+        let mut h = [0u8; 32];
+        let start = 64 + i * 32;
+        h.copy_from_slice(&buf[start..start + 32]);
+        proof.push(h);
+    }
+    verify_consistency_proof(old_size as u64, new_size as u64, &old_root, &new_root, &proof) as u32
+}
+
+/// Pillar 53 Gate 3 TLog quorum check.
+/// `flags`: bit0=consistency_valid, bit1=inclusion_valid, bit2=leaf_tag_is_0,
+/// bit3=inner_tag_is_1, bit4=all_sigs_valid (`0x1F` = all valid).
+#[no_mangle]
+pub extern "C" fn pcek_tlog_quorum_check(
+    n: u32,
+    f: u32,
+    q: u32,
+    dup: u32,
+    old_sz: u32,
+    new_sz: u32,
+    leaf_idx: u32,
+    flags: u32,
+) -> u32 {
+    let consistency_valid = (flags & 0x01) != 0;
+    let inclusion_valid = (flags & 0x02) != 0;
+    let leaf_tag = if (flags & 0x04) != 0 { 0 } else { 1 };
+    let inner_tag = if (flags & 0x08) != 0 { 1 } else { 0 };
+    let all_sigs_valid = (flags & 0x10) != 0;
+    tlog_quorum_admit(
+        old_sz,
+        new_sz,
+        leaf_idx,
+        n,
+        f,
+        q,
+        dup,
+        consistency_valid,
+        inclusion_valid,
+        leaf_tag,
+        inner_tag,
+        all_sigs_valid,
+    ) as u32
+}
+
+#[no_mangle]
+pub extern "C" fn pcek_effective_cap_mask(parent_cap: u32, child_cap: u32) -> u32 {
+    effective_cap_mask(parent_cap, child_cap)
+}
+
+/// Pillar 53 Gate 1 OS sandbox admission.
+/// `flags`: bit0=no_new_privs, bit1=seccomp_enabled, bit2=denied_syscalls_blocked,
+/// bit3=sealed_write_denied (`0x0F` = all valid).
+#[no_mangle]
+pub extern "C" fn pcek_os_sandbox_admit(
+    seals: u32,
+    parent_cap: u32,
+    child_cap: u32,
+    req_cap: u32,
+    flags: u32,
+) -> u32 {
+    os_sandbox_admit(
+        seals,
+        parent_cap,
+        child_cap,
+        req_cap,
+        (flags & 0x01) != 0,
+        (flags & 0x02) != 0,
+        (flags & 0x04) != 0,
+        (flags & 0x08) != 0,
+    ) as u32
+}
+
+/// Pillar 53 Gate 2 Crypto receipt admission.
+/// `flags`: bit0=domain_tag_ok, bit1=s_canonical, bit2=point_on_curve,
+/// bit3=cofactor_clear, bit4=ed25519_verified, bit5=digest_matches (`0x3F` = all valid).
+#[no_mangle]
+pub extern "C" fn pcek_crypto_receipt_admit(sig_len: u32, pub_key_len: u32, flags: u32) -> u32 {
+    crypto_receipt_admit(
+        sig_len,
+        pub_key_len,
+        (flags & 0x01) != 0,
+        (flags & 0x02) != 0,
+        (flags & 0x04) != 0,
+        (flags & 0x08) != 0,
+        (flags & 0x10) != 0,
+        (flags & 0x20) != 0,
+    ) as u32
+}
+
+#[no_mangle]
+pub extern "C" fn pcek_fsrs_next_stability(stab_bps: u32, ret_bps: u32, gain_bps: u32) -> u32 {
+    fsrs_next_stability_bps(stab_bps, ret_bps, gain_bps)
+}
+
+#[no_mangle]
+pub extern "C" fn pcek_fsrs_lapse_stability(stab_bps: u32, retain_bps: u32) -> u32 {
+    fsrs_lapse_stability_bps(stab_bps, retain_bps)
+}
+
+#[no_mangle]
+pub extern "C" fn pcek_learning_admit(
+    prereq: u32,
+    mastered: u32,
+    target_bit: u32,
+    stab_before: u32,
+    stab_after: u32,
+    ret_bps: u32,
+    gain_bps: u32,
+    recalled: u32,
+) -> u32 {
+    learning_mastery_admit(
+        prereq,
+        mastered,
+        target_bit,
+        stab_before,
+        stab_after,
+        ret_bps,
+        gain_bps,
+        recalled != 0,
+    ) as u32
+}
+
+/// Pillar 53 Gate 5 teaching credit: returns `0x8000_0000 | credit` if admitted, else `0`.
+#[no_mangle]
+pub extern "C" fn pcek_teaching_credit(
+    ce_trig: u32,
+    ce_hash: u32,
+    ce_round: u32,
+    proof_round: u32,
+    leaked: u32,
+    hint_tier: u32,
+    max_hint: u32,
+    rate_bps: u32,
+    zpd_min: u32,
+    zpd_max: u32,
+    raw_credit: u32,
+    max_credit: u32,
+) -> u32 {
+    let admitted = teaching_gate_admit(
+        ce_trig != 0,
+        ce_hash,
+        ce_round,
+        proof_round,
+        leaked != 0,
+        hint_tier,
+        max_hint,
+        rate_bps,
+        zpd_min,
+        zpd_max,
+    );
+    if !admitted {
+        return 0;
+    }
+    let credit = core_credit(
+        ce_trig != 0,
+        ce_hash,
+        ce_round,
+        proof_round,
+        leaked != 0,
+        hint_tier,
+        max_hint,
+        rate_bps,
+        zpd_min,
+        zpd_max,
+        raw_credit,
+        max_credit,
+    );
+    0x8000_0000 | (credit & 0x7fff_ffff)
+}
+
+/// Pillar 53 Gate 6 Open Source Palomar 7-kernel + Dual-TCB + mutant + zero-dep check.
+/// Bit-exact with `ConstellationCore.ProofCarryingExecKernel.ossPalomar7Admit`:
+/// `k15 == 5`, `k6_smug == 0`, `k7_init == 0`, `k7_crit == 0`, `tcb_bps <= 500`,
+/// `mut_total > 0 && mut_caught == mut_total`, `ext_deps == 0`.
+#[no_mangle]
+pub extern "C" fn pcek_oss_admit(
+    k15: u32,
+    k6_smug: u32,
+    k7_init: u32,
+    k7_crit: u32,
+    tcb_bps: u32,
+    mut_caught: u32,
+    mut_total: u32,
+    ext_deps: u32,
+) -> u32 {
+    oss_palomar7_admit(
+        k15,
+        k6_smug,
+        k7_init,
+        k7_crit,
+        tcb_bps,
+        mut_caught,
+        mut_total,
+        ext_deps,
+    ) as u32
+}
+
+/// Evaluate canonical Pillar 53 parity scenario `scenario_id` (0..15).
+/// Returns `1` if admitted, `0` if rejected, `0xFFFF_FFFF` if unknown ID.
+#[no_mangle]
+pub extern "C" fn pcek_eval_scenario(scenario_id: u32) -> u32 {
+    match eval_canonical_scenario(scenario_id) {
+        Some(true) => 1,
+        Some(false) => 0,
+        None => 0xffff_ffff,
+    }
+}

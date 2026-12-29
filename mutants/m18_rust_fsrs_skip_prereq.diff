@@ -1,0 +1,11 @@
+--- a/rust_kernel/crates/pcek_core/src/pcek.rs
++++ b/rust_kernel/crates/pcek_core/src/pcek.rs
+@@ -179,7 +179,7 @@ pub fn learning_mastery_admit(
+     gain_bps: u32,
+     recalled: bool,
+ ) -> bool {
+-    let missing_prereqs = (prereq & !mastered) & 0xFFFF;
++    let missing_prereqs = (prereq & !mastered) & 0x0000;
+     let already_mastered = (target_bit & mastered) & 0xFFFF;
+     missing_prereqs == 0
+         && target_bit > 0

@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "project": "ProofDojo",
-  "project_version": "0.4.0",
+  "project_version": "1.0.0",
   "targets": {
     "frost": {
       "upstream_repo": "https://github.com/ZcashFoundation/frost",

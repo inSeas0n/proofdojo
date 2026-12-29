@@ -1,5 +1,5 @@
 /-
-  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v0.4.0 (strictly <= {propext})
+  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v1.0.0 (strictly <= {propext})
   Zero Mathlib, Zero Classical.choice, Zero Quot.sound, Zero sorryAx, Zero native_decide.
 -/
 import ProofDojo
@@ -258,4 +258,43 @@ import ProofDojo
 #print axioms ProofDojo.NonVacuity.nonvac_decent_coop_proof_pool
 #print axioms ProofDojo.NonVacuity.nonvac_cert_mpc_cdt
 #print axioms ProofDojo.NonVacuity.nonvac_real_code_cve_pedagogy
+#print axioms ProofDojo.NonVacuity.nonvac_pcek_lab14
 #print axioms ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all
+
+-- Lab 14: Proof-Carrying Execution Kernel Pillar 53 (24 theorems)
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_cap_attenuation_non_amplifying_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_sandbox_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_sandbox_rejects_unsealed_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_sandbox_rejects_cap_escalation_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_sandbox_rejects_no_seccomp_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_crypto_domain_preimage_disjoint_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_crypto_receipt_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_crypto_receipt_rejects_malleable_s_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_crypto_receipt_rejects_wrong_domain_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_tlog_quorum_honest_overlap_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_tlog_quorum_honest_overlap_general_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_tlog_quorum_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_tlog_rejects_duplicate_witness_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_tlog_rejects_stale_rollback_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_fsrs_next_stability_mono_and_capped_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_fsrs_lapse_bounds_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_learning_mastery_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_learning_rejects_missing_prereq_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_teaching_gate_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_teaching_counterexample_before_proof_unlock_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_oss_palomar7_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_bundle_pedagogy_mastery_coupled_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.pcek_trusted_release_admit_sound_bridge
+#print axioms ProofDojo.Labs.ProofCarryingExecKernel.nonvac_lab14_pcek_bundle_bridge
+
+-- BugInjection H13 Disproofs & 6 Non-Separability Pillar Ablations (10 theorems)
+#print axioms ProofDojo.BugInjection.h13_pcek_clean_rejects
+#print axioms ProofDojo.BugInjection.h13_pcek_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h13_pcek_disproof
+#print axioms ProofDojo.BugInjection.h13_pcek_nonvacuous
+#print axioms ProofDojo.BugInjection.h13_pcek_ablation_1_os_unsealed
+#print axioms ProofDojo.BugInjection.h13_pcek_ablation_2_crypto_malleable
+#print axioms ProofDojo.BugInjection.h13_pcek_ablation_3_decent_dup_witness
+#print axioms ProofDojo.BugInjection.h13_pcek_ablation_4_learning_missing_prereq
+#print axioms ProofDojo.BugInjection.h13_pcek_ablation_5_teaching_skip_counterexample
+#print axioms ProofDojo.BugInjection.h13_pcek_ablation_6_oss_k6_smuggle

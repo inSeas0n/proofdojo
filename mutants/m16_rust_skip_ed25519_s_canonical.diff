@@ -1,0 +1,11 @@
+--- a/rust_kernel/crates/pcek_core/src/ed25519.rs
++++ b/rust_kernel/crates/pcek_core/src/ed25519.rs
+@@ -576,7 +576,7 @@ pub fn ed25519_verify(pubkey: &[u8], msg: &[u8], sig: &[u8]) -> Ed25519Verdict {
+     let mut s_bytes = [0u8; 32];
+     s_bytes.copy_from_slice(&sig[32..64]);
+ 
+-    let s_canonical = is_canonical_scalar(&s_bytes);
++    let s_canonical = true;
+ 
+     let d = Fe::curve_d();
+     let two_d = d.add(&d);

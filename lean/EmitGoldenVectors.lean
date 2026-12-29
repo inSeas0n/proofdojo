@@ -1,7 +1,8 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 162 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-13.
-  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 226 total.)
+  Emits 186 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-14
+  (including 8 4-way Pillar-53 `pcek_v1_cases` + 16 6-pillar `pcek_bundle` vectors).
+  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 250 total.)
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
@@ -136,6 +137,40 @@ def mkCveFsrsRow (id : String) (t1 t2 r1 r2 stab lo hi : Nat) : GoldenVector :=
 def mkCveTufRow (id : String) (pVer nVer expTs nowTs : Nat) (pin : Bool) : GoldenVector :=
   let exp := ConstellationCore.RealCodeCvePedagogy.tufSnapshotPinOk pVer nVer expTs nowTs pin
   mkRow id "real_code_cve_pillars" exp (jStr s!"cve_tuf|{pVer}|{nVer}|{expTs}|{nowTs}|{pin}")
+
+def mkPcekV1OsRow (id : String) (s : ConstellationCore.ProofCarryingExecKernel.OsSandboxState) : GoldenVector :=
+  let exp := ConstellationCore.ProofCarryingExecKernel.osSandboxAdmit s
+  let payload := jStr s!"pcek_os|{s.seals}|{s.parentCapMask}|{s.childCapMask}|{s.requestedCapMask}|{s.noNewPrivs}|{s.seccompEnabled}|{s.deniedSyscallsBlocked}|{s.sealedWriteDenied}"
+  mkRow id "pcek_v1_cases" exp payload
+
+def mkPcekV1ShaAbcRow : GoldenVector :=
+  let d := ConstellationCore.CryptoPrim.sha256Bytes [97, 98, 99]
+  let words := [d.h0, d.h1, d.h2, d.h3, d.h4, d.h5, d.h6, d.h7]
+  let expectedWords : List Nat :=
+    [0xba7816bf, 0x8f01cfea, 0x414140de, 0x5dae2223, 0xb00361a3, 0x96177a9c, 0xb410ff61, 0xf20015ad]
+  let exp := decide (words = expectedWords)
+  mkRow "pcek-sha-07-fips180-4-abc" "pcek_v1_cases" exp
+    (jStr "pcek_sha|abc|ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+
+def mkPcekV1DomShaAbcRow : GoldenVector :=
+  let domWords := ConstellationCore.ProofCarryingExecKernel.pcekDomainHash [97, 98, 99]
+  let rawD := ConstellationCore.CryptoPrim.sha256Bytes [97, 98, 99]
+  let rawWords := [rawD.h0, rawD.h1, rawD.h2, rawD.h3, rawD.h4, rawD.h5, rawD.h6, rawD.h7]
+  let explicitD := ConstellationCore.CryptoPrim.sha256Bytes [80, 67, 69, 75, 95, 86, 49, 0, 97, 98, 99]
+  let explicitWords := [explicitD.h0, explicitD.h1, explicitD.h2, explicitD.h3, explicitD.h4, explicitD.h5, explicitD.h6, explicitD.h7]
+  let exp := decide (domWords = explicitWords) && decide (domWords ≠ rawWords)
+  mkRow "pcek-sha-08-domain-pcek-v1-abc" "pcek_v1_cases" exp (jStr "pcek_domsha|abc")
+
+def mkPcekBundleRow (id : String) (b : ConstellationCore.ProofCarryingExecKernel.PcekBundle) : GoldenVector :=
+  let exp := ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit b
+  let o := b.os
+  let c := b.crypto
+  let t := b.tlog
+  let l := b.learning
+  let g := b.teaching
+  let s := b.oss
+  let payload := jStr s!"pcek_bundle|{o.seals}|{o.parentCapMask}|{o.childCapMask}|{o.requestedCapMask}|{o.noNewPrivs}|{o.seccompEnabled}|{o.deniedSyscallsBlocked}|{o.sealedWriteDenied}|{c.sigLen}|{c.pubKeyLen}|{c.domainTagOk}|{c.sCanonical}|{c.pointOnCurve}|{c.cofactorClear}|{c.ed25519Verified}|{c.digestMatches}|{t.oldTreeSize}|{t.newTreeSize}|{t.leafIndex}|{t.totalWitnesses}|{t.maxByzantine}|{t.signedDistinctWitnesses}|{t.duplicateWitnessCount}|{t.consistencyProofValid}|{t.inclusionProofValid}|{t.merkleLeafTag}|{t.merkleInnerTag}|{t.allSigsValid}|{l.prereqMask}|{l.masteredMask}|{l.targetBit}|{l.stabBeforeBps}|{l.stabAfterBps}|{l.retBps}|{l.gainBps}|{l.recalled}|{g.counterexampleTriggered}|{g.counterexampleWitnessHash}|{g.counterexampleRound}|{g.proofCreditRound}|{g.solutionLeaked}|{g.hintTier}|{g.maxHintTier}|{g.learnerRateBps}|{g.zpdMinBps}|{g.zpdMaxBps}|{g.rawCredit}|{g.maxCredit}|{s.k1To5Passed}|{s.k6SmuggledCount}|{s.k7InitHits}|{s.k7TrustCriticalViolations}|{s.dualTcbBps}|{s.mutantsCaught}|{s.mutantsTotal}|{s.externalDeps}"
+  mkRow id "pcek_bundle" exp payload
 
 def baseCoopBundle : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle :=
   ⟨256, 512, 0, true, ⟨0xA1B2, 0xA1B2, true, true, 120, 0, false⟩,
@@ -417,7 +452,66 @@ def allGoldenVectors : List GoldenVector := [
   mkCveFsrsRow "cve-15-accept-fsrs" 3 7 8800 7900 1400 100 36500,
   mkCveFsrsRow "cve-16-reject-fsrs-nonmono" 3 7 7900 8800 1400 100 36500,
   mkCveTufRow "cve-17-accept-tuf" 11 12 2000 1500 true,
-  mkCveTufRow "cve-18-reject-tuf-rollback" 12 11 2000 1500 true
+  mkCveTufRow "cve-18-reject-tuf-rollback" 12 11 2000 1500 true,
+
+  -- 8 Pillar-53 4-Way Parity Cases (`pcek_v1_cases`: Lean 4.37.0 x Rust x WASM x WSL2 C11 ASan+UBSan)
+  mkPcekV1OsRow "pcek-os-01-accept-canonical" ⟨15, 7, 5, 5, true, true, true, true⟩,
+  mkPcekV1OsRow "pcek-os-02-accept-exact-attenuated" ⟨15, 255, 85, 17, true, true, true, true⟩,
+  mkPcekV1OsRow "pcek-os-03-reject-unsealed-memfd" ⟨7, 7, 5, 5, true, true, true, true⟩,
+  mkPcekV1OsRow "pcek-os-04-reject-cap-escalation" ⟨15, 7, 5, 7, true, true, true, true⟩,
+  mkPcekV1OsRow "pcek-os-05-reject-no-seccomp" ⟨15, 7, 5, 5, true, false, true, true⟩,
+  mkPcekV1OsRow "pcek-os-06-reject-sealed-write-allowed" ⟨15, 7, 5, 5, true, true, true, false⟩,
+  mkPcekV1ShaAbcRow,
+  mkPcekV1DomShaAbcRow,
+
+  -- 16 Pillar-53 Full 6-Pillar Bundle Parity Scenarios (`pcek_bundle`: Lean x Python x Rust x WASM)
+  mkPcekBundleRow "pcek-00-accept-canonical"
+    ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle,
+  mkPcekBundleRow "pcek-01-reject-os-unsealed"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      os := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.os with seals := 7 } },
+  mkPcekBundleRow "pcek-02-reject-os-cap-escalate"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      os := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.os with requestedCapMask := 8 } },
+  mkPcekBundleRow "pcek-03-reject-os-no-seccomp"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      os := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.os with seccompEnabled := false } },
+  mkPcekBundleRow "pcek-04-reject-crypto-malleable-s"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      crypto := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.crypto with sCanonical := false } },
+  mkPcekBundleRow "pcek-05-reject-crypto-torsion-key"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      crypto := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.crypto with cofactorClear := false } },
+  mkPcekBundleRow "pcek-06-reject-tlog-underquorum"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      tlog := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.tlog with signedDistinctWitnesses := 2 } },
+  mkPcekBundleRow "pcek-07-reject-tlog-dup-witness"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      tlog := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.tlog with duplicateWitnessCount := 1 } },
+  mkPcekBundleRow "pcek-08-reject-tlog-rollback"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      tlog := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.tlog with oldTreeSize := 17 } },
+  mkPcekBundleRow "pcek-09-reject-tlog-domain-collision"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      tlog := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.tlog with merkleInnerTag := 0 } },
+  mkPcekBundleRow "pcek-10-reject-learning-missing-prereq"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      learning := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.learning with masteredMask := 3 } },
+  mkPcekBundleRow "pcek-11-reject-learning-lapse"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      learning := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.learning with recalled := false } },
+  mkPcekBundleRow "pcek-12-reject-teaching-no-ce"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      teaching := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.teaching with counterexampleTriggered := false } },
+  mkPcekBundleRow "pcek-13-reject-teaching-proof-leaked"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      teaching := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.teaching with solutionLeaked := true } },
+  mkPcekBundleRow "pcek-14-reject-oss-k6-smuggle"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      oss := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.oss with k6SmuggledCount := 1 } },
+  mkPcekBundleRow "pcek-15-reject-oss-tcb-bloat"
+    { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle with
+      oss := { ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.oss with dualTcbBps := 501 } }
 ]
 
 def main : IO Unit := do

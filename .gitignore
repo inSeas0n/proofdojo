@@ -7,6 +7,10 @@ lean/.lake/
 /third_party/
 third_party/
 /harness/target/
+/rust_kernel/target/
+rust_kernel/target/
 /c_harness/landlock_parity
+/c_sandbox/pcek_sandbox
+c_sandbox/pcek_sandbox
 dist/
 *.egg-info/

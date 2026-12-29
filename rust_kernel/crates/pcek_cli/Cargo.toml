@@ -1,0 +1,9 @@
+[package]
+name = "pcek_cli"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Native self-test and golden parity verifier CLI for Proof-Carrying Execution Kernel"
+
+[dependencies]
+pcek_core = { path = "../pcek_core" }

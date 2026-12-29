@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Programmatic real-code upstream & ConstellationCore v4.0.0 SHA-256 pinner for ProofDojo v0.4.0.
+"""Programmatic real-code upstream & ConstellationCore v4.1.0 SHA-256 pinner for ProofDojo v1.0.0.
 
 Pins & verifies:
   - ZcashFoundation/frost (frost-core/v3.0.0, MIT OR Apache-2.0, RFC 9591; 20 files)
   - openmls/openmls (0.10.0-rc.1, MIT, RFC 9420; 27 files)
   - Linux security/landlock UAPI <linux/landlock.h> (GPL-2.0 WITH Linux-syscall-note, WSL2 6.18.58; 1 file)
-  - ConstellationCoreSingle.lean v4.0.0 (52-pillar vendored canon pinned in artifacts/constellation_core_pin.json,
+  - ConstellationCoreSingle.lean v4.1.0 (53-pillar vendored canon pinned in artifacts/constellation_core_pin.json,
     verified read-only and excluded from Tier-1 Dual-TCB)
 """
 
@@ -126,7 +126,7 @@ def probe_wsl_landlock() -> dict[str, Any]:
 
 
 def verify_constellation_core_pin(root: Path) -> dict[str, Any]:
-    """Read-only verification of main's 52-pillar ConstellationCoreSingle.lean pin."""
+    """Read-only verification of main's 53-pillar ConstellationCoreSingle.lean pin."""
     core_path = root / "artifacts" / "constellation_core_pin.json"
     pin = json.loads(core_path.read_text(encoding="utf-8"))
     vendor_path = root / pin["vendored_path"]
@@ -189,7 +189,7 @@ def build_upstream_pin(root: Path) -> dict[str, Any]:
     return {
         "schema_version": "2.0.0",
         "project": "ProofDojo",
-        "project_version": "0.4.0",
+        "project_version": "1.0.0",
         "targets": {
             "frost": {
                 "upstream_repo": "https://github.com/ZcashFoundation/frost",
@@ -216,7 +216,7 @@ def build_upstream_pin(root: Path) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Pin or verify ProofDojo v0.4.0 real-code upstream SHA-256s."
+        description="Pin or verify ProofDojo v1.0.0 real-code upstream SHA-256s."
     )
     parser.add_argument(
         "--verify", action="store_true", help="Verify written pin JSONs match live disk."

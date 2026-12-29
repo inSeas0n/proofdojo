@@ -1,14 +1,15 @@
-"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v0.4.0).
+"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v1.0.0).
 
 Bit-exact pure-Python executable mirror of the Pure-Init Lean 4.37.0 ProofDojo
-kernel (Pedagogy/ZPD/Mastery + 13 Unified Interactive Labs across all 6 Core Mission
+kernel (Pedagogy/ZPD/Mastery + 14 Unified Interactive Labs across all 6 Core Mission
 Pillars: OS Landlock, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32,
 BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young, VeriEpoch Confidential Realm/WASI,
 C2SP/PeerDAS, Anytime-Valid e-Process RLVR/Q-Matrix ZPD, VeriWorldControl Six-Pillar
-Synthesis, DecentCoopProofPool Reciprocity, CertKernelMPC seL4 CDT/SPDZ/VCG, and
-RealCodeCvePedagogy Pillar 52), verified under C3/A Diffo parity (`r = 1.0`,
-0 mismatches) against Lean-emitted `artifacts/golden_vectors.json` (162 vectors)
-and `artifacts/gar_fy_golden_vectors.json` (64 vectors) -> 226 total vectors.
+Synthesis, DecentCoopProofPool Reciprocity, CertKernelMPC seL4 CDT/SPDZ/VCG,
+RealCodeCvePedagogy Pillar 52, and ProofCarryingExecKernel Pillar 53), verified
+under C3/A Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted
+`artifacts/golden_vectors.json` (186 vectors) and `artifacts/gar_fy_golden_vectors.json`
+(64 vectors) -> 250 total vectors.
 """
 
 from __future__ import annotations
@@ -424,6 +425,110 @@ class OuterFringeSchedule:
     p_hi_bps: int
     zpd_min_bps: int
     zpd_max_bps: int
+
+
+@dataclass(frozen=True)
+class PcekOsSandboxState:
+    """Lab 14 (Pillar 53 OS): Linux memfd_seal 0xF + 8-bit cap attenuation + NNP + seccomp-BPF."""
+
+    seals: int
+    parent_cap_mask: int
+    child_cap_mask: int
+    requested_cap_mask: int
+    no_new_privs: bool
+    seccomp_enabled: bool
+    denied_syscalls_blocked: bool
+    sealed_write_denied: bool
+
+
+@dataclass(frozen=True)
+class PcekCryptoReceiptState:
+    """Lab 14 (Pillar 53 Crypto): Strict RFC 8032 Ed25519 + domain-bound SHA-256 receipt."""
+
+    sig_len: int
+    pub_key_len: int
+    domain_tag_ok: bool
+    s_canonical: bool
+    point_on_curve: bool
+    cofactor_clear: bool
+    ed25519_verified: bool
+    digest_matches: bool
+
+
+@dataclass(frozen=True)
+class PcekTLogQuorumState:
+    """Lab 14 (Pillar 53 Decentralized): C2SP TLog inclusion/consistency + 3f+1/2f+1 witness quorum."""
+
+    old_tree_size: int
+    new_tree_size: int
+    leaf_index: int
+    total_witnesses: int
+    max_byzantine: int
+    signed_distinct_witnesses: int
+    duplicate_witness_count: int
+    consistency_proof_valid: bool
+    inclusion_proof_valid: bool
+    merkle_leaf_tag: int
+    merkle_inner_tag: int
+    all_sigs_valid: bool
+
+
+@dataclass(frozen=True)
+class PcekLearningMasteryState:
+    """Lab 14 (Pillar 53 Learning): 16-bit prerequisite DAG + exact integer FSRS stability."""
+
+    prereq_mask: int
+    mastered_mask: int
+    target_bit: int
+    stab_before_bps: int
+    stab_after_bps: int
+    ret_bps: int
+    gain_bps: int
+    recalled: bool
+
+
+@dataclass(frozen=True)
+class PcekTeachingGateState:
+    """Lab 14 (Pillar 53 Teaching): Counterexample-Before-Proof + zero-leakage ZPD teaching gate."""
+
+    counterexample_triggered: bool
+    counterexample_witness_hash: int
+    counterexample_round: int
+    proof_credit_round: int
+    solution_leaked: bool
+    hint_tier: int
+    max_hint_tier: int
+    learner_rate_bps: int
+    zpd_min_bps: int
+    zpd_max_bps: int
+    raw_credit: int
+    max_credit: int
+
+
+@dataclass(frozen=True)
+class PcekOssPalomar7State:
+    """Lab 14 (Pillar 53 OSS): Palomar 7/7 + Dual-TCB (<= 5%) + 100% mutant kill + 0 external deps."""
+
+    k1_to_5_passed: int
+    k6_smuggled_count: int
+    k7_init_hits: int
+    k7_trust_critical_violations: int
+    dual_tcb_bps: int
+    mutants_caught: int
+    mutants_total: int
+    external_deps: int
+
+
+@dataclass(frozen=True)
+class PcekBundle:
+    """Lab 14 (Pillar 53): Coupled 6-pillar Proof-Carrying Execution Kernel bundle."""
+
+    os: PcekOsSandboxState
+    crypto: PcekCryptoReceiptState
+    tlog: PcekTLogQuorumState
+    learning: PcekLearningMasteryState
+    teaching: PcekTeachingGateState
+    oss: PcekOssPalomar7State
 
 
 @dataclass(frozen=True)
@@ -1401,6 +1506,161 @@ def cve_tuf_snapshot_pin_ok(
 
 
 # ---------------------------------------------------------------------------
+# 4j. Lab 14 — Proof-Carrying Execution Kernel (ConstellationCore Pillar 53)
+# ---------------------------------------------------------------------------
+
+PCEK_REQUIRED_SEALS = 15
+PCEK_FSRS_MIN_STABILITY_BPS = 100
+PCEK_FSRS_MAX_STABILITY_BPS = 365_000
+PCEK_DOMAIN_TAG_BYTES = b"PCEK_V1\0"
+
+
+def pcek_effective_cap_mask(parent: int, child: int) -> int:
+    return and_bits(8, parent, child)
+
+
+def pcek_os_sandbox_admit(s: PcekOsSandboxState) -> bool:
+    eff = pcek_effective_cap_mask(s.parent_cap_mask, s.child_cap_mask)
+    return (
+        (and_bits(4, s.seals, PCEK_REQUIRED_SEALS) == PCEK_REQUIRED_SEALS)
+        and (and_not_bits(8, s.requested_cap_mask, eff) == 0)
+        and bool(s.no_new_privs)
+        and bool(s.seccomp_enabled)
+        and bool(s.denied_syscalls_blocked)
+        and bool(s.sealed_write_denied)
+    )
+
+
+def pcek_domain_hash_hex(payload: bytes) -> str:
+    return hashlib.sha256(PCEK_DOMAIN_TAG_BYTES + payload).hexdigest()
+
+
+def pcek_crypto_receipt_admit(c: PcekCryptoReceiptState) -> bool:
+    return (
+        (c.sig_len == 64)
+        and (c.pub_key_len == 32)
+        and bool(c.domain_tag_ok)
+        and bool(c.s_canonical)
+        and bool(c.point_on_curve)
+        and bool(c.cofactor_clear)
+        and bool(c.ed25519_verified)
+        and bool(c.digest_matches)
+    )
+
+
+def pcek_tlog_quorum_admit(t: PcekTLogQuorumState) -> bool:
+    return (
+        (t.old_tree_size <= t.new_tree_size)
+        and (0 < t.new_tree_size)
+        and (t.leaf_index < t.new_tree_size)
+        and ((3 * t.max_byzantine + 1) <= t.total_witnesses)
+        and ((2 * t.max_byzantine + 1) <= t.signed_distinct_witnesses)
+        and (t.signed_distinct_witnesses <= t.total_witnesses)
+        and (t.duplicate_witness_count == 0)
+        and bool(t.consistency_proof_valid)
+        and bool(t.inclusion_proof_valid)
+        and (t.merkle_leaf_tag == 0)
+        and (t.merkle_inner_tag == 1)
+        and bool(t.all_sigs_valid)
+    )
+
+
+def pcek_fsrs_next_stability_bps(stab_bps: int, ret_bps: int, gain_bps: int) -> int:
+    diff = max(0, 10_000 - ret_bps)
+    raw = stab_bps + (stab_bps * diff * gain_bps) // 100_000_000 + 1
+    return min(raw, PCEK_FSRS_MAX_STABILITY_BPS)
+
+
+def pcek_fsrs_lapse_stability_bps(stab_bps: int, retain_bps: int) -> int:
+    raw = (stab_bps * retain_bps) // 10_000
+    return max(raw, PCEK_FSRS_MIN_STABILITY_BPS)
+
+
+def pcek_learning_mastery_admit(l_st: PcekLearningMasteryState) -> bool:
+    return (
+        (and_not_bits(16, l_st.prereq_mask, l_st.mastered_mask) == 0)
+        and (0 < l_st.target_bit)
+        and (and_bits(16, l_st.target_bit, l_st.mastered_mask) == 0)
+        and (PCEK_FSRS_MIN_STABILITY_BPS <= l_st.stab_before_bps <= PCEK_FSRS_MAX_STABILITY_BPS)
+        and (l_st.ret_bps <= 10_000)
+        and bool(l_st.recalled)
+        and (
+            l_st.stab_after_bps
+            == pcek_fsrs_next_stability_bps(l_st.stab_before_bps, l_st.ret_bps, l_st.gain_bps)
+        )
+    )
+
+
+def pcek_teaching_gate_admit(t: PcekTeachingGateState) -> bool:
+    return (
+        bool(t.counterexample_triggered)
+        and (0 < t.counterexample_witness_hash)
+        and (t.counterexample_round < t.proof_credit_round)
+        and (not t.solution_leaked)
+        and (t.hint_tier <= t.max_hint_tier)
+        and (t.zpd_min_bps <= t.learner_rate_bps <= t.zpd_max_bps <= 10_000)
+    )
+
+
+def pcek_teaching_credit(t: PcekTeachingGateState) -> int:
+    if not pcek_teaching_gate_admit(t):
+        return 0
+    return min(t.raw_credit, t.max_credit)
+
+
+def pcek_oss_palomar7_admit(o: PcekOssPalomar7State) -> bool:
+    return (
+        (o.k1_to_5_passed == 5)
+        and (o.k6_smuggled_count == 0)
+        and (o.k7_init_hits == 0)
+        and (o.k7_trust_critical_violations == 0)
+        and (o.dual_tcb_bps <= 500)
+        and (0 < o.mutants_total)
+        and (o.mutants_caught == o.mutants_total)
+        and (o.external_deps == 0)
+    )
+
+
+def pcek_bundle_admit(b: PcekBundle) -> bool:
+    return (
+        pcek_os_sandbox_admit(b.os)
+        and pcek_crypto_receipt_admit(b.crypto)
+        and pcek_tlog_quorum_admit(b.tlog)
+        and pcek_learning_mastery_admit(b.learning)
+        and pcek_teaching_gate_admit(b.teaching)
+        and pcek_oss_palomar7_admit(b.oss)
+    )
+
+
+def buggy_pcek_bundle_drop_os_seal(b: PcekBundle) -> bool:
+    """H13 BugInjection mutant: omits memfd 0xF seal bit check while keeping other gates."""
+    return (
+        bool(b.os.no_new_privs)
+        and bool(b.os.seccomp_enabled)
+        and bool(b.os.denied_syscalls_blocked)
+        and bool(b.os.sealed_write_denied)
+        and pcek_crypto_receipt_admit(b.crypto)
+        and pcek_tlog_quorum_admit(b.tlog)
+        and pcek_learning_mastery_admit(b.learning)
+        and pcek_teaching_gate_admit(b.teaching)
+        and pcek_oss_palomar7_admit(b.oss)
+    )
+
+
+def canonical_pcek_bundle() -> PcekBundle:
+    """Canonical Pillar 53 witness matching ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle."""
+    stab_after = pcek_fsrs_next_stability_bps(1200, 7000, 18_000)
+    return PcekBundle(
+        os=PcekOsSandboxState(15, 7, 5, 5, True, True, True, True),
+        crypto=PcekCryptoReceiptState(64, 32, True, True, True, True, True, True),
+        tlog=PcekTLogQuorumState(10, 16, 12, 4, 1, 3, 0, True, True, 0, 1, True),
+        learning=PcekLearningMasteryState(7, 7, 8, 1200, stab_after, 7000, 18_000, True),
+        teaching=PcekTeachingGateState(True, 104_729, 1, 2, False, 1, 3, 7200, 5000, 8500, 15, 20),
+        oss=PcekOssPalomar7State(5, 0, 0, 0, 340, 20, 20, 0),
+    )
+
+
+# ---------------------------------------------------------------------------
 # 5. Canonical 6-Pillar Curriculum & Live Exploit Lab Registry
 # ---------------------------------------------------------------------------
 
@@ -1529,6 +1789,15 @@ CURRICULUM_DAG: tuple[LessonNode, ...] = (
         pillar="All 6 Core Mission Pillars",
         rank=5,
         prereqs=(11, 12, 13),
+        min_retention_bps=8500,
+    ),
+    LessonNode(
+        id=15,
+        slug="proof-carrying-exec-kernel",
+        title="Proof-Carrying Execution Kernel: Pillar 53 memfd_seal, Ed25519, C2SP TLog, FSRS & WASM",
+        pillar="All 6 Core Mission Pillars",
+        rank=6,
+        prereqs=(14,),
         min_retention_bps=8500,
     ),
 )
@@ -1677,6 +1946,22 @@ LAB_REGISTRY: dict[str, LabDefinition] = {
             "commit, breaking Doignon-Falmagne outer-fringe & split-conformal calibration."
         ),
     ),
+    "proof-carrying-exec-kernel": LabDefinition(
+        slug="proof-carrying-exec-kernel",
+        pillar="All 6 Core Mission Pillars (Pillar 53)",
+        title="Proof-Carrying Execution Kernel: memfd_seal, Ed25519, C2SP TLog, FSRS & WASM (Lab 14)",
+        lean_module="ProofDojo.Labs.ProofCarryingExecKernelLab",
+        bug_id="H13",
+        vulnerability_summary=(
+            "Dropping F_SEAL_WRITE (seals=7), skipping RFC 8032 Ed25519 S<L canonicality, "
+            "allowing duplicate C2SP witnesses, skipping FSRS prerequisites, or bypassing "
+            "Counterexample-Before-Proof unlocks breaks 6-pillar execution-kernel integrity."
+        ),
+    ),
+}
+
+LAB_ALIASES: dict[str, str] = {
+    "pcek": "proof-carrying-exec-kernel",
 }
 
 
@@ -1924,6 +2209,31 @@ def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
             "lab": slug,
             "bug_id": "H12",
             "witness": {"pre_commit_hint_peeks": 1, "sorry_count": 0, "bug_class_code": 2},
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug in ("proof-carrying-exec-kernel", "pcek"):
+        base = canonical_pcek_bundle()
+        exploit = PcekBundle(
+            os=PcekOsSandboxState(7, 7, 5, 5, True, True, True, True),
+            crypto=base.crypto,
+            tlog=base.tlog,
+            learning=base.learning,
+            teaching=base.teaching,
+            oss=base.oss,
+        )
+        clean_accept = pcek_bundle_admit(exploit)
+        buggy_accept = buggy_pcek_bundle_drop_os_seal(exploit)
+        return {
+            "lab": "proof-carrying-exec-kernel",
+            "bug_id": "H13",
+            "witness": {
+                "seals": exploit.os.seals,
+                "required_seals": PCEK_REQUIRED_SEALS,
+                "fsrs_next_stability_bps": base.learning.stab_after_bps,
+                "teaching_credit_unlocked": pcek_teaching_credit(base.teaching),
+            },
             "clean_accepts_exploit": clean_accept,
             "buggy_accepts_exploit": buggy_accept,
             "bug_caught": (not clean_accept) and buggy_accept,
@@ -2303,6 +2613,99 @@ def evaluate_golden_payload(payload: str) -> bool:
         return cve_tuf_snapshot_pin_ok(
             int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), _parse_bool(parts[5])
         )
+    if kind == "pcek_os":
+        os_st = PcekOsSandboxState(
+            seals=int(parts[1]),
+            parent_cap_mask=int(parts[2]),
+            child_cap_mask=int(parts[3]),
+            requested_cap_mask=int(parts[4]),
+            no_new_privs=_parse_bool(parts[5]),
+            seccomp_enabled=_parse_bool(parts[6]),
+            denied_syscalls_blocked=_parse_bool(parts[7]),
+            sealed_write_denied=_parse_bool(parts[8]),
+        )
+        return pcek_os_sandbox_admit(os_st)
+    if kind == "pcek_sha":
+        got = hashlib.sha256(parts[1].encode("utf-8")).hexdigest()
+        return got == parts[2]
+    if kind == "pcek_domsha":
+        raw_bytes = parts[1].encode("utf-8")
+        dom_hex = pcek_domain_hash_hex(raw_bytes)
+        raw_hex = hashlib.sha256(raw_bytes).hexdigest()
+        exp_hex = hashlib.sha256(b"PCEK_V1\0" + raw_bytes).hexdigest()
+        return (dom_hex == exp_hex) and (dom_hex != raw_hex)
+    if kind == "pcek_bundle":
+        bundle = PcekBundle(
+            os=PcekOsSandboxState(
+                seals=int(parts[1]),
+                parent_cap_mask=int(parts[2]),
+                child_cap_mask=int(parts[3]),
+                requested_cap_mask=int(parts[4]),
+                no_new_privs=_parse_bool(parts[5]),
+                seccomp_enabled=_parse_bool(parts[6]),
+                denied_syscalls_blocked=_parse_bool(parts[7]),
+                sealed_write_denied=_parse_bool(parts[8]),
+            ),
+            crypto=PcekCryptoReceiptState(
+                sig_len=int(parts[9]),
+                pub_key_len=int(parts[10]),
+                domain_tag_ok=_parse_bool(parts[11]),
+                s_canonical=_parse_bool(parts[12]),
+                point_on_curve=_parse_bool(parts[13]),
+                cofactor_clear=_parse_bool(parts[14]),
+                ed25519_verified=_parse_bool(parts[15]),
+                digest_matches=_parse_bool(parts[16]),
+            ),
+            tlog=PcekTLogQuorumState(
+                old_tree_size=int(parts[17]),
+                new_tree_size=int(parts[18]),
+                leaf_index=int(parts[19]),
+                total_witnesses=int(parts[20]),
+                max_byzantine=int(parts[21]),
+                signed_distinct_witnesses=int(parts[22]),
+                duplicate_witness_count=int(parts[23]),
+                consistency_proof_valid=_parse_bool(parts[24]),
+                inclusion_proof_valid=_parse_bool(parts[25]),
+                merkle_leaf_tag=int(parts[26]),
+                merkle_inner_tag=int(parts[27]),
+                all_sigs_valid=_parse_bool(parts[28]),
+            ),
+            learning=PcekLearningMasteryState(
+                prereq_mask=int(parts[29]),
+                mastered_mask=int(parts[30]),
+                target_bit=int(parts[31]),
+                stab_before_bps=int(parts[32]),
+                stab_after_bps=int(parts[33]),
+                ret_bps=int(parts[34]),
+                gain_bps=int(parts[35]),
+                recalled=_parse_bool(parts[36]),
+            ),
+            teaching=PcekTeachingGateState(
+                counterexample_triggered=_parse_bool(parts[37]),
+                counterexample_witness_hash=int(parts[38]),
+                counterexample_round=int(parts[39]),
+                proof_credit_round=int(parts[40]),
+                solution_leaked=_parse_bool(parts[41]),
+                hint_tier=int(parts[42]),
+                max_hint_tier=int(parts[43]),
+                learner_rate_bps=int(parts[44]),
+                zpd_min_bps=int(parts[45]),
+                zpd_max_bps=int(parts[46]),
+                raw_credit=int(parts[47]),
+                max_credit=int(parts[48]),
+            ),
+            oss=PcekOssPalomar7State(
+                k1_to_5_passed=int(parts[49]),
+                k6_smuggled_count=int(parts[50]),
+                k7_init_hits=int(parts[51]),
+                k7_trust_critical_violations=int(parts[52]),
+                dual_tcb_bps=int(parts[53]),
+                mutants_caught=int(parts[54]),
+                mutants_total=int(parts[55]),
+                external_deps=int(parts[56]),
+            ),
+        )
+        return pcek_bundle_admit(bundle)
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 
@@ -2445,6 +2848,12 @@ _TEMPDIR_MUTANT_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "real-code-cve",
         "        return real_code_cve_session_admit(attempt, sched)",
         "        return buggy_real_code_cve_session_admit(attempt, sched)",
+    ),
+    (
+        "M13_H13_pcek_unsealed_memfd",
+        "proof-carrying-exec-kernel",
+        "        return pcek_bundle_admit(bundle)",
+        "        return buggy_pcek_bundle_drop_os_seal(bundle)",
     ),
 )
 

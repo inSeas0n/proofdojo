@@ -1,0 +1,10 @@
+--- a/rust_kernel/crates/pcek_core/src/sha256.rs
++++ b/rust_kernel/crates/pcek_core/src/sha256.rs
+@@ -187,7 +187,6 @@ pub fn sha256_hex(data: &[u8]) -> String {
+ /// Compute domain-separated PCEK digest: `SHA-256("PCEK_V1\0" || data)`.
+ pub fn pcek_domain_hash(data: &[u8]) -> [u8; 32] {
+     let mut h = Sha256::new();
+-    h.update(PCEK_DOMAIN_PREFIX);
+     h.update(data);
+     h.finalize()
+ }

@@ -1,0 +1,88 @@
+{
+  "schema": "proofdojo_chrome_cdp_qa.v2",
+  "version": "1.0.0",
+  "passed": true,
+  "html_path": "assets/proofdojo_interactive_lab.html",
+  "html_sha256": "642137d4cdc71cebbece25602d2fac34131ec620fbc21e0a6ec66a364340ccf4",
+  "html_bytes": 240157,
+  "external_http_urls": 0,
+  "matrix": "6/6",
+  "console_errors": 0,
+  "page_errors": 0,
+  "external_network_requests": 0,
+  "interactive_dom_verified": true,
+  "wasm_live_verified": true,
+  "wasm_audit": {
+    "wasm_live_verified": true,
+    "wasm_bytes": 43539,
+    "wasm_sha256": "f284e822b17d4cae7cc741a95f70c0f15dba4031b7e3539be52ef0cb26efde5f",
+    "exports_count": 17,
+    "sha256_ok": true,
+    "ed25519_ok": true,
+    "tlog_ok": true,
+    "os_fsrs_ok": true,
+    "counterexample_gate_ok": true,
+    "teaching_credit_before_ce": 0,
+    "teaching_credit_after_ce": 15,
+    "fsrs_next_1200_7000_18000": 1849,
+    "scenarios_passed": 16,
+    "scenarios_total": 16,
+    "all_passed": true
+  },
+  "checks": [
+    {
+      "viewport": "1440x900",
+      "theme": "light",
+      "scroll_width": 1425,
+      "client_width": 1425,
+      "overflow_px": 0,
+      "lab_tab_count": 14,
+      "passed": true
+    },
+    {
+      "viewport": "1440x900",
+      "theme": "dark",
+      "scroll_width": 1425,
+      "client_width": 1425,
+      "overflow_px": 0,
+      "lab_tab_count": 14,
+      "passed": true
+    },
+    {
+      "viewport": "1024x768",
+      "theme": "light",
+      "scroll_width": 1009,
+      "client_width": 1009,
+      "overflow_px": 0,
+      "lab_tab_count": 14,
+      "passed": true
+    },
+    {
+      "viewport": "1024x768",
+      "theme": "dark",
+      "scroll_width": 1009,
+      "client_width": 1009,
+      "overflow_px": 0,
+      "lab_tab_count": 14,
+      "passed": true
+    },
+    {
+      "viewport": "390x844",
+      "theme": "light",
+      "scroll_width": 390,
+      "client_width": 390,
+      "overflow_px": 0,
+      "lab_tab_count": 14,
+      "passed": true
+    },
+    {
+      "viewport": "390x844",
+      "theme": "dark",
+      "scroll_width": 390,
+      "client_width": 390,
+      "overflow_px": 0,
+      "lab_tab_count": 14,
+      "passed": true
+    }
+  ]
+}

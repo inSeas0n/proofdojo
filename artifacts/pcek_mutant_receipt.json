@@ -1,0 +1,73 @@
+{
+  "schema": "proofdojo_pcek_mutants.v1",
+  "version": "1.0.0",
+  "isolated_tempdir_only": true,
+  "mutants_caught": 6,
+  "mutants_total": 6,
+  "all_caught": true,
+  "live_repo_unchanged": true,
+  "live_targets_sha256": "a7f2000bb2e86f195eaa96574bd4629bb924b0056eb94a4aefc673e417a8496a",
+  "passed": true,
+  "cases": [
+    {
+      "case_id": "M13",
+      "category": "C11_PCEK_MEMFD",
+      "patch": "mutants/m13_c11_skip_memfd_seals.diff",
+      "patch_sha256": "108068d98b83341ce98b1ef58a02abceee346dee9ed036bb46dfae17aa77ec43",
+      "witness_token": "WITNESS_M13_C11_SKIP_MEMFD_SEALS",
+      "native_caught": true,
+      "wasm_caught": null,
+      "status": "PASS_BUG_CAUGHT"
+    },
+    {
+      "case_id": "M14",
+      "category": "C11_PCEK_SECCOMP",
+      "patch": "mutants/m14_c11_bypass_seccomp_filter.diff",
+      "patch_sha256": "4b8a4dc0f6d1c2b41c503e633f9ccf795a5115a0f763bf38df24075b7f0a2676",
+      "witness_token": "WITNESS_M14_C11_BYPASS_SECCOMP",
+      "native_caught": true,
+      "wasm_caught": null,
+      "status": "PASS_BUG_CAUGHT"
+    },
+    {
+      "case_id": "M15",
+      "category": "RUST_WASM_SHA256_DOMAIN",
+      "patch": "mutants/m15_rust_drop_domain_tag.diff",
+      "patch_sha256": "74362e5fb2cee013ac4b19af305d68c8dea5a5c07e8f92ab0a2f624b61e94072",
+      "witness_token": "WITNESS_M15_RUST_DROP_DOMAIN_TAG",
+      "native_caught": true,
+      "wasm_caught": true,
+      "status": "PASS_BUG_CAUGHT"
+    },
+    {
+      "case_id": "M16",
+      "category": "RUST_WASM_ED25519_CANONICAL",
+      "patch": "mutants/m16_rust_skip_ed25519_s_canonical.diff",
+      "patch_sha256": "31dee51bd9a4a7db0f469e467b50a8119c2fb2ce375dc1d9b94877ea63cb93e6",
+      "witness_token": "WITNESS_M16_RUST_SKIP_ED25519_S_CANONICAL",
+      "native_caught": true,
+      "wasm_caught": true,
+      "status": "PASS_BUG_CAUGHT"
+    },
+    {
+      "case_id": "M17",
+      "category": "RUST_TLOG_DUP_WITNESS",
+      "patch": "mutants/m17_rust_allow_dup_witness.diff",
+      "patch_sha256": "e35c4e8118fc7e392dd1ec5d896465ca7a7da74576c42c0a0d56b67d7d04b001",
+      "witness_token": "WITNESS_M17_RUST_ALLOW_DUP_WITNESS",
+      "native_caught": true,
+      "wasm_caught": null,
+      "status": "PASS_BUG_CAUGHT"
+    },
+    {
+      "case_id": "M18",
+      "category": "RUST_WASM_FSRS_PREREQ",
+      "patch": "mutants/m18_rust_fsrs_skip_prereq.diff",
+      "patch_sha256": "ebb5f4312fb4301733c941ac73014ceffff82146eb9ee7a0701e3fba39d8a035",
+      "witness_token": "WITNESS_M18_RUST_FSRS_SKIP_PREREQ",
+      "native_caught": true,
+      "wasm_caught": true,
+      "status": "PASS_BUG_CAUGHT"
+    }
+  ]
+}

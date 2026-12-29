@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use ProofDojo or its Pure-Init Lean 4.37.0 6-pillar Socratic proof labs, please cite it as below."
 type: software
-title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (13 Unified Socratic Labs across All 6 Core Mission Pillars)"
-version: "0.4.0"
+title: "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (14 Unified Socratic & Live .wasm Labs across All 6 Core Mission Pillars)"
+version: "1.0.0"
 date-released: "2026-12-29"
 license: "MIT"
 repository-code: "https://github.com/inSeas0n/proofdojo"
@@ -16,8 +16,11 @@ keywords:
   - "Lean 4"
   - "formal verification"
   - "Socratic pedagogy"
+  - "WebAssembly"
   - "Linux Landlock"
-  - "Linux eBPF ALU32"
+  - "Linux memfd_seal"
+  - "seccomp-BPF"
+  - "RFC 8032 Ed25519"
   - "RFC 9591 FROST"
   - "RFC 9420 MLS TreeKEM"
   - "Byzantine Fault Tolerance"
@@ -25,20 +28,18 @@ keywords:
   - "Palomar"
 abstract: >-
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly
-  <= {propext}) and Z3 machine-verified 6-pillar Teaching & Learning engine spanning OS,
-  Learning, Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a
-  verified Pedagogy/ZPD/FSRS mastery kernel alongside 13 unified BugInjection Socratic labs
-  (Linux Landlock LSM, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32, BFT 3f+1
-  quorum intersection, GAR & Reflected Fenchel-Young conformal calibration with C11 parity,
-  VeriEpoch Confidential Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD,
-  VeriWorldControl six-pillar synthesis, DecentCoopProofPool reciprocity, CertKernelMPC seL4
-  CDT/SPDZ/VCG, and RealCodeCvePedagogy Pillar 52 consuming vendored 52-pillar
-  ConstellationCore v4.0.0 with 0 new Spec LOC), 224 audited project theorems (121 zero-axiom
-  [], 103 [propext]) passing Palomar 7/7 (5/5 independent Lean 4 kernels + Kernel #6
-  PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 QED_LEAF 0 violations), 15 NonVacuity
-  inhabitants, 22/22 failing negative controls, 22/22 Z3 laws (85/85 necessary guards),
-  226/226 C3/A Diffo golden vectors (r = 1.0), 16/16 isolated TempDir mutants (12 engine +
-  4 C11), and a standalone zero-CDN 13-lab interactive Proof Playground. Independent personal
-  research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not affiliated
-  with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer
-  Nature / Nature Portfolio.
+  <= {propext}), Z3, zero-crate Rust+WASM (#![forbid(unsafe_code)]), and WSL2 Linux C11
+  ASan+UBSan machine-verified 6-pillar Teaching & Learning engine spanning OS, Learning,
+  Teaching, Cryptography, Decentralized Technologies, and Open Source. Ships a verified
+  Pedagogy/ZPD/FSRS mastery kernel alongside 14 unified BugInjection Socratic labs consuming
+  vendored 53-pillar ConstellationCore v4.1.0 with 0 new Spec LOC (2.7545% Dual-TCB ex-vendor):
+  259 audited project theorems (147 zero-axiom [], 112 [propext]) passing Palomar 7/7
+  (5/5 independent Lean 4 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7
+  QED_LEAF 0 violations), 16 NonVacuity inhabitants, 26/26 failing negative controls, 22/22 Z3
+  laws (85/85 necessary guards), 250/250 Lean-emitted C3/A Diffo golden vectors (r = 1.0),
+  4-way bit-exact parity (Lean 4.37.0 / Rust native / .wasm / WSL2 C11), 18/18 isolated
+  TempDir patch mutants (m01..m18, PASS_BUG_CAUGHT, live_repo_unchanged = true), and a
+  standalone zero-CDN 14-lab live-.wasm Proof Playground (Chrome CDP 6/6 QA). Independent
+  personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not
+  affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc.,
+  or Springer Nature / Nature Portfolio.

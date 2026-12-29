@@ -1,0 +1,14 @@
+--- a/c_sandbox/pcek_sandbox.c
++++ b/c_sandbox/pcek_sandbox.c
+@@ -351,9 +351,9 @@ static SeccompProbeResult run_seccomp_bpf_probe(void) {
+             BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA)),
+             /* 3: Load syscall number */
+             BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (uint32_t)offsetof(struct seccomp_data, nr)),
+-            /* 4: Deny SYS_socket with EPERM */
++            /* 4: MUTANT — Allow SYS_socket instead of denying with EPERM */
+             BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_socket, 0, 1),
+-            BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA)),
++            BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+             /* 6: Deny SYS_execve with EPERM */
+             BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execve, 0, 1),
+             BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA)),

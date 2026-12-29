@@ -1,0 +1,8 @@
+[package]
+name = "pcek_core"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency pure-Rust Proof-Carrying Execution Kernel (SHA-256, RFC 8032 Ed25519, C2SP TLog, Pillar 53 state machine)"
+
+[dependencies]
