@@ -31,19 +31,19 @@
       "doi_synced": true,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 150,
+      "sha256_count": 156,
       "git_hygiene_checked": true,
       "git_hygiene_clean": true,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 9734,
+      "readme_bytes": 10370,
       "readme_max_para_words": 38,
-      "llms_txt_bytes": 2354,
+      "llms_txt_bytes": 2515,
       "lean_lexical_clean": true,
-      "lean_total_files": 54,
-      "lean_pos_files": 28,
-      "lean_neg_files": 26,
-      "lean_pos_theorems": 3052,
+      "lean_total_files": 60,
+      "lean_pos_files": 30,
+      "lean_neg_files": 30,
+      "lean_pos_theorems": 3121,
       "comparator_hash": "ee76261819e0e4e9a15d2ac853aa6331c81acdf24226779318e488f4072c2579",
       "kernels_passed": [
         "con-leche",
@@ -58,11 +58,11 @@
         "lean4lean:incompatible_olean_header_v4.37.0"
       ],
       "paranoid_checked_files": 1,
-      "paranoid_theorems_checked": 272,
+      "paranoid_theorems_checked": 301,
       "palomar_ready": true,
       "kernel6_trusted_closure": {
         "status": "PASS_TRUSTED_CLOSURE",
-        "checked_targets": 272,
+        "checked_targets": 301,
         "smuggled_count": 0,
         "zero_writes": true
       },
@@ -72,9 +72,9 @@
         "advisor_non_interference": true,
         "phase1_pre_import_passed": true,
         "phase2_compiled_scanned": true,
-        "modules_scanned": 25,
-        "decls_scanned": 1052,
-        "theorems_scanned": 370
+        "modules_scanned": 27,
+        "decls_scanned": 1085,
+        "theorems_scanned": 399
       },
       "palomar_7kernel_passed": true,
       "trust_profile": {
@@ -84,7 +84,7 @@
       },
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "1.0.0",
+      "version": "1.1.0",
       "violations": []
     }
   ],
