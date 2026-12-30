@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "package": "ConstellationCore",
-  "version": "4.1.0",
-  "tag": "v4.1.0",
-  "source_commit": "0861eced3813b57571c3e260a5342b8484fa847b",
-  "pillars_count": 53,
-  "theorems_count": 1879,
+  "version": "4.2.0",
+  "tag": "v4.2.0",
+  "source_commit": "d572b29479b3abae61b1810eaf197c251426de6c",
+  "pillars_count": 54,
+  "theorems_count": 1903,
   "sources_manifest_sha256": "889f3630ba9588edd265d1835a0555696a05418d339f48e153a9c70ae93ca24b",
   "source_repo": "https://github.com/inSeas0n/constellation-core",
   "vendored_path": "lean/Vendor/ConstellationCoreSingle.lean",
-  "bytes": 1961002,
-  "lines": 44543,
-  "loc": 36288,
-  "sha256": "40780c45c19c9930c0e72e6e70afbeead9d9e6884c8c8aabda7968a9b0c7f886",
+  "bytes": 1985204,
+  "lines": 45099,
+  "loc": 36714,
+  "sha256": "bd528943bfc53cceade08f46ed575bdf885f15b60173f7324949ec6011d7aae0",
   "pillars_consumed": [
     "ConstellationCore.BugCert",
     "ConstellationCore.WireJson",
@@ -23,8 +23,9 @@
     "ConstellationCore.CoopPoolReciprocity",
     "ConstellationCore.UniversalSixPillarBridge",
     "ConstellationCore.RealCodeCvePedagogy",
-    "ConstellationCore.ProofCarryingExecKernel"
+    "ConstellationCore.ProofCarryingExecKernel",
+    "ConstellationCore.ProofCarryingPqcAttest"
   ],
   "anti_goodhart_policy": "Excluded verbatim from project-owned Tier-1 denominator; reported transparently in Stratum 5 of 5-strata repo sum.",
-  "source_ref": "0861eced3813b57571c3e260a5342b8484fa847b:dist/ConstellationCoreSingle.lean"
+  "source_ref": "d572b29479b3abae61b1810eaf197c251426de6c:dist/ConstellationCoreSingle.lean"
 }

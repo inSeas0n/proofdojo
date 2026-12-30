@@ -75,6 +75,7 @@ ALL_LAB_SLUGS = (
     "cert-mpc-cdt",
     "real-code-cve",
     "proof-carrying-exec-kernel",
+    "pqc-proof-attest",
 )
 
 
@@ -126,6 +127,12 @@ def test_zpd_frontier_progression_and_fsrs_retention_gate() -> None:
     )
     assert [n.slug for n in f6] == ["proof-carrying-exec-kernel"]
 
+    # Mastering 1..15 above floor unlocks Lab 15 (PqcProofAttest Pillar 54 NIST FIPS 203 ML-KEM).
+    f7 = compute_zpd_frontier(
+        LearnerState(tuple(range(1, 16)), {i: 9000 for i in range(1, 16)}), CURRICULUM_DAG
+    )
+    assert [n.slug for n in f7] == ["pqc-proof-attest"]
+
 
 def test_mastery_non_bypass() -> None:
     assert award_mastery(True, True, 8500, 8500) is True
@@ -167,13 +174,16 @@ def test_ebpf_alu32_refinement_and_bft_quorum_splitbrain() -> None:
         assert stats["honest_overlap"] == 0
 
 
-def test_all_fourteen_bug_injection_exploit_demos_catch_bugs() -> None:
+def test_all_fifteen_bug_injection_exploit_demos_catch_bugs() -> None:
     for slug in ALL_LAB_SLUGS:
         res = run_lab_exploit_demo(slug)
         assert res["bug_caught"] is True, res
     alias_res = run_lab_exploit_demo("pcek")
     assert alias_res["bug_caught"] is True
     assert alias_res["lab"] == "proof-carrying-exec-kernel"
+    pqc_alias = run_lab_exploit_demo("mlkem")
+    assert pqc_alias["bug_caught"] is True
+    assert pqc_alias["lab"] == "pqc-proof-attest"
 
 
 def test_lab10_veriworld_control_invariants_and_pq_pcs_healing() -> None:
@@ -236,8 +246,8 @@ def test_veriepoch_labs_7_to_9_invariants_and_counterexamples() -> None:
 
 def test_isolated_tempdir_mutants_all_caught_and_live_repo_unchanged() -> None:
     report = run_isolated_tempdir_mutant_checks(ROOT)
-    assert report["mutants_total"] == 13
-    assert report["mutants_caught"] == 13
+    assert report["mutants_total"] == 14
+    assert report["mutants_caught"] == 14
     assert report["all_caught"] is True
     assert report["live_repo_unchanged"] is True
     assert report["live_sha256_before"] == report["live_sha256_after"]

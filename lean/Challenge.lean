@@ -1,12 +1,13 @@
 /-
-  Challenge.lean — Palomar Mirror of All 272 Audited ProofDojo v1.0.0 Theorems & Exact Axiom Pins
+  Challenge.lean — Palomar Mirror of All 301 Audited ProofDojo v1.1.0 Theorems & Exact Axiom Pins
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound).
-  Every audited theorem across Pedagogy/ZPD, all 14 unified labs (Landlock, FROST, MLS TreeKEM,
+  Every audited theorem across Pedagogy/ZPD, all 15 unified labs (Landlock, FROST, MLS TreeKEM,
   Linux eBPF ALU32, BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young, VeriEpoch Confidential
   Realm+WASI, C2SP+PeerDAS, Anytime-Valid e-Process RLVR+Q-Matrix ZPD, VeriWorldControl
   Six-Pillar Synthesis × Kernel #6, DecentCoopProofPool Reciprocity, CertKernelMPC seL4 CDT +
-  F_{M_61} SPDZ + VCG Escrow, RealCodeCvePedagogy Pillar 52, and ProofCarryingExecKernel Pillar 53),
-  BugInjection H1-H13, and NonVacuity is restated with its exact unabbreviated type and pinned via
+  F_{M_61} SPDZ + VCG Escrow, RealCodeCvePedagogy Pillar 52, ProofCarryingExecKernel Pillar 53,
+  and PqcProofAttest Pillar 54 NIST FIPS 203 ML-KEM + DSSE/BFT Proof-Carrying Attestation),
+  BugInjection H1-H14, and NonVacuity is restated with its exact unabbreviated type and pinned via
   `#guard_msgs (whitespace := lax) in #print axioms` confirming axiom ceiling strictly <= {propext}.
 -/
 import ProofDojo
@@ -885,6 +886,13 @@ example :
   nonvac_pcek_lab14
 
 example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle = true ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState = true :=
+  nonvac_pqc_attest_lab15
+
+example :
     MasteryGateSpec true true 9200 8500 ∧
     inZpdFrontier validLearnerState validZpdLesson = true ∧
     landlockTransitionSafe 15 7 15 3 = true ∧
@@ -913,7 +921,9 @@ example :
       ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
       ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule = true ∧
     ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit
-      ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle = true :=
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle = true ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle = true :=
   proofdojo_nonvacuity_witness_all
 
 /-! ## Lab 11: Decentralized Cooperative Proof-Pool Reciprocity (16 Theorems) -/
@@ -1810,7 +1820,187 @@ example :
     ConstellationCore.ProofCarryingExecKernel.ossPalomar7Admit b.oss = false :=
   h13_pcek_ablation_6_oss_k6_smuggle
 
-/-! ## Strict Standard Axiom Pinning (259 Audited Theorems, strictly `<= {propext}`) -/
+/-! ## Lab 15: NIST FIPS 203 ML-KEM + Proof-Carrying Attestation Pillar 54 (20 Theorems) -/
+
+example (w : ConstellationCore.ProofCarryingPqcAttest.PqcCompressWidth) (x : Nat)
+    (hx : x < ConstellationCore.ProofCarryingPqcAttest.PQC_MLKEM_Q) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcCompressBarrettCT w x =
+      ConstellationCore.ProofCarryingPqcAttest.pqcCompressExact w x :=
+  ProofDojo.Labs.PqcProofAttest.pqc_barrett_compress_exact_all_d_bridge w x hx
+
+example (w : ConstellationCore.ProofCarryingPqcAttest.PqcCompressWidth) (x : Nat)
+    (hx : x < ConstellationCore.ProofCarryingPqcAttest.PQC_MLKEM_Q) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcCircDistModQ x
+      (ConstellationCore.ProofCarryingPqcAttest.pqcDecompress w
+        (ConstellationCore.ProofCarryingPqcAttest.pqcCompressBarrettCT w x)) ≤
+      ConstellationCore.ProofCarryingPqcAttest.pqcDistortionCap w :=
+  ProofDojo.Labs.PqcProofAttest.pqc_decompress_compress_distortion_bound_bridge w x hx
+
+example (eShift : Nat) (he : eShift ≤ 1663) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcCompressExact .d1
+      ((ConstellationCore.ProofCarryingPqcAttest.PQC_MLKEM_Q + eShift - 832) %
+        ConstellationCore.ProofCarryingPqcAttest.PQC_MLKEM_Q) = 0 ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcCompressExact .d1
+      ((1665 + ConstellationCore.ProofCarryingPqcAttest.PQC_MLKEM_Q + eShift - 832) %
+        ConstellationCore.ProofCarryingPqcAttest.PQC_MLKEM_Q) = 1 :=
+  ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_recovery_bridge eShift he
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcCompressExact .d1
+      ((1665 + 832) % ConstellationCore.ProofCarryingPqcAttest.PQC_MLKEM_Q) = 0 :=
+  ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_sharp_flip_bridge
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcCompressExact .d10 2079 = 640 ∧
+    (((2079 * 2 ^ 10 + 1664) * 1290167) / (2 ^ 32)) % (2 ^ 10) = 639 :=
+  ProofDojo.Labs.PqcProofAttest.pqc_barrett_d10_bias_mutant_witness_bridge
+
+example (cs : List Nat) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcEkAllCanonicalB cs = true ↔
+      ConstellationCore.ProofCarryingPqcAttest.PqcEkAllCanonical cs :=
+  ProofDojo.Labs.PqcProofAttest.pqc_ek_canonical_iff_lt_3329_bridge cs
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcEkAllCanonicalB [0, 17, 1664, 3328] = true ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcEkAllCanonicalB [3329, 0] = false ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcEkAllCanonicalB [0, 4095] = false :=
+  ProofDojo.Labs.PqcProofAttest.pqc_ek_rejects_noncanonical_witness_bridge
+
+example (ct kBar kRej : List Nat) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcFoSelect ct ct kBar kRej = kBar :=
+  ProofDojo.Labs.PqcProofAttest.pqc_fo_select_valid_returns_kbar_bridge ct kBar kRej
+
+example (ct ctPrime kBar kRej : List Nat) (hne : ct ≠ ctPrime) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcFoSelect ct ctPrime kBar kRej = kRej :=
+  ProofDojo.Labs.PqcProofAttest.pqc_fo_select_tampered_returns_implicit_reject_bridge ct ctPrime kBar kRej hne
+
+example (leaf left right : List Nat) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcRfc6962LeafPreimage leaf ≠
+      ConstellationCore.ProofCarryingPqcAttest.pqcRfc6962NodePreimage left right :=
+  ProofDojo.Labs.PqcProofAttest.pqc_rfc6962_leaf_node_disjoint_bridge leaf left right
+
+example (t1 t2 p1 p2 : List Nat) (hne : t1.length ≠ t2.length) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcDssePaePreimage t1 p1 ≠
+      ConstellationCore.ProofCarryingPqcAttest.pqcDssePaePreimage t2 p2 :=
+  ProofDojo.Labs.PqcProofAttest.pqc_dsse_pae_distinct_type_len_bridge t1 t2 p1 p2 hne
+
+example (f n q1 q2 : Nat)
+    (hn : 3 * f + 1 ≤ n) (hq1 : n ≤ q1 + f) (hq2 : n ≤ q2 + f) :
+    n + (f + 1) ≤ q1 + q2 :=
+  ProofDojo.Labs.PqcProofAttest.pqc_bft_distinct_witness_quorum_overlap_bridge f n q1 q2 hn hq1 hq2
+
+example (s : ConstellationCore.ProofCarryingPqcAttest.PqcAttestAdmissionState)
+    (h : ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit s = true) :
+    s.subjectsDigestOk = true ∧
+    s.dsseEd25519Ok = true ∧
+    s.rfc6962MerkleOk = true ∧
+    3 * s.maxByzantine + 1 ≤ s.totalWitnesses ∧
+    s.totalWitnesses ≤ s.validDistinctSigners + s.maxByzantine ∧
+    s.duplicateSigners = 0 ∧
+    s.palomar8Passed = true ∧
+    s.k8RefutoVacuous = 0 ∧
+    s.elfDivInstructions = 0 ∧
+    1 ≤ s.landlockAbi ∧
+    s.memfdSealedWriteEperm = true :=
+  ProofDojo.Labs.PqcProofAttest.pqc_attest_admit_sound_bridge s h
+
+example (s : ConstellationCore.ProofCarryingPqcAttest.PqcAttestAdmissionState)
+    (hdiv : 0 < s.elfDivInstructions) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit s = false :=
+  ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_kyberslash_div_bridge s hdiv
+
+example (s : ConstellationCore.ProofCarryingPqcAttest.PqcAttestAdmissionState)
+    (hunder : s.validDistinctSigners + s.maxByzantine < s.totalWitnesses) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit s = false :=
+  ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_underquorum_bridge s hunder
+
+example (s : ConstellationCore.ProofCarryingPqcAttest.PqcAttestAdmissionState)
+    (hvac : 0 < s.k8RefutoVacuous) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit s = false :=
+  ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_k8_vacuity_bridge s hvac
+
+example (m : Nat) (att : ConstellationCore.ProofCarryingPqcAttest.PqcSocraticAttempt)
+    (hpeek : att.peekedBeforeCommit = true) :
+    ConstellationCore.ProofCarryingPqcAttest.pqcSocraticCredit att = false ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcSocraticMasteryStep m att = m :=
+  ProofDojo.Labs.PqcProofAttest.pqc_socratic_peek_forfeits_credit_bridge m att hpeek
+
+example (m : Nat) (att : ConstellationCore.ProofCarryingPqcAttest.PqcSocraticAttempt) :
+    m ≤ ConstellationCore.ProofCarryingPqcAttest.pqcSocraticMasteryStep m att ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcSocraticMasteryStep m att ≤ m + 1 :=
+  ProofDojo.Labs.PqcProofAttest.pqc_socratic_anti_peek_monotone_bridge m att
+
+example (b : ConstellationCore.ProofCarryingPqcAttest.PqcAttestMasterBundle)
+    (leaf left right : List Nat)
+    (proofOk bugCaught : Bool) (retBps minRetBps : Nat)
+    (hPqc : ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit b = true)
+    (hMast : ProofDojo.Pedagogy.awardMastery proofOk bugCaught retBps minRetBps = true) :
+    ProofDojo.Spec.MasteryGateSpec proofOk bugCaught retBps minRetBps ∧
+    (b.attest.elfDivInstructions = 0 ∧ b.attest.k8RefutoVacuous = 0 ∧ 1 ≤ b.attest.landlockAbi) ∧
+    (b.attest.totalWitnesses + (b.attest.maxByzantine + 1) ≤
+      b.attest.validDistinctSigners + b.attest.validDistinctSigners) ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcRfc6962LeafPreimage leaf ≠
+      ConstellationCore.ProofCarryingPqcAttest.pqcRfc6962NodePreimage left right ∧
+    ConstellationCore.ProofCarryingPqcAttest.PqcEkAllCanonical b.ekCoeffs ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcSocraticCredit b.socratic = true :=
+  ProofDojo.Labs.PqcProofAttest.pqc_master_bundle_pedagogy_coupled_sound_bridge
+    b leaf left right proofOk bugCaught retBps minRetBps hPqc hMast
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle = true ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState = true :=
+  ProofDojo.Labs.PqcProofAttest.pqc_master_nonvacuous_canonical_bridge
+
+/-! ## BugInjection H14 (Lab 15 PQC Attestation): Disproofs & 4 Ablations (8 Theorems) -/
+
+example :
+    pqcAttestRejectsExploit ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit h14Witness = true :=
+  h14_pqc_clean_rejects
+
+example :
+    pqcAttestRejectsExploit buggyPqcBundleDropZeroDiv h14Witness = false :=
+  h14_pqc_buggy_accepts_exploit
+
+example :
+    ¬ (∀ b : ConstellationCore.ProofCarryingPqcAttest.PqcAttestMasterBundle,
+        pqcAttestRejectsExploit buggyPqcBundleDropZeroDiv b = true) :=
+  h14_pqc_disproof
+
+example :
+    pqcAttestRejectsExploit ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit ≠
+    pqcAttestRejectsExploit buggyPqcBundleDropZeroDiv :=
+  h14_pqc_nonvacuous
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+        attest := { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState with
+          elfDivInstructions := 1 } } = false :=
+  h14_pqc_ablation_1_kyberslash_div
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+        ekCoeffs := [0, 3329] } = false :=
+  h14_pqc_ablation_2_noncanon_ek
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+        attest := { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState with
+          validDistinctSigners := 2 } } = false :=
+  h14_pqc_ablation_3_bft_underquorum
+
+example :
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+        socratic := { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle.socratic with
+          peekedBeforeCommit := true } } = false :=
+  h14_pqc_ablation_4_socratic_peek
+
+/-! ## Strict Standard Axiom Pinning (301 Audited Theorems, strictly `<= {propext}`) -/
 
 -- Pedagogy & ZPD (8 theorems)
 
@@ -2750,6 +2940,10 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.NonVacuity.nonvac_pcek_lab14
 
+/-- info: 'ProofDojo.NonVacuity.nonvac_pqc_attest_lab15' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.NonVacuity.nonvac_pqc_attest_lab15
+
 -- Lab 14: Proof-Carrying Execution Kernel Pillar 53 (24 theorems)
 
 /-- info: 'ProofDojo.Labs.ProofCarryingExecKernel.pcek_os_cap_attenuation_non_amplifying_bridge' depends on axioms: [propext] -/
@@ -2941,5 +3135,121 @@ example :
 /-- info: 'ProofDojo.BugInjection.h13_pcek_ablation_6_oss_k6_smuggle' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProofDojo.BugInjection.h13_pcek_ablation_6_oss_k6_smuggle
+
+-- Lab 15: NIST FIPS 203 ML-KEM + Proof-Carrying Attestation Pillar 54 (20 theorems)
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_barrett_compress_exact_all_d_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_barrett_compress_exact_all_d_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_decompress_compress_distortion_bound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_decompress_compress_distortion_bound_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_recovery_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_recovery_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_sharp_flip_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_sharp_flip_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_barrett_d10_bias_mutant_witness_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_barrett_d10_bias_mutant_witness_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_ek_canonical_iff_lt_3329_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_ek_canonical_iff_lt_3329_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_ek_rejects_noncanonical_witness_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_ek_rejects_noncanonical_witness_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_fo_select_valid_returns_kbar_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_fo_select_valid_returns_kbar_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_fo_select_tampered_returns_implicit_reject_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_fo_select_tampered_returns_implicit_reject_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_rfc6962_leaf_node_disjoint_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_rfc6962_leaf_node_disjoint_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_dsse_pae_distinct_type_len_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_dsse_pae_distinct_type_len_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_bft_distinct_witness_quorum_overlap_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_bft_distinct_witness_quorum_overlap_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_attest_admit_sound_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_admit_sound_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_kyberslash_div_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_kyberslash_div_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_underquorum_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_underquorum_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_k8_vacuity_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_k8_vacuity_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_socratic_peek_forfeits_credit_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_socratic_peek_forfeits_credit_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_socratic_anti_peek_monotone_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_socratic_anti_peek_monotone_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_master_bundle_pedagogy_coupled_sound_bridge' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_master_bundle_pedagogy_coupled_sound_bridge
+
+/-- info: 'ProofDojo.Labs.PqcProofAttest.pqc_master_nonvacuous_canonical_bridge' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_master_nonvacuous_canonical_bridge
+
+-- BugInjection H14 Disproofs & 4 Non-Separability Ablations (8 theorems)
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_clean_rejects' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_clean_rejects
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_buggy_accepts_exploit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_buggy_accepts_exploit
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_disproof' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_disproof
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_nonvacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_nonvacuous
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_ablation_1_kyberslash_div' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_1_kyberslash_div
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_ablation_2_noncanon_ek' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_2_noncanon_ek
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_ablation_3_bft_underquorum' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_3_bft_underquorum
+
+/-- info: 'ProofDojo.BugInjection.h14_pqc_ablation_4_socratic_peek' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_4_socratic_peek
 
 end ProofDojo.Challenge

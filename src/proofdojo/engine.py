@@ -1,15 +1,16 @@
-"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v1.0.0).
+"""ProofDojo Core Teaching, Learning & 6-Pillar Security Lab Engine (v1.1.0).
 
 Bit-exact pure-Python executable mirror of the Pure-Init Lean 4.37.0 ProofDojo
-kernel (Pedagogy/ZPD/Mastery + 14 Unified Interactive Labs across all 6 Core Mission
+kernel (Pedagogy/ZPD/Mastery + 15 Unified Interactive Labs across all 6 Core Mission
 Pillars: OS Landlock, RFC 9591 FROST, RFC 9420 MLS TreeKEM, Linux eBPF ALU32,
 BFT 3f+1 Quorum, GAR & Reflected Fenchel-Young, VeriEpoch Confidential Realm/WASI,
 C2SP/PeerDAS, Anytime-Valid e-Process RLVR/Q-Matrix ZPD, VeriWorldControl Six-Pillar
 Synthesis, DecentCoopProofPool Reciprocity, CertKernelMPC seL4 CDT/SPDZ/VCG,
-RealCodeCvePedagogy Pillar 52, and ProofCarryingExecKernel Pillar 53), verified
+RealCodeCvePedagogy Pillar 52, ProofCarryingExecKernel Pillar 53, and
+PqcProofAttest Pillar 54 NIST FIPS 203 ML-KEM + DSSE/BFT Attestation), verified
 under C3/A Diffo parity (`r = 1.0`, 0 mismatches) against Lean-emitted
-`artifacts/golden_vectors.json` (186 vectors) and `artifacts/gar_fy_golden_vectors.json`
-(64 vectors) -> 250 total vectors.
+`artifacts/golden_vectors.json` (210 vectors) and `artifacts/gar_fy_golden_vectors.json`
+(64 vectors) -> 274 total vectors.
 """
 
 from __future__ import annotations
@@ -2110,6 +2111,15 @@ CURRICULUM_DAG: tuple[LessonNode, ...] = (
         prereqs=(14,),
         min_retention_bps=8500,
     ),
+    LessonNode(
+        id=16,
+        slug="pqc-proof-attest",
+        title="Post-Quantum Proof-Carrying Attestation: Pillar 54 NIST FIPS 203 ML-KEM, Zero-Div ELF & BFT DSSE",
+        pillar="All 6 Core Mission Pillars",
+        rank=7,
+        prereqs=(15,),
+        min_retention_bps=8500,
+    ),
 )
 
 LAB_REGISTRY: dict[str, LabDefinition] = {
@@ -2268,11 +2278,156 @@ LAB_REGISTRY: dict[str, LabDefinition] = {
             "Counterexample-Before-Proof unlocks breaks 6-pillar execution-kernel integrity."
         ),
     ),
+    "pqc-proof-attest": LabDefinition(
+        slug="pqc-proof-attest",
+        pillar="All 6 Core Mission Pillars (Pillar 54)",
+        title="NIST FIPS 203 ML-KEM & Proof-Carrying DSSE/BFT Attestation (Lab 15)",
+        lean_module="ProofDojo.Labs.PqcProofAttestLab",
+        bug_id="H14",
+        vulnerability_summary=(
+            "Dropping the zero hardware div/idiv KyberSlash gate (elf_div_instructions > 0), "
+            "perturbing d=10 Barrett bias 1665->1664 at x=2079, accepting non-canonical FIPS 203 "
+            "ek coefficients >= 3329, or allowing BFT under-quorums breaches post-quantum admission."
+        ),
+    ),
 }
 
 LAB_ALIASES: dict[str, str] = {
     "pcek": "proof-carrying-exec-kernel",
+    "mlkem": "pqc-proof-attest",
 }
+
+
+PQC_MLKEM_Q = 3329
+
+
+@dataclass(frozen=True)
+class PqcAttestAdmissionState:
+    """Lab 15 (Pillar 54): DSSE + RFC 6962 + BFT + KyberSlash zero-div + Landlock admission."""
+
+    subjects_digest_ok: bool
+    dsse_ed25519_ok: bool
+    rfc6962_merkle_ok: bool
+    max_byzantine: int
+    total_witnesses: int
+    valid_distinct_signers: int
+    duplicate_signers: int
+    palomar8_passed: bool
+    k8_refuto_vacuous: int
+    elf_div_instructions: int
+    landlock_abi: int
+    memfd_sealed_write_eperm: bool
+
+
+@dataclass(frozen=True)
+class PqcSocraticAttempt:
+    """Lab 15 (Pillar 54): Anti-peek Socratic mastery attempt."""
+
+    committed_before_reveal: bool
+    peeked_before_commit: bool
+    answer_correct: bool
+    prereqs_mastered: bool
+
+
+@dataclass(frozen=True)
+class PqcAttestMasterBundle:
+    """Lab 15 (Pillar 54): Coupled ML-KEM + proof-carrying admission + Socratic bundle."""
+
+    attest: PqcAttestAdmissionState
+    ek_coeffs: tuple[int, ...]
+    socratic: PqcSocraticAttempt
+
+
+def pqc_compress_barrett_d10(x: int, bias: int = 1665) -> int:
+    """NIST FIPS 203 d=10 constant-time Barrett compression (exact for bias=1665)."""
+    return (((x * 1024 + bias) * 1290167) >> 32) & 1023
+
+
+def pqc_ek_all_canonical(ek_coeffs: tuple[int, ...]) -> bool:
+    """FIPS 203 §7.2 canonical encapsulation-key coefficient check (< 3329)."""
+    return all(0 <= c < PQC_MLKEM_Q for c in ek_coeffs)
+
+
+def pqc_socratic_credit(att: PqcSocraticAttempt) -> bool:
+    """Anti-peek Socratic credit gate."""
+    return (
+        att.committed_before_reveal
+        and (not att.peeked_before_commit)
+        and att.answer_correct
+        and att.prereqs_mastered
+    )
+
+
+def pqc_attest_admit(s: PqcAttestAdmissionState) -> bool:
+    """Mirror of ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit."""
+    return (
+        s.subjects_digest_ok
+        and s.dsse_ed25519_ok
+        and s.rfc6962_merkle_ok
+        and (3 * s.max_byzantine + 1 <= s.total_witnesses)
+        and (s.total_witnesses <= s.valid_distinct_signers + s.max_byzantine)
+        and (s.duplicate_signers == 0)
+        and s.palomar8_passed
+        and (s.k8_refuto_vacuous == 0)
+        and (s.elf_div_instructions == 0)
+        and (1 <= s.landlock_abi)
+        and s.memfd_sealed_write_eperm
+    )
+
+
+def pqc_master_bundle_admit(b: PqcAttestMasterBundle) -> bool:
+    """Mirror of ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit."""
+    return (
+        pqc_attest_admit(b.attest)
+        and pqc_ek_all_canonical(b.ek_coeffs)
+        and pqc_socratic_credit(b.socratic)
+    )
+
+
+def buggy_pqc_bundle_drop_zero_div(b: PqcAttestMasterBundle) -> bool:
+    """BugInjection H14 mutant: omits elf_div_instructions == 0 KyberSlash check."""
+    s = b.attest
+    return (
+        s.subjects_digest_ok
+        and s.dsse_ed25519_ok
+        and s.rfc6962_merkle_ok
+        and (3 * s.max_byzantine + 1 <= s.total_witnesses)
+        and (s.total_witnesses <= s.valid_distinct_signers + s.max_byzantine)
+        and (s.duplicate_signers == 0)
+        and s.palomar8_passed
+        and (s.k8_refuto_vacuous == 0)
+        and (1 <= s.landlock_abi)
+        and s.memfd_sealed_write_eperm
+        and pqc_ek_all_canonical(b.ek_coeffs)
+        and pqc_socratic_credit(b.socratic)
+    )
+
+
+def canonical_pqc_master_bundle() -> PqcAttestMasterBundle:
+    """Mirror of ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle."""
+    return PqcAttestMasterBundle(
+        attest=PqcAttestAdmissionState(
+            subjects_digest_ok=True,
+            dsse_ed25519_ok=True,
+            rfc6962_merkle_ok=True,
+            max_byzantine=1,
+            total_witnesses=4,
+            valid_distinct_signers=3,
+            duplicate_signers=0,
+            palomar8_passed=True,
+            k8_refuto_vacuous=0,
+            elf_div_instructions=0,
+            landlock_abi=7,
+            memfd_sealed_write_eperm=True,
+        ),
+        ek_coeffs=(0, 17, 1664, 3328),
+        socratic=PqcSocraticAttempt(
+            committed_before_reveal=True,
+            peeked_before_commit=False,
+            answer_correct=True,
+            prereqs_mastered=True,
+        ),
+    )
 
 
 def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
@@ -2543,6 +2698,41 @@ def run_lab_exploit_demo(slug: str) -> dict[str, Any]:
                 "required_seals": PCEK_REQUIRED_SEALS,
                 "fsrs_next_stability_bps": base.learning.stab_after_bps,
                 "teaching_credit_unlocked": pcek_teaching_credit(base.teaching),
+            },
+            "clean_accepts_exploit": clean_accept,
+            "buggy_accepts_exploit": buggy_accept,
+            "bug_caught": (not clean_accept) and buggy_accept,
+        }
+    if slug in ("pqc-proof-attest", "mlkem"):
+        base = canonical_pqc_master_bundle()
+        exploit = PqcAttestMasterBundle(
+            attest=PqcAttestAdmissionState(
+                subjects_digest_ok=base.attest.subjects_digest_ok,
+                dsse_ed25519_ok=base.attest.dsse_ed25519_ok,
+                rfc6962_merkle_ok=base.attest.rfc6962_merkle_ok,
+                max_byzantine=base.attest.max_byzantine,
+                total_witnesses=base.attest.total_witnesses,
+                valid_distinct_signers=base.attest.valid_distinct_signers,
+                duplicate_signers=base.attest.duplicate_signers,
+                palomar8_passed=base.attest.palomar8_passed,
+                k8_refuto_vacuous=base.attest.k8_refuto_vacuous,
+                elf_div_instructions=1,
+                landlock_abi=base.attest.landlock_abi,
+                memfd_sealed_write_eperm=base.attest.memfd_sealed_write_eperm,
+            ),
+            ek_coeffs=base.ek_coeffs,
+            socratic=base.socratic,
+        )
+        clean_accept = pqc_master_bundle_admit(exploit)
+        buggy_accept = buggy_pqc_bundle_drop_zero_div(exploit)
+        return {
+            "lab": "pqc-proof-attest",
+            "bug_id": "H14",
+            "witness": {
+                "elf_div_instructions": exploit.attest.elf_div_instructions,
+                "barrett_d10_x2079_exact": pqc_compress_barrett_d10(2079, 1665),
+                "barrett_d10_x2079_mutant": pqc_compress_barrett_d10(2079, 1664),
+                "bft_witnesses": f"{base.attest.valid_distinct_signers}/{base.attest.total_witnesses}",
             },
             "clean_accepts_exploit": clean_accept,
             "buggy_accepts_exploit": buggy_accept,
@@ -3078,6 +3268,33 @@ def evaluate_golden_payload(payload: str) -> bool:
             and status == "Ok"
             and val == int(parts[3])
         )
+    if kind == "pqc_attest":
+        pqc_bundle = PqcAttestMasterBundle(
+            attest=PqcAttestAdmissionState(
+                subjects_digest_ok=_parse_bool(parts[1]),
+                dsse_ed25519_ok=_parse_bool(parts[2]),
+                rfc6962_merkle_ok=_parse_bool(parts[3]),
+                max_byzantine=int(parts[4]),
+                total_witnesses=int(parts[5]),
+                valid_distinct_signers=int(parts[6]),
+                duplicate_signers=int(parts[7]),
+                palomar8_passed=_parse_bool(parts[8]),
+                k8_refuto_vacuous=int(parts[9]),
+                elf_div_instructions=int(parts[10]),
+                landlock_abi=int(parts[11]),
+                memfd_sealed_write_eperm=_parse_bool(parts[12]),
+            ),
+            ek_coeffs=_parse_int_list(parts[13]),
+            socratic=PqcSocraticAttempt(
+                committed_before_reveal=_parse_bool(parts[14]),
+                peeked_before_commit=_parse_bool(parts[15]),
+                answer_correct=_parse_bool(parts[16]),
+                prereqs_mastered=_parse_bool(parts[17]),
+            ),
+        )
+        return pqc_master_bundle_admit(pqc_bundle)
+    if kind == "pqc_barrett_d10":
+        return pqc_compress_barrett_d10(int(parts[1]), int(parts[2])) == int(parts[3])
     raise ValueError(f"Unsupported golden vector kind: {kind!r}")
 
 
@@ -3226,6 +3443,12 @@ _TEMPDIR_MUTANT_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "proof-carrying-exec-kernel",
         "        return pcek_bundle_admit(bundle)",
         "        return buggy_pcek_bundle_drop_os_seal(bundle)",
+    ),
+    (
+        "M14_H14_pqc_kyberslash_div",
+        "pqc-proof-attest",
+        "        return pqc_master_bundle_admit(pqc_bundle)",
+        "        return buggy_pqc_bundle_drop_zero_div(pqc_bundle)",
     ),
 )
 

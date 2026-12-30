@@ -27,8 +27,8 @@ def test_upstream_pins_and_53_pillar_constellation_core_verified() -> None:
     assert res["total_pinned_files"] == 48
     assert res["frost_sha"] == "2016e44ba4a4757a996300350063b937a2ad33e8"
     assert res["openmls_sha"] == "a5570bdc75b07a8a35a870eceea53704c1d5bc1b"
-    assert res["core_pillars"] == 53
-    assert res["core_sha"] == "40780c45c19c9930c0e72e6e70afbeead9d9e6884c8c8aabda7968a9b0c7f886"
+    assert res["core_pillars"] == 54
+    assert res["core_sha"] == "bd528943bfc53cceade08f46ed575bdf885f15b60173f7324949ec6011d7aae0"
     assert res["landlock_abi"] >= 1
 
 

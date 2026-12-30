@@ -26,15 +26,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_pcek_pillar53_vendor_pin_and_dual_tcb_under_5pct() -> None:
     pin = json.loads((ROOT / "artifacts" / "constellation_core_pin.json").read_text("utf-8"))
-    assert pin["version"] == "4.1.0"
-    assert pin["tag"] == "v4.1.0"
-    assert pin["source_commit"] == "0861eced3813b57571c3e260a5342b8484fa847b"
-    assert pin["pillars_count"] == 53
-    assert pin["theorems_count"] == 1879
-    assert pin["bytes"] == 1961002
-    assert pin["lines"] == 44543
-    assert pin["sha256"] == "40780c45c19c9930c0e72e6e70afbeead9d9e6884c8c8aabda7968a9b0c7f886"
+    assert pin["version"] == "4.2.0"
+    assert pin["tag"] == "v4.2.0"
+    assert pin["source_commit"] == "d572b29479b3abae61b1810eaf197c251426de6c"
+    assert pin["pillars_count"] == 54
+    assert pin["theorems_count"] == 1903
+    assert pin["bytes"] == 1985204
+    assert pin["lines"] == 45099
+    assert pin["sha256"] == "bd528943bfc53cceade08f46ed575bdf885f15b60173f7324949ec6011d7aae0"
     assert "ConstellationCore.ProofCarryingExecKernel" in pin["pillars_consumed"]
+    assert "ConstellationCore.ProofCarryingPqcAttest" in pin["pillars_consumed"]
 
     vendor_raw = (ROOT / pin["vendored_path"]).read_bytes()
     assert b"\r\n" not in vendor_raw

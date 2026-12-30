@@ -22,6 +22,7 @@ import ProofDojo.Labs.DecentCoopProofPoolLab
 import ProofDojo.Labs.CertMpcCdtLab
 import ProofDojo.Labs.RealCodeCvePedagogyLab
 import ProofDojo.Labs.ProofCarryingExecKernelLab
+import ProofDojo.Labs.PqcProofAttestLab
 
 namespace ProofDojo.NonVacuity
 
@@ -165,7 +166,14 @@ theorem nonvac_pcek_lab14 :
     ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle.learning.stabAfterBps = 1849 :=
   ⟨rfl, rfl, rfl⟩
 
-/-- Combined non-vacuity inhabitant certifying Pedagogy ZPD + all 14 unified labs simultaneously. -/
+theorem nonvac_pqc_attest_lab15 :
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle = true ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcAttestAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState = true :=
+  ⟨rfl, rfl⟩
+
+/-- Combined non-vacuity inhabitant certifying Pedagogy ZPD + all 15 unified labs simultaneously. -/
 theorem proofdojo_nonvacuity_witness_all :
     MasteryGateSpec true true 9200 8500 ∧
     inZpdFrontier validLearnerState validZpdLesson = true ∧
@@ -195,7 +203,9 @@ theorem proofdojo_nonvacuity_witness_all :
       ConstellationCore.RealCodeCvePedagogy.canonicalLab10Attempt
       ConstellationCore.RealCodeCvePedagogy.canonicalLab10Schedule = true ∧
     ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit
-      ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle = true :=
+      ConstellationCore.ProofCarryingExecKernel.canonicalPcekBundle = true ∧
+    ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit
+      ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle = true :=
   ⟨nonvac_pedagogy_mastery.2,
    nonvac_pedagogy_zpd_ready,
    nonvac_os_landlock_transition.1,
@@ -211,6 +221,7 @@ theorem proofdojo_nonvacuity_witness_all :
    nonvac_decent_coop_proof_pool,
    nonvac_cert_mpc_cdt.1,
    nonvac_real_code_cve_pedagogy.1,
-   nonvac_pcek_lab14.1⟩
+   nonvac_pcek_lab14.1,
+   nonvac_pqc_attest_lab15.1⟩
 
 end ProofDojo.NonVacuity

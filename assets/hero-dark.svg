@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ProofDojo v1.0.0: Machine-Verified 6-Pillar Trust and Mastery Engine">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ProofDojo v1.1.0: Machine-Verified 6-Pillar Trust and Mastery Engine">
   <defs>
     <linearGradient id="bgDark" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0b1120"/>
@@ -12,7 +12,7 @@
   </defs>
   <rect width="1200" height="320" rx="18" fill="url(#bgDark)" stroke="#334155" stroke-width="2"/>
   <rect x="44" y="40" width="1112" height="6" rx="3" fill="url(#accentDark)"/>
-  <text x="56" y="106" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="44" font-weight="700" fill="#f8fafc">ProofDojo v1.0.0</text>
+  <text x="56" y="106" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="44" font-weight="700" fill="#f8fafc">ProofDojo v1.1.0</text>
   <text x="56" y="146" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="20" fill="#cbd5e1">Machine-Verified 6-Pillar Trust &amp; Mastery Engine · Lean 4.37.0 + Zero-Crate Rust/WASM + WSL2 C11</text>
   <g font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="600">
     <rect x="56" y="178" width="260" height="44" rx="10" fill="#0f172a" stroke="#3b82f6"/><text x="72" y="205" fill="#93c5fd">OS · memfd 0xF + Seccomp</text>
@@ -20,5 +20,5 @@
     <rect x="613" y="178" width="280" height="44" rx="10" fill="#0f172a" stroke="#a855f7"/><text x="629" y="205" fill="#d8b4fe">Decent · C2SP TLog + MLS</text>
     <rect x="909" y="178" width="235" height="44" rx="10" fill="#0f172a" stroke="#f59e0b"/><text x="925" y="205" fill="#fde68a">Learn/Teach · FSRS + ZPD</text>
   </g>
-  <text x="56" y="272" font-family="ui-monospace,Consolas,monospace" font-size="15" fill="#94a3b8">272 Lean thms &lt;= {propext} · Palomar 8/8 C3/A · 14 Labs (.wasm+VM) · 4-Way Parity r=1.0 · 18/18 Mutants · 2.53% TCB</text>
+  <text x="56" y="272" font-family="ui-monospace,Consolas,monospace" font-size="15" fill="#94a3b8">301 Lean thms &lt;= {propext} · Palomar 8/8 C3/A · 15 Labs (.wasm+ML-KEM) · 4-Way Parity r=1.0 · 18/18 Mutants · 2.42% TCB</text>
 </svg>

@@ -1,10 +1,10 @@
 {
   "@context": "https://w3id.org/codemeta/3.0",
   "@type": "SoftwareSourceCode",
-  "name": "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (14 Unified Socratic & Live .wasm Labs across All 6 Core Mission Pillars)",
-  "version": "1.0.0",
-  "datePublished": "2026-12-29",
-  "dateModified": "2026-12-29",
+  "name": "ProofDojo: Machine-Verified 6-Pillar Trust & Mastery Engine (15 Unified Socratic & Live .wasm Labs across All 6 Core Mission Pillars)",
+  "version": "1.1.0",
+  "datePublished": "2026-12-30",
+  "dateModified": "2026-12-30",
   "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/inSeas0n/proofdojo",
   "url": "https://jordanendres.com",
@@ -39,8 +39,9 @@
     "RFC 9591 FROST",
     "RFC 9420 MLS TreeKEM",
     "Byzantine Fault Tolerance",
+    "NIST FIPS 203 ML-KEM",
     "ConstellationCore",
     "Palomar"
   ],
-  "description": "Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly <= {propext}), Z3, zero-crate Rust+WASM (#![forbid(unsafe_code)]), and triple-jailed WSL2 C11 ASan+UBSan machine-verified 6-pillar Teaching & Learning engine spanning Pedagogy/ZPD plus 14 unified BugInjection Socratic labs consuming vendored 53-pillar ConstellationCore v4.1.0 with 0 new Spec LOC (2.5314% Dual-TCB ex-vendor): 272 audited theorems (157 zero-axiom [], 115 [propext]) passing Palomar 7/7 + standalone 8/8 (5/5 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 QED_LEAF 0 violations + Kernel #8 Refuto 0 vacuous), 16 NonVacuity inhabitants, 26/26 failing negative controls, 24/24 Z3 laws, 266/266 Lean-emitted C3/A Diffo golden vectors (r = 1.0), 4-way bit-exact parity (Lean/Rust/WASM/C11 incl. 8-opcode VM & OS Triple-Jail), 18/18 isolated TempDir patch mutants (m01..m18), and standalone zero-CDN 14-lab live-.wasm interactive playground with Refuto K8 vacuity traps and Offline Portable Mastery Receipts. Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio."
+  "description": "Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, strictly <= {propext}), Z3, zero-crate Rust+WASM (#![forbid(unsafe_code)]), and triple-jailed WSL2 C11 ASan+UBSan machine-verified 6-pillar Teaching & Learning engine spanning Pedagogy/ZPD plus 15 unified BugInjection Socratic labs (incl. Lab 15 PqcProofAttestLab NIST FIPS 203 ML-KEM + DSSE/BFT Pillar 54) consuming vendored 54-pillar ConstellationCore v4.2.0 with 0 new Spec LOC (2.4226% Dual-TCB ex-vendor): 301 audited theorems (182 zero-axiom [], 119 [propext]) passing Palomar 7/7 + standalone 8/8 (5/5 kernels + Kernel #6 PASS_TRUSTED_CLOSURE 0 smuggled + Kernel #7 QED_LEAF 0 violations + Kernel #8 Refuto 0 vacuous), 17 NonVacuity inhabitants, 30/30 failing negative controls, 24/24 Z3 laws, 274/274 Lean-emitted C3/A Diffo golden vectors (r = 1.0), 4-way bit-exact parity (Lean/Rust/WASM/C11 incl. 8-opcode VM & OS Triple-Jail), 18/18 isolated TempDir patch mutants (m01..m18) + 14/14 engine mutants, and standalone zero-CDN 15-lab live-.wasm interactive playground with Refuto K8 vacuity traps and Offline Portable Mastery Receipts. Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; not affiliated with, endorsed by, or sponsored by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio."
 }

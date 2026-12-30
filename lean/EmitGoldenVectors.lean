@@ -1,9 +1,9 @@
 /-
   EmitGoldenVectors.lean — Deterministic WireJson.Golden Emitter for C3/A Diffo Parity
-  Emits 202 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-14
+  Emits 210 deterministic accept/reject/boundary/exploit vectors across Pedagogy + Labs 1-5, 7-15
   (including 8 4-way Pillar-53 `pcek_v1_cases`, 16 6-pillar `pcek_bundle`, 4 `pcek_vm_cases`,
-  6 `pcek_merkle_ed25519`, and 6 `pcek_triplejail_palomar8` vectors).
-  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 266 total.)
+  6 `pcek_merkle_ed25519`, 6 `pcek_triplejail_palomar8`, and 8 Pillar-54 `pqc_attest_cases` vectors).
+  (Paired with 64 GAR + Reflected FY vectors in `EmitGarFyGoldenVectors.lean` -> 274 total.)
 -/
 import Vendor.ConstellationCoreSingle
 import ProofDojo
@@ -189,6 +189,14 @@ def mkPcekPalomar8Row (id : String) (o : ConstellationCore.ProofCarryingExecKern
   let b := o.base
   let payload := jStr s!"pcek_palomar8|{b.k1To5Passed}|{b.k6SmuggledCount}|{b.k7InitHits}|{b.k7TrustCriticalViolations}|{b.dualTcbBps}|{b.mutantsCaught}|{b.mutantsTotal}|{b.externalDeps}|{o.k8RefutoVacuityCount}"
   mkRow id "pcek_triplejail_palomar8" exp payload
+
+def mkPqcAttestRow (id : String) (b : ConstellationCore.ProofCarryingPqcAttest.PqcAttestMasterBundle) : GoldenVector :=
+  let exp := ConstellationCore.ProofCarryingPqcAttest.pqcMasterBundleAdmit b
+  let a := b.attest
+  let s := b.socratic
+  let ekStr := String.intercalate "," (b.ekCoeffs.map toString)
+  let payload := jStr s!"pqc_attest|{a.subjectsDigestOk}|{a.dsseEd25519Ok}|{a.rfc6962MerkleOk}|{a.maxByzantine}|{a.totalWitnesses}|{a.validDistinctSigners}|{a.duplicateSigners}|{a.palomar8Passed}|{a.k8RefutoVacuous}|{a.elfDivInstructions}|{a.landlockAbi}|{a.memfdSealedWriteEperm}|{ekStr}|{s.committedBeforeReveal}|{s.peekedBeforeCommit}|{s.answerCorrect}|{s.prereqsMastered}"
+  mkRow id "pqc_attest_cases" exp payload
 
 def baseCoopBundle : ConstellationCore.CoopPoolReciprocity.V400SuperConvergenceBundle :=
   ⟨256, 512, 0, true, ⟨0xA1B2, 0xA1B2, true, true, 120, 0, false⟩,
@@ -595,7 +603,37 @@ def allGoldenVectors : List GoldenVector := [
   mkRow "pcek-master-01-reject-vm-zero-fuel" "pcek_triplejail_palomar8"
     (ConstellationCore.ProofCarryingExecKernel.pcekMasterAdmit
       { ConstellationCore.ProofCarryingExecKernel.canonicalPcekMaster with vmFuel := 0 })
-    (jStr "pcek_master_vm|prog1|0|42")
+    (jStr "pcek_master_vm|prog1|0|42"),
+
+  -- 8 Pillar-54 NIST FIPS 203 ML-KEM + Proof-Carrying Attestation Vectors (Lab 15 `pqc_attest_cases`)
+  mkPqcAttestRow "pqc-01-accept-canonical"
+    ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle,
+  mkPqcAttestRow "pqc-02-accept-f2-n7-q5"
+    { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+      attest := { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState with
+        maxByzantine := 2, totalWitnesses := 7, validDistinctSigners := 5 } },
+  mkRow "pqc-03-accept-d10-barrett-2079" "pqc_attest_cases"
+    (decide (ConstellationCore.ProofCarryingPqcAttest.pqcCompressBarrettCT .d10 2079 = 640) &&
+     decide (ConstellationCore.ProofCarryingPqcAttest.pqcCompressExact .d10 2079 = 640))
+    (jStr "pqc_barrett_d10|2079|1665|640"),
+  mkRow "pqc-04-reject-d10-mutant-2079" "pqc_attest_cases"
+    (decide ((((2079 * 2 ^ 10 + 1664) * 1290167) / (2 ^ 32)) % (2 ^ 10) = 640))
+    (jStr "pqc_barrett_d10|2079|1664|640"),
+  mkPqcAttestRow "pqc-05-reject-h14-kyberslash-div"
+    { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+      attest := { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState with
+        elfDivInstructions := 1 } },
+  mkPqcAttestRow "pqc-06-reject-noncanon-ek-3329"
+    { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+      ekCoeffs := [0, 3329] },
+  mkPqcAttestRow "pqc-07-reject-bft-underquorum"
+    { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+      attest := { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcAttestState with
+        validDistinctSigners := 2 } },
+  mkPqcAttestRow "pqc-08-reject-socratic-peek"
+    { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle with
+      socratic := { ConstellationCore.ProofCarryingPqcAttest.canonicalPqcMasterBundle.socratic with
+        peekedBeforeCommit := true } }
 ]
 
 def main : IO Unit := do

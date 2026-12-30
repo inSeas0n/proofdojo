@@ -200,5 +200,13 @@
 {"id": "pcek-tj-03-reject-rw-mmap", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_triplejail|15|7|5|5|true|true|true|true|true|false"},
 {"id": "pcek-p8-01-accept-canonical", "label": "pcek_triplejail_palomar8", "expected": true, "params": "pcek_palomar8|5|0|0|0|340|20|20|0|0"},
 {"id": "pcek-p8-02-reject-k8-vacuity", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_palomar8|5|0|0|0|340|20|20|0|1"},
-{"id": "pcek-master-01-reject-vm-zero-fuel", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_master_vm|prog1|0|42"}
+{"id": "pcek-master-01-reject-vm-zero-fuel", "label": "pcek_triplejail_palomar8", "expected": false, "params": "pcek_master_vm|prog1|0|42"},
+{"id": "pqc-01-accept-canonical", "label": "pqc_attest_cases", "expected": true, "params": "pqc_attest|true|true|true|1|4|3|0|true|0|0|7|true|0,17,1664,3328|true|false|true|true"},
+{"id": "pqc-02-accept-f2-n7-q5", "label": "pqc_attest_cases", "expected": true, "params": "pqc_attest|true|true|true|2|7|5|0|true|0|0|7|true|0,17,1664,3328|true|false|true|true"},
+{"id": "pqc-03-accept-d10-barrett-2079", "label": "pqc_attest_cases", "expected": true, "params": "pqc_barrett_d10|2079|1665|640"},
+{"id": "pqc-04-reject-d10-mutant-2079", "label": "pqc_attest_cases", "expected": false, "params": "pqc_barrett_d10|2079|1664|640"},
+{"id": "pqc-05-reject-h14-kyberslash-div", "label": "pqc_attest_cases", "expected": false, "params": "pqc_attest|true|true|true|1|4|3|0|true|0|1|7|true|0,17,1664,3328|true|false|true|true"},
+{"id": "pqc-06-reject-noncanon-ek-3329", "label": "pqc_attest_cases", "expected": false, "params": "pqc_attest|true|true|true|1|4|3|0|true|0|0|7|true|0,3329|true|false|true|true"},
+{"id": "pqc-07-reject-bft-underquorum", "label": "pqc_attest_cases", "expected": false, "params": "pqc_attest|true|true|true|1|4|2|0|true|0|0|7|true|0,17,1664,3328|true|false|true|true"},
+{"id": "pqc-08-reject-socratic-peek", "label": "pqc_attest_cases", "expected": false, "params": "pqc_attest|true|true|true|1|4|3|0|true|0|0|7|true|0,17,1664,3328|true|true|true|true"}
 ]

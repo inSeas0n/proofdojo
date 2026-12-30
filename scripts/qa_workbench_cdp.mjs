@@ -193,14 +193,17 @@ try {
   // Execute live embedded Rust .wasm audit inside Chrome V8
   wasmAudit = await evalJs('window.proofdojoWasmAudit()', true);
 
-  // Verify 14/14 tabs + Clean/Buggy toggle + Tab 14 Counterexample-Before-Proof 0 -> 15 +
-  // live 8-opcode VM + Refuto K8 Vacuity-Cheat Trap + Offline Portable Mastery Receipt DOM flows
+  // Verify 15/15 tabs + Clean/Buggy toggle + Tab 14 Counterexample-Before-Proof 0 -> 15 +
+  // live 8-opcode VM + Refuto K8 Vacuity-Cheat Trap + Offline Portable Mastery Receipt +
+  // Tab 15 ML-KEM Pillar 54 KyberSlash/Barrett x=2079 DOM flows
   interactiveOk = await evalJs(`(() => {
     const tabs = document.querySelectorAll('#labTabs button');
-    if (tabs.length !== 14) return false;
+    if (tabs.length !== 15) return false;
     for (let i = 0; i < tabs.length; i++) {
       tabs[i].click();
     }
+    // Activate Tab 14 (index 13) for live .wasm checks
+    tabs[13].click();
     const btnBuggy = document.getElementById('btnBuggy');
     const btnClean = document.getElementById('btnClean');
     if (!btnBuggy || !btnClean) return false;
@@ -247,7 +250,16 @@ try {
     document.getElementById('pkRcptTamper')?.click();
     if (!(document.getElementById('pkRcptStatus')?.textContent || '').includes('REJECTED')) return false;
     document.getElementById('pkRcptVerify')?.click();
-    return (document.getElementById('pkRcptStatus')?.textContent || '').includes('VALID');
+    if (!(document.getElementById('pkRcptStatus')?.textContent || '').includes('VALID')) return false;
+
+    // 5. Tab 15 (index 14) NIST FIPS 203 ML-KEM + Proof-Carrying Attestation (Pillar 54)
+    tabs[14].click();
+    document.getElementById('pqcPreset2079')?.click();
+    if (!(document.getElementById('pqcBarrettBadge')?.textContent || '').includes('639')) return false;
+    document.getElementById('pqcPresetH14')?.click();
+    if (!(document.getElementById('pqcVerdictTitle')?.textContent || '').includes('REJECTED')) return false;
+    document.getElementById('pqcPresetCanon')?.click();
+    return (document.getElementById('pqcVerdictTitle')?.textContent || '').includes('ADMITTED');
   })()`);
 
   for (const vp of VIEWPORTS) {
@@ -285,7 +297,7 @@ try {
         client_width: metrics.clientWidth,
         overflow_px: metrics.overflowPx,
         lab_tab_count: metrics.labTabCount,
-        passed: metrics.overflowPx === 0 && metrics.labTabCount === 14 && metrics.theme === theme,
+        passed: metrics.overflowPx === 0 && metrics.labTabCount === 15 && metrics.theme === theme,
       });
     }
   }
@@ -321,7 +333,7 @@ const allPassed =
 
 const receipt = {
   schema: 'proofdojo_chrome_cdp_qa.v3',
-  version: '1.0.0',
+  version: '1.1.0',
   passed: allPassed,
   html_path: 'assets/proofdojo_interactive_lab.html',
   html_sha256: htmlSha256,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProofDojo v1.0.0 — Unified 14-Lab Socratic &amp; Live .wasm Proof Playground</title>
+<title>ProofDojo v1.1.0 — Unified 15-Lab Socratic &amp; Live .wasm Proof Playground</title>
 <style>
 :root {
   --bg: #0c111b;
@@ -466,12 +466,12 @@ pre.trace {
     <div class="brand">
       <h1>
         ProofDojo
-        <span class="pill">v1.0.0</span>
+        <span class="pill">v1.1.0</span>
         <span class="pill">Lean 4.37.0 Pure-Init</span>
         <span class="pill">Zero-Crate Rust .wasm</span>
         <span class="pill">Palomar 8/8 · Kernel #6/#7/#8</span>
       </h1>
-      <p>Unified 14-Lab Socratic &amp; Live WebAssembly Proof Playground across all 6 Core Mission Pillars (Labs 1–14: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl, CoopProofPool, CertKernelMPC, RealCodeCve Pillar 52, and Live .wasm Proof-Carrying Exec Kernel Pillar 53) — bit-exact mirror of 272 Lean theorems, BugInjection H1–H13, and 266 Diffo golden vectors.</p>
+      <p>Unified 15-Lab Socratic &amp; Live WebAssembly Proof Playground across all 6 Core Mission Pillars (Labs 1–15: Landlock, FROST, MLS, eBPF ALU32, BFT 3f+1, GAR+Reflected FY, Realm+WASI, C2SP+PeerDAS, RLVR+ZPD, VeriWorldControl, CoopProofPool, CertKernelMPC, RealCodeCve Pillar 52, Live .wasm Proof-Carrying Exec Kernel Pillar 53, and NIST FIPS 203 ML-KEM + BFT DSSE Attestation Pillar 54) — bit-exact mirror of 301 Lean theorems, BugInjection H1–H14, and 274 Diffo golden vectors.</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn" id="themeToggle" aria-label="Toggle light or dark theme">Switch to Light Theme</button>
@@ -487,7 +487,7 @@ pre.trace {
 
   <footer class="footer-meta">
     <span><strong>Zero-CDN Standalone Artifact:</strong> 0 external scripts, 0 external stylesheets, 0 network calls, live embedded zero-crate Rust .wasm kernel.</span>
-    <span><strong>Verification Seal:</strong> Palomar 8/8 (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE + Kernel #7 QED_LEAF + Kernel #8 Refuto) · 24/24 Z3 PD01–PD24 · 26/26 Neg Controls · 4-Way Parity (Lean/Rust/WASM/C11) · ConstellationCore v4.1.0 (53 Pillars).</span>
+    <span><strong>Verification Seal:</strong> Palomar 8/8 (5/5 KERNEL_PARANOID + Kernel #6 PASS_TRUSTED_CLOSURE + Kernel #7 QED_LEAF + Kernel #8 Refuto) · 24/24 Z3 PD01–PD24 · 30/30 Neg Controls · 4-Way Parity (Lean/Rust/WASM/C11) · ConstellationCore v4.2.0 (54 Pillars).</span>
   </footer>
 </div>
 
@@ -2083,6 +2083,30 @@ const LABS = [
       "Hint 2 (RFC 8032 Non-Malleability): Adding group order L to scalar S keeps [S+L]B = [S]B, yet breaks canonicality (`s_canonical = false`); strict Ed25519 verification in .wasm rejects S >= L and small-order torsion points.",
       "Hint 3 (4-Way Bit-Exact Parity): All 6 Pillar-53 gates run bit-identically across Pure-Init Lean 4.37.0, zero-crate Rust native, this embedded .wasm binary, and WSL2 Linux C11 ASan+UBSan."
     ]
+  },
+  {
+    id: "pqcattest",
+    short: "Lab 15 · ML-KEM PQC",
+    title: "NIST FIPS 203 ML-KEM + Proof-Carrying Attestation (Pillar 54)",
+    pillar: "All 6 Core Mission Pillars",
+    module: "ProofDojo.Labs.PqcProofAttestLab",
+    bugId: "H14",
+    negFile: "lean/neg/neg_15a_pqc_kyberslash_div.lean",
+    summary: "Consumes Pillar 54 directly from vendored ConstellationCoreSingle.lean v4.2.0 (0 new Spec/ LOC): proves NIST FIPS 203 constant-time Barrett Compress_d across all 3,329 residues (d in {1,4,5,10,11}), §7.2 canonical ek < 3329, §7.3 FO implicit rejection, 0-div KyberSlash gate, n >= 3f+1 BFT DSSE/RFC 6962 admission, and Anti-Peek Socratic credit.",
+    theorems: [
+      { name: "PqcProofAttest.pqc_barrett_compress_exact_all_d_bridge", ax: "[] (0 axioms)" },
+      { name: "PqcProofAttest.pqc_barrett_d10_bias_mutant_witness_bridge", ax: "[] (0 axioms)" },
+      { name: "PqcProofAttest.pqc_ek_canonical_iff_lt_3329_bridge", ax: "[] (0 axioms)" },
+      { name: "PqcProofAttest.pqc_bft_distinct_witness_quorum_overlap_bridge", ax: "[propext]" },
+      { name: "PqcProofAttest.pqc_attest_rejects_kyberslash_div_bridge", ax: "[] (0 axioms)" },
+      { name: "PqcProofAttest.pqc_master_bundle_pedagogy_coupled_sound_bridge", ax: "[propext]" },
+      { name: "BugInjection.h14_pqc_disproof", ax: "[] (0 axioms)" }
+    ],
+    hints: [
+      "Hint 1 (KyberSlash H14): Hardware div/idiv on secret coefficients leaks timing (IACR TCHES 2025); dropping elfDivInstructions == 0 admits a vulnerable binary while the clean Lean gate fails closed.",
+      "Hint 2 (Barrett d=10 x=2079): Perturbing bias 1665 -> 1664 breaks exact FIPS 203 Compress_10 at x = 2079 (639 != 640), caught by exhaustive Lean proof across all 3,329 residues.",
+      "Hint 3 (BFT + Anti-Peek): With n=4, f=1, at least 3 distinct witnesses are required for honest quorum overlap, and peeking before commit unconditionally forfeits Socratic mastery credit."
+    ]
   }
 ];
 
@@ -2333,6 +2357,19 @@ const state = {
     ceWitnessLabel: "None (trigger a live .wasm counterexample first)",
     lastUnlockCredit: null,
     lastUnlockAttempted: false
+  },
+  pqcattest: {
+    barrettX: 2079,
+    barrettBias: 1665,
+    ekMaxCoeff: 3328,
+    elfDivCount: 1,
+    maxByzantine: 1,
+    totalWitnesses: 4,
+    validSigners: 3,
+    k8Vacuous: 0,
+    landlockAbi: 7,
+    committedBeforeReveal: true,
+    peekedBeforeCommit: false
   }
 };
 
@@ -3750,6 +3787,84 @@ function renderPcekWasmBody() {
   };
 }
 
+function renderPqcAttestBody() {
+  const s = state.pqcattest;
+  const exactD10 = Math.floor((s.barrettX * 1024 + 1664) / 3329) % 1024;
+  const barrettD10 = Number((BigInt(s.barrettX * 1024 + s.barrettBias) * 1290167n) >> 32n) & 1023;
+  const barrettOk = barrettD10 === exactD10;
+  const ekOk = s.ekMaxCoeff >= 0 && s.ekMaxCoeff < 3329;
+  const bftOk = (3 * s.maxByzantine + 1 <= s.totalWitnesses) && (s.totalWitnesses <= s.validSigners + s.maxByzantine);
+  const k8Ok = s.k8Vacuous === 0;
+  const llOk = s.landlockAbi >= 1;
+  const socOk = s.committedBeforeReveal && !s.peekedBeforeCommit;
+  const zeroDivOk = s.elfDivCount === 0;
+  const cleanAdmit = barrettOk && ekOk && bftOk && k8Ok && llOk && socOk && zeroDivOk;
+  const buggyAdmit = barrettOk && ekOk && bftOk && k8Ok && llOk && socOk;
+  const activeAdmit = state.buggyMode ? buggyAdmit : cleanAdmit;
+  const exploitSlip = state.buggyMode && buggyAdmit && !cleanAdmit;
+  const verdictCls = exploitSlip ? "bad" : (activeAdmit ? "ok" : "warn");
+  const verdictTitle = exploitSlip
+    ? "H14 KYBERSLASH HARDWARE DIV BINARY ADMITTED UNDER BUGGY GATE!"
+    : (activeAdmit
+      ? "PILLAR 54 ML-KEM + BFT DSSE ATTESTATION ADMITTED (0 DIV, CANONICAL EK, 3/4 BFT)"
+      : "CLEAN PILLAR 54 KERNEL REJECTED UNSAFE PQC ATTESTATION STATE");
+  const verdictDesc = exploitSlip
+    ? `elfDivInstructions=${s.elfDivCount} > 0, yet buggy H14 gate admitted the binary while clean Pillar 54 Lean kernel rejected it!`
+    : `Barrett(x=${s.barrettX},bias=${s.barrettBias})=${barrettD10} vs exact=${exactD10} (${barrettOk ? "MATCH" : "DRIFT"}), ekMax=${s.ekMaxCoeff} (<3329: ${ekOk}), elfDiv=${s.elfDivCount}, BFT=${s.validSigners}/${s.totalWitnesses} (f=${s.maxByzantine}: ${bftOk}), antiPeek=${socOk}.`;
+  const trace = [
+    `fips203_barrett_d10 = x=${s.barrettX}, bias=${s.barrettBias} -> barrett:${barrettD10} vs exact:${exactD10} (ok=${barrettOk})`,
+    `fips203_ek_7_2      = max_coeff:${s.ekMaxCoeff} < 3329 -> ${ekOk}`,
+    `kyberslash_elf_div  = div_count:${s.elfDivCount} | bft_quorum:${s.validSigners}/${s.totalWitnesses} (f=${s.maxByzantine}, ok=${bftOk})`,
+    `socratic_anti_peek  = committed:${s.committedBeforeReveal} peeked:${s.peekedBeforeCommit} -> credit:${socOk}`,
+    `admission_verdict   = clean:${cleanAdmit} | buggy_h14:${buggyAdmit}`
+  ].join("\n");
+  return {
+    html: `
+      <div class="presets">
+        <button type="button" class="btn danger" id="pqcPresetH14">Load H14 KyberSlash Exploit (div=1)</button>
+        <button type="button" class="btn danger" id="pqcPreset2079">Load Barrett Bias Mutant (x=2079, bias=1664)</button>
+        <button type="button" class="btn danger" id="pqcPresetEk">Load Non-Canonical ek=3329</button>
+        <button type="button" class="btn ok" id="pqcPresetCanon">Load Clean Pillar 54 Witness (ADMIT)</button>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>Barrett d=10 x / bias <span class="val">${s.barrettX} / ${s.barrettBias} &rarr; ${barrettD10}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="3328" value="${s.barrettX}" id="pqcX"><input type="number" min="1660" max="1670" value="${s.barrettBias}" id="pqcBias"></div></div>
+        <div class="ctrl"><label>FIPS 203 &sect;7.2 Max ek Coeff (&lt; 3329) <span class="val">${s.ekMaxCoeff}</span></label>
+          <input type="number" min="0" max="4095" value="${s.ekMaxCoeff}" id="pqcEk"></div>
+        <div class="ctrl"><label>ELF div/idiv Count (must be 0) <span class="val">${s.elfDivCount}</span></label>
+          <input type="number" min="0" max="8" value="${s.elfDivCount}" id="pqcDiv"></div>
+        <div class="ctrl"><label>BFT Signers / Total (f=${s.maxByzantine}) <span class="val">${s.validSigners} / ${s.totalWitnesses}</span></label>
+          <div style="display:flex;gap:6px;"><input type="number" min="0" max="10" value="${s.validSigners}" id="pqcQ"><input type="number" min="1" max="10" value="${s.totalWitnesses}" id="pqcN"></div></div>
+        <div class="ctrl"><label class="chk-row"><input type="checkbox" id="pqcPeek" ${s.peekedBeforeCommit ? "checked" : ""}> Peeked before commit (forfeits credit)</label></div>
+      </div>
+      <div class="verdict ${verdictCls}" id="pqcVerdictBox">
+        <div class="verdict-title"><span id="pqcVerdictTitle">${escHtml(verdictTitle)}</span><span id="pqcBarrettBadge">Barrett=${barrettD10} / Exact=${exactD10}</span></div>
+        <p>${escHtml(verdictDesc)}</p>
+      </div>
+      <h3>Executable Pillar 54 Counterexample / Kernel Trace</h3>
+      <pre class="trace">${escHtml(trace)}</pre>
+    `,
+    bind: () => {
+      const resetOk = () => Object.assign(s, {
+        barrettX: 2079, barrettBias: 1665, ekMaxCoeff: 3328, elfDivCount: 0,
+        maxByzantine: 1, totalWitnesses: 4, validSigners: 3, k8Vacuous: 0,
+        landlockAbi: 7, committedBeforeReveal: true, peekedBeforeCommit: false
+      });
+      document.getElementById("pqcPresetH14").onclick = () => { resetOk(); s.elfDivCount = 1; renderAll(); };
+      document.getElementById("pqcPreset2079").onclick = () => { resetOk(); s.barrettX = 2079; s.barrettBias = 1664; renderAll(); };
+      document.getElementById("pqcPresetEk").onclick = () => { resetOk(); s.ekMaxCoeff = 3329; renderAll(); };
+      document.getElementById("pqcPresetCanon").onclick = () => { resetOk(); renderAll(); };
+      document.getElementById("pqcX").onchange = (e) => { s.barrettX = Math.max(0, Math.min(3328, Number(e.target.value))); renderAll(); };
+      document.getElementById("pqcBias").onchange = (e) => { s.barrettBias = Number(e.target.value); renderAll(); };
+      document.getElementById("pqcEk").onchange = (e) => { s.ekMaxCoeff = Number(e.target.value); renderAll(); };
+      document.getElementById("pqcDiv").onchange = (e) => { s.elfDivCount = Math.max(0, Number(e.target.value)); renderAll(); };
+      document.getElementById("pqcQ").onchange = (e) => { s.validSigners = Math.max(0, Number(e.target.value)); renderAll(); };
+      document.getElementById("pqcN").onchange = (e) => { s.totalWitnesses = Math.max(1, Number(e.target.value)); renderAll(); };
+      document.getElementById("pqcPeek").onchange = (e) => { s.peekedBeforeCommit = e.target.checked; renderAll(); };
+    }
+  };
+}
+
 function renderAll() {
   renderTabs();
   const lab = LABS.find((x) => x.id === state.activeLab) || LABS[0];
@@ -3767,7 +3882,8 @@ function renderAll() {
   else if (lab.id === "cooppool") body = renderCoopPoolBody();
   else if (lab.id === "certmpc") body = renderCertMpcBody();
   else if (lab.id === "realcodecve") body = renderRealCodeCveBody();
-  else body = renderPcekWasmBody();
+  else if (lab.id === "pcek") body = renderPcekWasmBody();
+  else body = renderPqcAttestBody();
 
   const left = document.getElementById("interactivePanel");
   left.innerHTML = `

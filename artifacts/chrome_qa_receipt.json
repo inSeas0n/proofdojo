@@ -1,10 +1,10 @@
 {
   "schema": "proofdojo_chrome_cdp_qa.v3",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "passed": true,
   "html_path": "assets/proofdojo_interactive_lab.html",
-  "html_sha256": "0414144e3932cde53328db6a946c6fd621304109e637ea55e4deb524513f9af7",
-  "html_bytes": 270895,
+  "html_sha256": "7fc7111c0418e05e6d9d01b124a004476c8b53e397f66e669883f5c0630fd2db",
+  "html_bytes": 279458,
   "external_http_urls": 0,
   "matrix": "6/6",
   "console_errors": 0,
@@ -51,7 +51,7 @@
       "scroll_width": 1425,
       "client_width": 1425,
       "overflow_px": 0,
-      "lab_tab_count": 14,
+      "lab_tab_count": 15,
       "passed": true
     },
     {
@@ -60,7 +60,7 @@
       "scroll_width": 1425,
       "client_width": 1425,
       "overflow_px": 0,
-      "lab_tab_count": 14,
+      "lab_tab_count": 15,
       "passed": true
     },
     {
@@ -69,7 +69,7 @@
       "scroll_width": 1009,
       "client_width": 1009,
       "overflow_px": 0,
-      "lab_tab_count": 14,
+      "lab_tab_count": 15,
       "passed": true
     },
     {
@@ -78,7 +78,7 @@
       "scroll_width": 1009,
       "client_width": 1009,
       "overflow_px": 0,
-      "lab_tab_count": 14,
+      "lab_tab_count": 15,
       "passed": true
     },
     {
@@ -87,7 +87,7 @@
       "scroll_width": 390,
       "client_width": 390,
       "overflow_px": 0,
-      "lab_tab_count": 14,
+      "lab_tab_count": 15,
       "passed": true
     },
     {
@@ -96,7 +96,7 @@
       "scroll_width": 390,
       "client_width": 390,
       "overflow_px": 0,
-      "lab_tab_count": 14,
+      "lab_tab_count": 15,
       "passed": true
     }
   ]

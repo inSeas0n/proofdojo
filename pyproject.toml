@@ -1,7 +1,7 @@
 [project]
 name = "proofdojo"
-version = "1.0.0"
-description = "Machine-verified 6-pillar Teaching & Learning engine (Pure-Init Lean 4.37.0 + Z3 + zero-crate Rust/WASM + WSL2 C11 ASan+UBSan) with 14 unified BugInjection mastery labs across all 6 core mission pillars, 4-way bit-exact parity, live zero-CDN .wasm playground, and Palomar 7/7 C3/A seal."
+version = "1.1.0"
+description = "Machine-verified 6-pillar Teaching & Learning engine (Pure-Init Lean 4.37.0 + Z3 + zero-crate Rust/WASM + WSL2 C11 ASan+UBSan) with 15 unified BugInjection mastery labs across all 6 core mission pillars (incl. NIST FIPS 203 ML-KEM + DSSE/BFT Pillar 54), 4-way bit-exact parity, live zero-CDN .wasm playground, and Palomar 7/7+8/8 C3/A seal."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"

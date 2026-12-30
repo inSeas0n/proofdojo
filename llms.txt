@@ -1,20 +1,21 @@
-# ProofDojo (`v1.0.0`) — Agent Index
+# ProofDojo (`v1.1.0`) — Agent Index
 
 > Machine-verified 6-pillar Teaching & Learning engine (`OS · Learning · Teaching · Crypto · Decentralized · Open Source`) in Pure-`Init` Lean `4.37.0` + Z3 + zero-crate Rust/WASM + triple-jailed WSL2 C11 (`Palomar 7/7` + `8/8` Refuto).
 
 - Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X; https://jordanendres.com)
 - License: MIT | Toolchain: Lean 4.37.0 Pure-Init (`<= {propext}`), Rust/WASM (`0` crates, `#![forbid(unsafe_code)]`), WSL2 C11 ASan+UBSan, Python >=3.11, Z3
-- Vendored Canon: `lean/Vendor/ConstellationCoreSingle.lean` (`v4.1.0`, 53 pillars, 1,879 thms, `1,961,002 B`, excluded from Tier-1)
+- Vendored Canon: `lean/Vendor/ConstellationCoreSingle.lean` (`v4.2.0`, 54 pillars, 1,903 thms, `1,985,204 B`, excluded from Tier-1)
 - Key Files:
-  - `lean/ProofDojo/Spec/{SecuritySpec,HoistedSpec,GarReflectedFySpec}.lean` — Tier-1 TCB (`371` LOC, `2.5314% <= 5.0%` ex-vendor)
+  - `lean/ProofDojo/Spec/{SecuritySpec,HoistedSpec,GarReflectedFySpec}.lean` — Tier-1 TCB (`371` LOC, `2.4226% <= 5.0%` ex-vendor)
   - `lean/ProofDojo/Proofs/{PedagogyProofs,GarReflectedFyProofs}.lean` — ZPD/FSRS mastery + GAR/Reflected FY (Lab 6)
   - `lean/ProofDojo/Labs/{OsLandlockLab,CryptoFrostLab,DecentMlsTreeKemLab,OsEbpfAlu32Lab,DecentBftQuorumLab}.lean` — Labs 1–5 (`H1–H5`)
   - `lean/ProofDojo/Labs/{OsRealmWasiLab,DecentC2spPeerDasLab,LearningRlvrZpdLab}.lean` — Labs 7–9 (`H6–H8`)
   - `lean/ProofDojo/Labs/{VeriWorldControlLab,DecentCoopProofPoolLab,CertMpcCdtLab,RealCodeCvePedagogyLab}.lean` — Labs 10–13 (`H9–H12`, Pillars 47–52)
   - `lean/ProofDojo/Labs/ProofCarryingExecKernelLab.lean` — Lab 14: Pillar 53 PCEK (`H13`, VM + Triple-Jail + Palomar 8/8, `0` new Spec LOC)
-  - `lean/ProofDojo/BugInjection/{All,PcekH13}.lean` & `NonVacuity.lean` — 13 `BugCert` suites + 16 inhabitants
-  - `lean/Challenge.lean` & `comparator.json` — Palomar `C3/A` mirror of 272 theorems (`157` `[]`, `115` `[propext]`)
+  - `lean/ProofDojo/Labs/PqcProofAttestLab.lean` — Lab 15: Pillar 54 NIST FIPS 203 ML-KEM + KyberSlash 0-div + DSSE/BFT (`H14`, `0` new Spec LOC)
+  - `lean/ProofDojo/BugInjection/{All,PcekH13,PqcAttestH14}.lean` & `NonVacuity.lean` — 14 `BugCert` suites + 17 inhabitants
+  - `lean/Challenge.lean` & `comparator.json` — Palomar `C3/A` mirror of 301 theorems (`182` `[]`, `119` `[propext]`)
   - `rust_kernel/` & `c_sandbox/pcek_sandbox.c` — Zero-crate Rust native+`.wasm` (`58,607 B`, VM + K8 + Mastery Receipt) & triple-jailed WSL2 C11
-  - `assets/proofdojo_interactive_lab.html` — Zero-CDN 14-lab live-`.wasm` Playground (Chrome CDP 6/6 QA, `0 px` overflow)
-  - `src/proofdojo/{engine,gar_reflected_fy,cli}.py` — CLI (`verify-parity`, `verify-receipt`) + 266-vector Diffo (`r=1.0`) + 13/13 engine mutants
+  - `assets/proofdojo_interactive_lab.html` — Zero-CDN 15-lab live-`.wasm` Playground (Chrome CDP 6/6 QA, `0 px` overflow)
+  - `src/proofdojo/{engine,gar_reflected_fy,cli}.py` — CLI (`verify-parity`, `verify-receipt`) + 274-vector Diffo (`r=1.0`) + 14/14 engine mutants
   - `scripts/{verify_pcek_4way_parity,run_pcek_mutants,build_wasm_workbench,trust_audit}.py` & `qa_workbench_cdp.mjs` — 4-way parity, `m13..m18`, `.wasm` sync, Dual-TCB & CDP QA

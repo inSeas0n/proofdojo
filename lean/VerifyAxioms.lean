@@ -1,5 +1,5 @@
 /-
-  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v1.0.0 (strictly <= {propext})
+  VerifyAxioms.lean — Axiom-Ceiling Audit for ProofDojo v1.1.0 (strictly <= {propext})
   Zero Mathlib, Zero Classical.choice, Zero Quot.sound, Zero sorryAx, Zero native_decide.
 -/
 import ProofDojo
@@ -259,6 +259,7 @@ import ProofDojo
 #print axioms ProofDojo.NonVacuity.nonvac_cert_mpc_cdt
 #print axioms ProofDojo.NonVacuity.nonvac_real_code_cve_pedagogy
 #print axioms ProofDojo.NonVacuity.nonvac_pcek_lab14
+#print axioms ProofDojo.NonVacuity.nonvac_pqc_attest_lab15
 #print axioms ProofDojo.NonVacuity.proofdojo_nonvacuity_witness_all
 
 -- Lab 14: Proof-Carrying Execution Kernel Pillar 53 (37 theorems)
@@ -311,3 +312,35 @@ import ProofDojo
 #print axioms ProofDojo.BugInjection.h13_pcek_ablation_4_learning_missing_prereq
 #print axioms ProofDojo.BugInjection.h13_pcek_ablation_5_teaching_skip_counterexample
 #print axioms ProofDojo.BugInjection.h13_pcek_ablation_6_oss_k6_smuggle
+
+-- Lab 15: NIST FIPS 203 ML-KEM + Proof-Carrying Attestation Pillar 54 (20 theorems)
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_barrett_compress_exact_all_d_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_decompress_compress_distortion_bound_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_recovery_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_noise_margin_sharp_flip_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_barrett_d10_bias_mutant_witness_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_ek_canonical_iff_lt_3329_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_ek_rejects_noncanonical_witness_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_fo_select_valid_returns_kbar_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_fo_select_tampered_returns_implicit_reject_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_rfc6962_leaf_node_disjoint_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_dsse_pae_distinct_type_len_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_bft_distinct_witness_quorum_overlap_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_admit_sound_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_kyberslash_div_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_underquorum_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_attest_rejects_k8_vacuity_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_socratic_peek_forfeits_credit_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_socratic_anti_peek_monotone_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_master_bundle_pedagogy_coupled_sound_bridge
+#print axioms ProofDojo.Labs.PqcProofAttest.pqc_master_nonvacuous_canonical_bridge
+
+-- BugInjection H14 Disproofs & 4 Non-Separability Pillar Ablations (8 theorems)
+#print axioms ProofDojo.BugInjection.h14_pqc_clean_rejects
+#print axioms ProofDojo.BugInjection.h14_pqc_buggy_accepts_exploit
+#print axioms ProofDojo.BugInjection.h14_pqc_disproof
+#print axioms ProofDojo.BugInjection.h14_pqc_nonvacuous
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_1_kyberslash_div
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_2_noncanon_ek
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_3_bft_underquorum
+#print axioms ProofDojo.BugInjection.h14_pqc_ablation_4_socratic_peek

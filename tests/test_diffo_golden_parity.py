@@ -16,9 +16,9 @@ GOLDEN = ROOT / "artifacts" / "golden_vectors.json"
 
 
 def test_c3a_diffo_live_golden_parity() -> None:
-    """All >= 202 Lean-emitted WireJson.Golden vectors must match Python engine with r = 1.0."""
+    """All >= 210 Lean-emitted WireJson.Golden vectors must match Python engine with r = 1.0."""
     report = verify_golden_parity(GOLDEN)
-    assert report["total_vectors"] >= 202
+    assert report["total_vectors"] >= 210
     assert report["mismatch_count"] == 0, report["mismatches"]
     assert report["pearson_r"] == 1.0
     assert report["passed"] is True
@@ -49,6 +49,7 @@ def test_c3a_diffo_live_golden_parity() -> None:
         "pcek_vm_cases",
         "pcek_merkle_ed25519",
         "pcek_triplejail_palomar8",
+        "pqc_attest_cases",
     ):
         assert by_label.get(expected_label) == {True, False}, f"Missing accept/reject on {expected_label}"
 
