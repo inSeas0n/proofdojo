@@ -189,8 +189,16 @@ def _cmd_schedule_zpd(args: argparse.Namespace) -> int:
                 )
             )
 
-        mastered = {str(m) for m in (data.get("mastered") or ())}
-        raw_attempts = data.get("attempts") or ()
+        raw_mastered = data.get("mastered")
+        if raw_mastered is None:
+            raw_mastered = []
+        if not isinstance(raw_mastered, list):
+            raise TypeError("'mastered' must be a list of item IDs")
+        mastered = {str(m) for m in raw_mastered}
+
+        raw_attempts = data.get("attempts")
+        if raw_attempts is None:
+            raw_attempts = []
         if not isinstance(raw_attempts, list):
             raise TypeError("'attempts' must be a list of attempt objects")
         attempts: list[AttemptRecord] = []

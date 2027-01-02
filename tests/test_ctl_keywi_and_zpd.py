@@ -658,6 +658,60 @@ def test_cli_schedule_zpd_deterministic_and_firewall_audit(capsys) -> None:
     assert blocked == {"item-holdout", "item-embargo", "item-nosplit"}
 
 
+def test_cli_schedule_zpd_empty_and_omitted_attempts(capsys) -> None:
+    base_items = [
+        {"item_id": "open-1", "prerequisites": [], "split": "ACADEMY_OPEN", "repo": "proofdojo"},
+        {"item_id": "bad-holdout", "prerequisites": [], "split": "HOLDOUT_EVAL", "repo": "proofdojo"},
+        {"item_id": "bad-quinn", "prerequisites": [], "split": "ACADEMY_OPEN", "repo": "quinn-codecert"},
+    ]
+
+    # Case 1: explicit empty attempts list (fresh learner)
+    assert (
+        cli_main(
+            [
+                "schedule-zpd",
+                "--json",
+                json.dumps({"items": base_items, "mastered": [], "attempts": []}),
+            ]
+        )
+        == 0
+    )
+    out_empty = json.loads(capsys.readouterr().out)
+    assert out_empty["outer_fringe_ids"] == ["open-1"]
+    assert out_empty["next_item_id"] == "open-1"
+    assert out_empty["e_values"]["open-1"] == "1"
+    assert {r["item_id"] for r in out_empty["firewall_blocked"]} == {"bad-holdout", "bad-quinn"}
+
+    # Case 2: omitted attempts and mastered keys
+    assert cli_main(["schedule-zpd", "--json", json.dumps({"items": base_items})]) == 0
+    out_omitted = json.loads(capsys.readouterr().out)
+    assert out_omitted == out_empty
+
+    # Case 3: malformed non-list attempts / mastered fail closed
+    assert (
+        cli_main(
+            [
+                "schedule-zpd",
+                "--json",
+                json.dumps({"items": base_items, "attempts": "not-a-list"}),
+            ]
+        )
+        == 1
+    )
+    capsys.readouterr()
+    assert (
+        cli_main(
+            [
+                "schedule-zpd",
+                "--json",
+                json.dumps({"items": base_items, "mastered": "not-a-list"}),
+            ]
+        )
+        == 1
+    )
+    capsys.readouterr()
+
+
 def test_cli_backwards_compatibility_existing_subcommands_intact(capsys) -> None:
     assert cli_main(["curriculum", "--mastered", "1", "--retention-bps", "9000"]) == 0
     cur = json.loads(capsys.readouterr().out)
